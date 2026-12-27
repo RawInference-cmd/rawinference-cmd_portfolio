@@ -1,28 +1,89 @@
 export const profile = {
   name: 'Rana Sen',
-  handle: 'vfxrana',
+  brand: 'rawinference-cmd',
+  brandPrompt: '~/rawinference-cmd',
+  handle: 'rawinference-cmd',
+  legacyHandle: 'vfxrana',
   role: 'Full-Stack & AI Agentic Developer',
   location: 'West Bengal, India',
   availability: 'Open to Full-Stack & AI Agentic Opportunities',
+  summary:
+    'Full-Stack & AI Agentic Developer with 3+ years of hands-on experience building resilient web platforms, Go cloud APIs, and multi-agent LLM automation workflows. Backed by 38+ verified Google Cloud Gold League badges and systems foundations across Linux, Docker, and Kubernetes.',
   tagline:
     'Building scalable full-stack platforms, cloud-native APIs, and multi-agent AI automation systems that ship reliably.',
   bio: [
-    'I am Rana Sen (vfxrana), a Full-Stack & AI Agentic Developer based in West Bengal, India. I focus on turning complex workflows into clean, resilient software across modern web interfaces, high-throughput backend services, and cloud infrastructure.',
+    'I am Rana Sen (rawinference-cmd, formerly vfxrana), a Full-Stack & AI Agentic Developer based in West Bengal, India. I focus on turning complex workflows into clean, resilient software across modern web interfaces, high-throughput backend services, and cloud infrastructure.',
     'My work spans React, Tailwind CSS, Vite, PHP/Laravel, Node.js, Go, and Python, backed by relational and NoSQL data stores including MySQL and MongoDB. I pair core software engineering with practical cloud mastery earned across 38+ Google Cloud skill badges.',
     'More recently, I have been focused on agentic AI engineering—designing multi-agent pipelines, tool-calling automations, and LLM-powered developer workflows using Gemini API and LangChain.',
   ],
   email: '231649321+RawInference-cmd@users.noreply.github.com',
   github: 'https://github.com/RawInference-cmd',
-  website: '#home',
+  website: '#summary',
 }
 
 export const navLinks = [
-  { id: 'home', label: 'Home', href: '#home' },
-  { id: 'about', label: 'About', href: '#about' },
-  { id: 'skills', label: 'Skills', href: '#skills' },
-  { id: 'certificates', label: 'Certificates', href: '#certificates' },
-  { id: 'projects', label: 'Projects', href: '#projects' },
-  { id: 'contact', label: 'Contact', href: '#contact' },
+  { id: 'summary', label: 'Summary', href: '#summary', num: '00' },
+  { id: 'experience', label: 'Experience', href: '#experience', num: '01' },
+  { id: 'projects', label: 'Projects', href: '#projects', num: '02' },
+  { id: 'certificates', label: 'Certificates', href: '#certificates', num: '03' },
+  { id: 'contact', label: 'Contact', href: '#contact', num: '04' },
+]
+
+export const experience = [
+  {
+    id: 'rawinference-cmd-lab',
+    role: 'Full-Stack & AI Agentic Developer',
+    organization: 'Independent / RawInference-cmd Lab',
+    period: '2023 – Present',
+    location: 'West Bengal, India',
+    type: 'Full-time / Freelance',
+    summary:
+      'Architecting full-stack SaaS web applications, multi-agent AI automation workflows, and containerized cloud microservices.',
+    highlights: [
+      'Built Prokolpo Sathi, a full-stack collaboration and service tracking SaaS platform using PHP, Laravel, MySQL, and Tailwind CSS.',
+      'Engineered multi-agent AI orchestration pipelines in Python with Gemini API and LangChain featuring schema-validated tool execution.',
+      'Developed containerized Go REST APIs backed by Cloud Firestore for low-latency deployment on Google Cloud.',
+    ],
+    techStack: ['React', 'Python', 'Gemini API', 'LangChain', 'Go', 'Laravel', 'Docker'],
+  },
+  {
+    id: 'cloud-systems-track',
+    role: 'Cloud & Systems Engineering Track',
+    organization: 'Google Cloud & Linux Foundation',
+    period: '2022 – 2024',
+    location: 'Remote',
+    type: 'Verified Credentials',
+    summary:
+      'Completed intensive, hands-on engineering labs covering cloud-native infrastructure, generative AI prompt design, and Linux administration.',
+    highlights: [
+      'Earned 38+ Google Cloud Gold League skill badges across Cloud Run, BigQuery, Firestore, IAM, and GKE.',
+      'Certified in Prompt Design in Vertex AI and completed the Kaggle & Google Intensive AI Agents Course.',
+      'Completed Linux Foundation LFS101 and ISRO IIRS applied AI/ML for geodata analysis training.',
+    ],
+    techStack: ['Google Cloud', 'Vertex AI', 'Linux', 'Kubernetes', 'Docker', 'IAM'],
+  },
+  {
+    id: 'independent-web-builds',
+    role: 'Web Application Developer',
+    organization: 'Independent Projects & Open Builds',
+    period: '2022 – 2023',
+    location: 'West Bengal, India',
+    type: 'Engineering Builds',
+    summary:
+      'Designed and delivered responsive web applications, RESTful backends, and structured relational and document databases.',
+    highlights: [
+      'Built full-stack CRUD platforms and admin dashboards using React, Tailwind CSS, PHP/Laravel, and Node.js.',
+      'Modeled normalized MySQL schemas and flexible MongoDB collections with clean REST API contracts.',
+      'Established disciplined Git version control, Vite bundling, and reusable UI component patterns.',
+    ],
+    techStack: ['React', 'Tailwind CSS', 'PHP', 'Laravel', 'Node.js', 'MySQL', 'MongoDB'],
+  },
+]
+
+export const languages = [
+  { name: 'English', level: 'Professional' },
+  { name: 'Bengali', level: 'Native' },
+  { name: 'Hindi', level: 'Fluent' },
 ]
 
 export const stats = [
@@ -50,7 +111,7 @@ export const socialLinks = [
   {
     id: 'github',
     label: 'GitHub',
-    handle: '@RawInference-cmd',
+    handle: '@rawinference-cmd',
     url: 'https://github.com/RawInference-cmd',
     iconKey: 'github',
   },
@@ -64,7 +125,7 @@ export const socialLinks = [
   {
     id: 'twitter',
     label: 'X / Twitter',
-    handle: '@vfxrana',
+    handle: '@rawinference-cmd',
     url: 'https://x.com',
     iconKey: 'twitter',
   },
@@ -338,7 +399,7 @@ export const projects = [
       'Centralized single-source-of-truth data layer with offline-first visuals',
     ],
     techStack: ['React', 'Tailwind v4.3', 'Framer Motion', 'Vite'],
-    liveUrl: '#home',
+    liveUrl: '#summary',
     repoUrl: 'https://github.com/RawInference-cmd',
     featured: false,
     thumbnailPreset: {
@@ -354,6 +415,8 @@ const portfolioData = {
   profile,
   navLinks,
   stats,
+  experience,
+  languages,
   socialLinks,
   skillCategories,
   certificates,
