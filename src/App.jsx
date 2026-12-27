@@ -1,26 +1,54 @@
-import { CvMain } from './components/CvMain'
-import { CvSidebar } from './components/CvSidebar'
-import { CvToolbar } from './components/CvToolbar'
+import { useEffect, useState } from 'react'
+import { BentoHero } from './components/BentoHero'
+import { BentoNav } from './components/BentoNav'
+import { BentoSections } from './components/BentoSections'
+import { CommandPalette } from './components/CommandPalette'
 import { useTheme } from './hooks/useTheme'
 
 function App() {
   const { isDark, toggleTheme } = useTheme()
+  const [paletteOpen, setPaletteOpen] = useState(false)
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setPaletteOpen((prev) => !prev)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
 
   return (
     <div
       id="top"
-      className="min-h-screen bg-[#F4F5F7] text-slate-900 transition-colors duration-200 dark:bg-[#0B0E14] dark:text-slate-100 print:min-h-0 print:bg-white print:text-slate-900"
+      className="min-h-screen overflow-x-clip bento-canvas-bg bg-[#F4F5F7] text-slate-900 transition-colors duration-300 dark:bg-[#080A0F] dark:text-slate-100"
     >
-      <CvToolbar isDark={isDark} toggleTheme={toggleTheme} />
+      {/* Soft top radial emerald ambient glow */}
+      <div
+        aria-hidden="true"
+        className="no-print pointer-events-none fixed inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_60%_45%_at_50%_-10%,rgba(16,185,129,0.14),transparent_70%)] dark:bg-[radial-gradient(ellipse_60%_45%_at_50%_-10%,rgba(16,185,129,0.16),transparent_70%)]"
+      />
 
-      <main className="px-0 pb-0 sm:px-4 sm:pb-8 lg:px-6 print:p-0">
-        <div className="cv-sheet mx-auto my-0 max-w-[1160px] overflow-x-clip bg-white sm:my-8 sm:rounded-lg sm:border sm:border-slate-200 sm:shadow-sm dark:bg-[#11151D] dark:sm:border-slate-800/90 print:my-0 print:max-w-none print:rounded-none print:border-0 print:bg-white print:shadow-none">
-          <div className="grid grid-cols-1 lg:grid-cols-[310px_minmax(0,1fr)] print:grid-cols-[31%_69%]">
-            <CvSidebar />
-            <CvMain />
-          </div>
-        </div>
+      <BentoNav
+        isDark={isDark}
+        toggleTheme={toggleTheme}
+        onOpenPalette={() => setPaletteOpen(true)}
+      />
+
+      <main className="relative mx-auto max-w-6xl space-y-4 px-4 pb-16 sm:px-6 lg:px-8">
+        <BentoHero onOpenPalette={() => setPaletteOpen(true)} />
+        <BentoSections />
       </main>
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        isDark={isDark}
+        toggleTheme={toggleTheme}
+      />
     </div>
   )
 }
