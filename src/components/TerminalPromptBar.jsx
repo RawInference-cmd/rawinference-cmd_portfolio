@@ -1,0 +1,647 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ChevronDown, ChevronUp, Terminal, Trash2, X } from 'lucide-react'
+import {
+  certificates,
+  experience,
+  profile,
+  projects,
+  skillCategories,
+} from '../data/portfolioData'
+
+const QUICK_CHIPS = [
+  'help',
+  'whoami',
+  'projects',
+  'skills',
+  'certs',
+  'contact',
+  'print',
+  'theme',
+]
+
+const AUTOCOMPLETE_COMMANDS = [
+  'help',
+  'whoami',
+  'summary',
+  'experience',
+  'git log',
+  'skills',
+  'projects',
+  'ls',
+  'certs',
+  'certificates',
+  'contact',
+  'cat summary.md',
+  'cat skills.json',
+  'cat experience.log',
+  'cat contact.md',
+  'theme',
+  'fx',
+  'print',
+  'clear',
+  'sudo hire-me',
+]
+
+const CAT_FILES = [
+  'summary.md',
+  'skills.json',
+  'experience.log',
+  'contact.md',
+]
+
+function makeTimestamp() {
+  return new Date().toLocaleTimeString('en-GB', {
+    hour12: false,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  })
+}
+
+function buildFileContent(filename) {
+  const normalized = filename.replace(/^\.\//, '').toLowerCase()
+
+  if (normalized === 'summary.md') {
+    return {
+      ok: true,
+      lines: [
+        `# ${profile.name} (@${profile.handle})`,
+        `${profile.role} · ${profile.location}`,
+        '',
+        profile.summary,
+        '',
+        `Status: ${profile.availability}`,
+      ],
+    }
+  }
+
+  if (normalized === 'skills.json') {
+    const jsonPreview = {}
+    for (const cat of skillCategories) {
+      jsonPreview[cat.id] = cat.skills.map((s) => s.name)
+    }
+    return {
+      ok: true,
+      lines: JSON.stringify(jsonPreview, null, 2).split('\n'),
+    }
+  }
+
+  if (normalized === 'experience.log') {
+    const lines = experience.flatMap((entry) => [
+      `* [${entry.period}] ${entry.role} — ${entry.organization}`,
+      `  ${entry.summary}`,
+      '',
+    ])
+    return {
+      ok: true,
+      lines: lines.slice(0, -1),
+    }
+  }
+
+  if (normalized === 'contact.md') {
+    return {
+      ok: true,
+      lines: [
+        '# Contact Channels',
+        `Email:    ${profile.email}`,
+        `GitHub:   ${profile.github}`,
+        `Location: ${profile.location}`,
+        `Status:   ${profile.availability}`,
+      ],
+    }
+  }
+
+  return {
+    ok: false,
+    lines: [
+      `cat: ${filename}: No such file in ./`,
+      `Available files: ${CAT_FILES.join(', ')}`,
+    ],
+  }
+}
+
+export function TerminalPromptBar({
+  isDark,
+  toggleTheme,
+  fxEnabled,
+  toggleFx,
+  onScrollSection,
+  externalCommand,
+  onExternalCommandConsumed,
+  activeSection = 'summary',
+  clock = '',
+}) {
+  const [inputValue, setInputValue] = useState('')
+  const [entries, setEntries] = useState([])
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [history, setHistory] = useState([])
+  const [historyIndex, setHistoryIndex] = useState(-1)
+  const [draftBeforeHistory, setDraftBeforeHistory] = useState('')
+  const [completionHint, setCompletionHint] = useState('')
+
+  const inputRef = useRef(null)
+  const logEndRef = useRef(null)
+  const idCounterRef = useRef(0)
+
+  const appendEntry = useCallback((command, lines, tone = 'default') => {
+    idCounterRef.current += 1
+    const entry = {
+      id: idCounterRef.current,
+      command,
+      lines,
+      tone,
+      time: makeTimestamp(),
+    }
+    setEntries((prev) => [...prev.slice(-24), entry])
+    setDrawerOpen(true)
+  }, [])
+
+  const scrollTo = useCallback(
+    (sectionId) => {
+      if (typeof onScrollSection === 'function') {
+        onScrollSection(sectionId)
+        return
+      }
+      const el = document.getElementById(sectionId)
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    },
+    [onScrollSection]
+  )
+
+  const executeCommand = useCallback(
+    (rawCommand) => {
+      const trimmed = rawCommand.trim()
+      if (!trimmed) return
+
+      setHistory((prev) => {
+        if (prev[prev.length - 1] === trimmed) return prev
+        return [...prev.slice(-49), trimmed]
+      })
+      setHistoryIndex(-1)
+      setDraftBeforeHistory('')
+      setCompletionHint('')
+
+      const lower = trimmed.toLowerCase().replace(/\s+/g, ' ')
+
+      if (lower === 'clear') {
+        setEntries([])
+        setDrawerOpen(false)
+        return
+      }
+
+      if (lower === 'help' || lower === '?') {
+        appendEntry(trimmed, [
+          'Available commands:',
+          '  help              List available shell commands',
+          '  whoami / summary  Print concise bio & jump to #summary',
+          '  experience        Jump to #experience (alias: git log)',
+          '  skills            Jump to #skills',
+          '  projects / ls     List shipped projects & jump to #projects',
+          '  certs             List 5 verified credentials & jump to #certificates',
+          '  contact           Print email & jump to #contact',
+          '  cat <file>        Read summary.md, skills.json, experience.log, contact.md',
+          '  theme             Toggle Dark / Warp-Light mode',
+          '  fx                Toggle CRT scanlines overlay on/off',
+          '  print             Open clean A4 print CV dialog',
+          '  clear             Clear command output drawer',
+          '  sudo hire-me      Elevate privileges & contact Rana',
+        ])
+        return
+      }
+
+      if (lower === 'whoami' || lower === 'summary') {
+        appendEntry(
+          trimmed,
+          [
+            `${profile.name} (@${profile.handle}) — ${profile.role}`,
+            profile.summary,
+            `→ scrolling to #summary`,
+          ],
+          'accent'
+        )
+        scrollTo('summary')
+        return
+      }
+
+      if (lower === 'experience' || lower === 'git log' || lower.startsWith('git log ')) {
+        appendEntry(trimmed, [
+          ...experience.map((e) => `* ${e.period}  ${e.role} @ ${e.organization}`),
+          `→ scrolling to #experience`,
+        ])
+        scrollTo('experience')
+        return
+      }
+
+      if (lower === 'skills') {
+        appendEntry(trimmed, [
+          ...skillCategories.map(
+            (cat) => `${cat.title.padEnd(14, ' ')} ${cat.skills.map((s) => s.name).join(', ')}`
+          ),
+          `→ scrolling to #skills`,
+        ])
+        scrollTo('skills')
+        return
+      }
+
+      if (lower === 'projects' || lower === 'ls' || lower.startsWith('ls ')) {
+        appendEntry(trimmed, [
+          ...projects.map((p) => `drwxr-xr-x  ${p.title} [${p.category}]`),
+          `→ scrolling to #projects`,
+        ])
+        scrollTo('projects')
+        return
+      }
+
+      if (lower === 'certs' || lower === 'certificates') {
+        appendEntry(trimmed, [
+          ...certificates.map((c) => `[GOODSIG] ${c.title} — ${c.issuer}`),
+          `→ scrolling to #certificates`,
+        ])
+        scrollTo('certificates')
+        return
+      }
+
+      if (lower === 'contact') {
+        appendEntry(
+          trimmed,
+          [
+            `email:    ${profile.email}`,
+            `github:   ${profile.github}`,
+            `location: ${profile.location}`,
+            `→ scrolling to #contact`,
+          ],
+          'accent'
+        )
+        scrollTo('contact')
+        return
+      }
+
+      if (lower === 'cat') {
+        appendEntry(
+          trimmed,
+          [
+            'usage: cat <file>',
+            `files: ${CAT_FILES.join('  ')}`,
+          ],
+          'warn'
+        )
+        return
+      }
+
+      if (lower.startsWith('cat ')) {
+        const targetFile = trimmed.slice(4).trim()
+        const result = buildFileContent(targetFile)
+        appendEntry(trimmed, result.lines, result.ok ? 'default' : 'error')
+        return
+      }
+
+      if (lower === 'theme') {
+        const nextThemeLabel = isDark ? 'Warp-Light (#F8FAFC)' : 'Phosphor Dark (#05070A)'
+        toggleTheme?.()
+        appendEntry(trimmed, [`Theme switched → ${nextThemeLabel}`], 'accent')
+        return
+      }
+
+      if (lower === 'fx') {
+        const nextFxLabel = fxEnabled ? 'off' : 'on'
+        toggleFx?.()
+        appendEntry(trimmed, [`CRT scanlines FX → ${nextFxLabel}`], 'accent')
+        return
+      }
+
+      if (lower === 'print') {
+        appendEntry(trimmed, ['Preparing clean A4 CV print preview...'], 'accent')
+        window.setTimeout(() => {
+          window.print()
+        }, 120)
+        return
+      }
+
+      if (lower === 'sudo hire-me') {
+        appendEntry(
+          trimmed,
+          [
+            '[sudo] password for recruiter: ********',
+            '[  OK  ] Access granted — excellent engineering judgment detected.',
+            `[  OK  ] Initiating direct line to ${profile.name} (${profile.email})`,
+            '→ scrolling to #contact',
+          ],
+          'accent'
+        )
+        scrollTo('contact')
+        return
+      }
+
+      appendEntry(
+        trimmed,
+        [
+          `zsh: command not found: ${trimmed}`,
+          "Type 'help' to see available commands.",
+        ],
+        'error'
+      )
+    },
+    [appendEntry, fxEnabled, isDark, scrollTo, toggleFx, toggleTheme]
+  )
+
+  // Handle external command dispatched from TerminalHero quick chips
+  useEffect(() => {
+    if (!externalCommand) return undefined
+    const timer = window.setTimeout(() => {
+      setInputValue('')
+      executeCommand(externalCommand)
+      onExternalCommandConsumed?.()
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [externalCommand, executeCommand, onExternalCommandConsumed])
+
+  // Auto-scroll output drawer to latest entry
+  useEffect(() => {
+    if (drawerOpen && logEndRef.current) {
+      logEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    }
+  }, [entries, drawerOpen])
+
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    const cmd = inputValue
+    setInputValue('')
+    executeCommand(cmd)
+  }
+
+  const handleKeyDown = (event) => {
+    if (event.key === 'Tab') {
+      event.preventDefault()
+      const current = inputValue
+      const lowerCurrent = current.toLowerCase()
+      if (!lowerCurrent.trim()) {
+        setCompletionHint(`commands: ${QUICK_CHIPS.join(', ')}`)
+        return
+      }
+
+      const matches = AUTOCOMPLETE_COMMANDS.filter((cmd) =>
+        cmd.toLowerCase().startsWith(lowerCurrent)
+      )
+
+      if (matches.length === 1) {
+        setInputValue(matches[0])
+        setCompletionHint('')
+      } else if (matches.length > 1) {
+        // Complete longest common prefix
+        let prefix = matches[0]
+        for (const candidate of matches.slice(1)) {
+          while (!candidate.toLowerCase().startsWith(prefix.toLowerCase()) && prefix.length > 0) {
+            prefix = prefix.slice(0, -1)
+          }
+        }
+        if (prefix.length > current.length) {
+          setInputValue(prefix)
+        }
+        setCompletionHint(matches.join('  '))
+      } else {
+        setCompletionHint('')
+      }
+      return
+    }
+
+    if (event.key === 'ArrowUp') {
+      if (history.length === 0) return
+      event.preventDefault()
+      if (historyIndex === -1) {
+        setDraftBeforeHistory(inputValue)
+        const nextIdx = history.length - 1
+        setHistoryIndex(nextIdx)
+        setInputValue(history[nextIdx])
+      } else if (historyIndex > 0) {
+        const nextIdx = historyIndex - 1
+        setHistoryIndex(nextIdx)
+        setInputValue(history[nextIdx])
+      }
+      return
+    }
+
+    if (event.key === 'ArrowDown') {
+      if (historyIndex === -1) return
+      event.preventDefault()
+      if (historyIndex < history.length - 1) {
+        const nextIdx = historyIndex + 1
+        setHistoryIndex(nextIdx)
+        setInputValue(history[nextIdx])
+      } else {
+        setHistoryIndex(-1)
+        setInputValue(draftBeforeHistory)
+      }
+      return
+    }
+
+    if (event.key === 'Escape' && drawerOpen) {
+      setDrawerOpen(false)
+      return
+    }
+
+    if (completionHint && event.key.length === 1) {
+      setCompletionHint('')
+    }
+  }
+
+  return (
+    <div className="no-print fixed inset-x-0 bottom-0 z-40 font-mono">
+      <div className="mx-auto max-w-5xl px-2 pb-2 sm:px-6 sm:pb-3">
+        {/* Collapsible Command Output Log Drawer */}
+        {drawerOpen && entries.length > 0 && (
+          <div className="mb-1.5 overflow-hidden rounded-lg border border-slate-300/90 bg-white/95 shadow-xl backdrop-blur-md dark:border-emerald-500/25 dark:bg-[#0B0F16]/95">
+            <div className="flex items-center justify-between border-b border-slate-200 px-3 py-1.5 text-[11px] text-slate-500 dark:border-white/10 dark:text-slate-400">
+              <div className="flex items-center gap-2">
+                <Terminal className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                <span className="font-medium text-slate-700 dark:text-slate-200">
+                  shell output
+                </span>
+                <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-700 dark:text-emerald-400">
+                  {entries.length}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEntries([])
+                    setDrawerOpen(false)
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-[10px] text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-slate-100"
+                  title="Clear output"
+                >
+                  <Trash2 className="h-3 w-3" />
+                  clear
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-[10px] text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-slate-100"
+                  aria-label="Close output drawer"
+                >
+                  <X className="h-3 w-3" />
+                  [x] close
+                </button>
+              </div>
+            </div>
+
+            <div className="max-h-48 space-y-2.5 overflow-y-auto px-3 py-2.5 text-[11px] leading-relaxed sm:max-h-56 sm:text-xs">
+              {entries.map((entry) => (
+                <div key={entry.id} className="space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0 break-all">
+                      <span className="text-emerald-700 dark:text-emerald-400">
+                        rawinference-cmd@cv
+                      </span>
+                      <span className="text-slate-400">:</span>
+                      <span className="text-sky-700 dark:text-sky-400">~</span>
+                      <span className="text-slate-400">$ </span>
+                      <span className="font-medium text-slate-900 dark:text-slate-100">
+                        {entry.command}
+                      </span>
+                    </div>
+                    <span className="shrink-0 text-[10px] text-slate-400 dark:text-slate-500">
+                      {entry.time}
+                    </span>
+                  </div>
+
+                  <pre
+                    className={`overflow-x-auto whitespace-pre-wrap break-words pl-3 text-[11px] leading-relaxed sm:text-xs border-l ${
+                      entry.tone === 'error'
+                        ? 'border-rose-500/60 text-rose-700 dark:text-rose-400'
+                        : entry.tone === 'accent'
+                          ? 'border-emerald-500/70 text-emerald-800 dark:text-emerald-300'
+                          : entry.tone === 'warn'
+                            ? 'border-amber-500/60 text-amber-800 dark:text-amber-300'
+                            : 'border-slate-300 text-slate-700 dark:border-white/15 dark:text-slate-300'
+                    }`}
+                  >
+                    {entry.lines.join('\n')}
+                  </pre>
+                </div>
+              ))}
+              <div ref={logEndRef} />
+            </div>
+          </div>
+        )}
+
+        {/* Main Interactive Shell Bar */}
+        <div className="overflow-hidden rounded-lg border border-slate-300/90 bg-white/95 shadow-2xl backdrop-blur-md transition-colors dark:border-white/15 dark:bg-[#0B0F16]/95">
+          {/* Quick Command Chips Row */}
+          <div className="flex items-center gap-1.5 border-b border-slate-200/80 px-2.5 py-1.5 dark:border-white/10">
+            <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+              <span className="shrink-0 text-[10px] uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                run:
+              </span>
+              {QUICK_CHIPS.map((chip) => (
+                <button
+                  key={chip}
+                  type="button"
+                  onClick={() => executeCommand(chip)}
+                  className="shrink-0 cursor-pointer rounded border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] text-slate-700 transition-colors hover:border-emerald-500/60 hover:bg-emerald-500/10 hover:text-emerald-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-emerald-400/50 dark:hover:bg-emerald-500/15 dark:hover:text-emerald-300"
+                >
+                  {chip}
+                </button>
+              ))}
+            </div>
+
+            {entries.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setDrawerOpen((prev) => !prev)}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:text-emerald-300"
+                aria-label={drawerOpen ? 'Collapse output drawer' : 'Expand output drawer'}
+              >
+                {drawerOpen ? (
+                  <ChevronDown className="h-3 w-3" />
+                ) : (
+                  <ChevronUp className="h-3 w-3" />
+                )}
+                <span className="hidden sm:inline">log</span> ({entries.length})
+              </button>
+            )}
+          </div>
+
+          {/* Autocomplete Hint Line */}
+          {completionHint && (
+            <div className="overflow-x-auto whitespace-nowrap border-b border-slate-200/70 bg-slate-50/90 px-3 py-1 text-[11px] text-sky-700 dark:border-white/10 dark:bg-white/[0.02] dark:text-sky-400">
+              {completionHint}
+            </div>
+          )}
+
+          {/* Live Prompt Input */}
+          <form
+            onSubmit={handleSubmit}
+            onClick={() => inputRef.current?.focus()}
+            className="flex cursor-text items-center gap-1.5 px-3 py-2 text-xs sm:text-sm"
+          >
+            <label
+              htmlFor="cli-prompt-input"
+              className="shrink-0 select-none whitespace-nowrap"
+            >
+              <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                rawinference-cmd@cv
+              </span>
+              <span className="text-slate-400">:</span>
+              <span className="text-sky-700 dark:text-sky-400">~</span>
+              <span className="text-slate-500 dark:text-slate-400">$</span>
+            </label>
+
+            <input
+              id="cli-prompt-input"
+              ref={inputRef}
+              type="text"
+              value={inputValue}
+              onChange={(event) => setInputValue(event.target.value)}
+              onKeyDown={handleKeyDown}
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="type 'help' or press Tab..."
+              className="min-w-0 flex-1 bg-transparent font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none sm:text-sm dark:text-slate-100 dark:placeholder:text-slate-500"
+            />
+
+            <button
+              type="submit"
+              className="shrink-0 cursor-pointer rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:text-emerald-300"
+            >
+              ↵
+            </button>
+          </form>
+
+          {/* Subtle Bottom Status Line */}
+          <div className="flex items-center justify-between gap-3 border-t border-slate-200/80 bg-slate-100/80 px-3 py-1 text-[10px] text-slate-500 dark:border-white/10 dark:bg-[#070A0F] dark:text-slate-400">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                #{activeSection}
+              </span>
+              <span className="hidden truncate sm:inline text-slate-400 dark:text-slate-500">
+                Tab: autocomplete · ↑/↓: history · esc: close log
+              </span>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-3">
+              <span className="hidden sm:inline">
+                fx:{' '}
+                <span className={fxEnabled ? 'text-emerald-600 dark:text-emerald-400' : ''}>
+                  {fxEnabled ? 'on' : 'off'}
+                </span>
+              </span>
+              <span className="hidden sm:inline">{isDark ? 'dark' : 'light'}</span>
+              {clock && (
+                <span className="tabular-nums text-slate-600 dark:text-slate-300">
+                  {clock}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default TerminalPromptBar
