@@ -7,6 +7,7 @@ import {
   projects,
   skillCategories,
 } from '../data/portfolioData'
+import { AsciiProgressBar, CliSpinner, usePrefersReducedMotion } from './CliMotion'
 
 const QUICK_CHIPS = [
   'help',
@@ -138,18 +139,33 @@ export function TerminalPromptBar({
   const [historyIndex, setHistoryIndex] = useState(-1)
   const [draftBeforeHistory, setDraftBeforeHistory] = useState('')
   const [completionHint, setCompletionHint] = useState('')
+  const [pendingExec, setPendingExec] = useState(null)
+
+  const prefersReducedMotion = usePrefersReducedMotion()
 
   const inputRef = useRef(null)
   const logEndRef = useRef(null)
   const idCounterRef = useRef(0)
+  const pendingTimersRef = useRef(new Set())
+  const pendingExecIdRef = useRef(0)
 
-  const appendEntry = useCallback((command, lines, tone = 'default') => {
+  const clearPendingTimers = useCallback(() => {
+    for (const timerId of pendingTimersRef.current) {
+      window.clearTimeout(timerId)
+    }
+    pendingTimersRef.current.clear()
+  }, [])
+
+  useEffect(() => clearPendingTimers, [clearPendingTimers])
+
+  const appendEntry = useCallback((command, lines, tone = 'default', kind = 'text') => {
     idCounterRef.current += 1
     const entry = {
       id: idCounterRef.current,
       command,
       lines,
       tone,
+      kind,
       time: makeTimestamp(),
     }
     setEntries((prev) => [...prev.slice(-24), entry])
@@ -170,27 +186,8 @@ export function TerminalPromptBar({
     [onScrollSection]
   )
 
-  const executeCommand = useCallback(
-    (rawCommand) => {
-      const trimmed = rawCommand.trim()
-      if (!trimmed) return
-
-      setHistory((prev) => {
-        if (prev[prev.length - 1] === trimmed) return prev
-        return [...prev.slice(-49), trimmed]
-      })
-      setHistoryIndex(-1)
-      setDraftBeforeHistory('')
-      setCompletionHint('')
-
-      const lower = trimmed.toLowerCase().replace(/\s+/g, ' ')
-
-      if (lower === 'clear') {
-        setEntries([])
-        setDrawerOpen(false)
-        return
-      }
-
+  const resolveCommand = useCallback(
+    (trimmed, lower) => {
       if (lower === 'help' || lower === '?') {
         appendEntry(trimmed, [
           'Available commands:',
@@ -313,9 +310,11 @@ export function TerminalPromptBar({
 
       if (lower === 'print') {
         appendEntry(trimmed, ['Preparing clean A4 CV print preview...'], 'accent')
-        window.setTimeout(() => {
+        const printTimer = window.setTimeout(() => {
+          pendingTimersRef.current.delete(printTimer)
           window.print()
         }, 120)
+        pendingTimersRef.current.add(printTimer)
         return
       }
 
@@ -324,11 +323,12 @@ export function TerminalPromptBar({
           trimmed,
           [
             '[sudo] password for recruiter: ********',
-            '[  OK  ] Access granted — excellent engineering judgment detected.',
-            `[  OK  ] Initiating direct line to ${profile.name} (${profile.email})`,
+            '[ OK ] ACCESS GRANTED — excellent engineering judgment detected.',
+            `[ OK ] Initiating direct line to ${profile.name} (${profile.email})`,
             '→ scrolling to #contact',
           ],
-          'accent'
+          'accent',
+          'sudo-hire-me'
         )
         scrollTo('contact')
         return
@@ -344,6 +344,50 @@ export function TerminalPromptBar({
       )
     },
     [appendEntry, fxEnabled, isDark, scrollTo, toggleFx, toggleTheme]
+  )
+
+  const executeCommand = useCallback(
+    (rawCommand) => {
+      const trimmed = rawCommand.trim()
+      if (!trimmed) return
+
+      setHistory((prev) => {
+        if (prev[prev.length - 1] === trimmed) return prev
+        return [...prev.slice(-49), trimmed]
+      })
+      setHistoryIndex(-1)
+      setDraftBeforeHistory('')
+      setCompletionHint('')
+
+      const lower = trimmed.toLowerCase().replace(/\s+/g, ' ')
+
+      if (lower === 'clear') {
+        clearPendingTimers()
+        setPendingExec(null)
+        setEntries([])
+        setDrawerOpen(false)
+        return
+      }
+
+      if (prefersReducedMotion) {
+        setPendingExec(null)
+        resolveCommand(trimmed, lower)
+        return
+      }
+
+      pendingExecIdRef.current += 1
+      const execId = pendingExecIdRef.current
+      setPendingExec({ id: execId, command: trimmed, time: makeTimestamp() })
+      setDrawerOpen(true)
+
+      const timerId = window.setTimeout(() => {
+        pendingTimersRef.current.delete(timerId)
+        setPendingExec((current) => (current?.id === execId ? null : current))
+        resolveCommand(trimmed, lower)
+      }, 180)
+      pendingTimersRef.current.add(timerId)
+    },
+    [clearPendingTimers, prefersReducedMotion, resolveCommand]
   )
 
   // Handle external command dispatched from TerminalHero quick chips
@@ -362,7 +406,7 @@ export function TerminalPromptBar({
     if (drawerOpen && logEndRef.current) {
       logEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' })
     }
-  }, [entries, drawerOpen])
+  }, [entries, drawerOpen, pendingExec])
 
   const handleSubmit = (event) => {
     event.preventDefault()
@@ -450,7 +494,7 @@ export function TerminalPromptBar({
     <div className="no-print fixed inset-x-0 bottom-0 z-40 font-mono">
       <div className="mx-auto max-w-5xl px-2 pb-2 sm:px-6 sm:pb-3">
         {/* Collapsible Command Output Log Drawer */}
-        {drawerOpen && entries.length > 0 && (
+        {drawerOpen && (entries.length > 0 || pendingExec) && (
           <div className="mb-1.5 overflow-hidden rounded-lg border border-slate-300/90 bg-white/95 shadow-xl backdrop-blur-md dark:border-emerald-500/25 dark:bg-[#0B0F16]/95">
             <div className="flex items-center justify-between border-b border-slate-200 px-3 py-1.5 text-[11px] text-slate-500 dark:border-white/10 dark:text-slate-400">
               <div className="flex items-center gap-2">
@@ -466,6 +510,8 @@ export function TerminalPromptBar({
                 <button
                   type="button"
                   onClick={() => {
+                    clearPendingTimers()
+                    setPendingExec(null)
                     setEntries([])
                     setDrawerOpen(false)
                   }}
@@ -507,21 +553,72 @@ export function TerminalPromptBar({
                     </span>
                   </div>
 
-                  <pre
-                    className={`overflow-x-auto whitespace-pre-wrap break-words pl-3 text-[11px] leading-relaxed sm:text-xs border-l ${
-                      entry.tone === 'error'
-                        ? 'border-rose-500/60 text-rose-700 dark:text-rose-400'
-                        : entry.tone === 'accent'
-                          ? 'border-emerald-500/70 text-emerald-800 dark:text-emerald-300'
-                          : entry.tone === 'warn'
-                            ? 'border-amber-500/60 text-amber-800 dark:text-amber-300'
-                            : 'border-slate-300 text-slate-700 dark:border-white/15 dark:text-slate-300'
-                    }`}
-                  >
-                    {entry.lines.join('\n')}
-                  </pre>
+                  {entry.kind === 'sudo-hire-me' ? (
+                    <div className="space-y-1.5 overflow-x-auto border-l border-emerald-500/70 pl-3 text-[11px] leading-relaxed text-emerald-800 sm:text-xs dark:text-emerald-300">
+                      <div className="text-slate-600 dark:text-slate-400">
+                        [sudo] password for recruiter: ********
+                      </div>
+                      <div className="overflow-x-auto">
+                        <AsciiProgressBar
+                          value={100}
+                          width={12}
+                          duration={650}
+                          label="AUTH"
+                          className="text-emerald-700 dark:text-emerald-300"
+                        />
+                      </div>
+                      <div className="font-semibold text-emerald-700 dark:text-emerald-400">
+                        [ OK ] ACCESS GRANTED — excellent engineering judgment detected.
+                      </div>
+                      <div className="break-words">
+                        [ OK ] Initiating direct line to {profile.name} ({profile.email})
+                      </div>
+                      <div>→ scrolling to #contact</div>
+                    </div>
+                  ) : (
+                    <pre
+                      className={`overflow-x-auto whitespace-pre-wrap break-words pl-3 text-[11px] leading-relaxed sm:text-xs border-l ${
+                        entry.tone === 'error'
+                          ? 'border-rose-500/60 text-rose-700 dark:text-rose-400'
+                          : entry.tone === 'accent'
+                            ? 'border-emerald-500/70 text-emerald-800 dark:text-emerald-300'
+                            : entry.tone === 'warn'
+                              ? 'border-amber-500/60 text-amber-800 dark:text-amber-300'
+                              : 'border-slate-300 text-slate-700 dark:border-white/15 dark:text-slate-300'
+                      }`}
+                    >
+                      {entry.lines.join('\n')}
+                    </pre>
+                  )}
                 </div>
               ))}
+
+              {pendingExec && (
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0 break-all">
+                      <span className="text-emerald-700 dark:text-emerald-400">
+                        rawinference-cmd@cv
+                      </span>
+                      <span className="text-slate-400">:</span>
+                      <span className="text-sky-700 dark:text-sky-400">~</span>
+                      <span className="text-slate-400">$ </span>
+                      <span className="font-medium text-slate-900 dark:text-slate-100">
+                        {pendingExec.command}
+                      </span>
+                    </div>
+                    <span className="shrink-0 text-[10px] text-slate-400 dark:text-slate-500">
+                      {pendingExec.time}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 border-l border-emerald-500/50 pl-3 text-[11px] text-emerald-700 sm:text-xs dark:text-emerald-400">
+                    <CliSpinner active />
+                    <span className="min-w-0 break-all">
+                      executing &quot;{pendingExec.command}&quot;...
+                    </span>
+                  </div>
+                </div>
+              )}
               <div ref={logEndRef} />
             </div>
           </div>
@@ -547,7 +644,7 @@ export function TerminalPromptBar({
               ))}
             </div>
 
-            {entries.length > 0 && (
+            {(entries.length > 0 || pendingExec) && (
               <button
                 type="button"
                 onClick={() => setDrawerOpen((prev) => !prev)}

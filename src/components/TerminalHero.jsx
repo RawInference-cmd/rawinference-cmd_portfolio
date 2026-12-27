@@ -1,6 +1,12 @@
 import { motion } from 'framer-motion'
 import heroAvatar from '../assets/hero-avatar.jpg'
 import { profile, stats, languages } from '../data/portfolioData'
+import {
+  CliCommandHeader,
+  ScrambleText,
+  TypewriterText,
+  usePrefersReducedMotion,
+} from './CliMotion'
 
 const ASCII_BANNER = [
   ' ____                 ___       __                                                      _ ',
@@ -32,12 +38,13 @@ const PALETTE_SWATCHES = [
 ]
 
 export function TerminalHero({ onRunCommand }) {
+  const prefersReducedMotion = usePrefersReducedMotion()
   const experienceStat = stats.find((item) => item.id === 'experience')
   const badgeStat = stats.find((item) => item.id === 'badges')
 
   const neofetchSpecs = [
     { key: 'user', value: profile.name },
-    { key: 'handle', value: `@${profile.handle}` },
+    { key: 'handle', value: `@${profile.handle}`, scramble: true, duration: 500 },
     { key: 'role', value: profile.role },
     { key: 'location', value: profile.location },
     {
@@ -45,18 +52,60 @@ export function TerminalHero({ onRunCommand }) {
       value: experienceStat
         ? `${experienceStat.value} ${experienceStat.label}`
         : '3+ Years Experience',
+      scramble: true,
+      duration: 560,
     },
     {
       key: 'cloud',
       value: badgeStat
         ? `${badgeStat.value} GCP Badges (Gold League)`
         : '38+ GCP Badges (Gold League)',
+      scramble: true,
+      duration: 640,
     },
     {
       key: 'languages',
       value: languages.map((lang) => lang.name).join(' · '),
     },
   ]
+
+  const specListVariants = {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: prefersReducedMotion ? 0 : 0.045,
+        delayChildren: prefersReducedMotion ? 0 : 0.1,
+      },
+    },
+  }
+
+  const specItemVariants = {
+    hidden: prefersReducedMotion ? { opacity: 1, x: 0 } : { opacity: 0, x: -6 },
+    visible: {
+      opacity: 1,
+      x: 0,
+      transition: { duration: prefersReducedMotion ? 0 : 0.2, ease: 'easeOut' },
+    },
+  }
+
+  const chipListVariants = {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: prefersReducedMotion ? 0 : 0.035,
+        delayChildren: prefersReducedMotion ? 0 : 0.18,
+      },
+    },
+  }
+
+  const chipItemVariants = {
+    hidden: prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: prefersReducedMotion ? 0 : 0.18, ease: 'easeOut' },
+    },
+  }
 
   return (
     <section
@@ -65,33 +114,23 @@ export function TerminalHero({ onRunCommand }) {
       aria-label="Profile Summary"
     >
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: 'easeOut' }}
+        transition={{ duration: prefersReducedMotion ? 0 : 0.35, ease: 'easeOut' }}
         className="tui-block overflow-hidden rounded-lg border border-slate-200/90 bg-[#F8FAFC] font-mono shadow-sm dark:border-emerald-500/20 dark:bg-[#05070A] dark:shadow-[0_0_40px_-20px_rgba(16,185,129,0.2)]"
       >
         {/* Warp-style executed command block header */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-100/90 px-3.5 py-2.5 text-xs sm:px-5 sm:text-[13px] dark:border-emerald-500/15 dark:bg-[#0B0F15]">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5">
-            <span className="font-semibold text-emerald-600 dark:text-[#10B981]">
-              rawinference-cmd@portfolio
-            </span>
-            <span className="text-slate-400 dark:text-slate-500">:</span>
-            <span className="text-cyan-700 dark:text-cyan-400">~</span>
-            <span className="text-slate-500 dark:text-slate-400">$</span>
-            <span className="ml-1 font-medium text-slate-900 dark:text-slate-100">
-              neofetch
-            </span>
-            <span className="text-slate-500 dark:text-slate-400">
-              --profile
-            </span>
-            <span
-              aria-hidden="true"
-              className="cli-cursor ml-1 inline-block h-3.5 w-2 bg-emerald-600 dark:bg-[#10B981]"
+          <div className="min-w-0 flex-1">
+            <CliCommandHeader
+              prompt="rawinference-cmd@portfolio:~$"
+              command="neofetch --profile"
+              speed={22}
+              spinnerMs={240}
             />
           </div>
 
-          <div className="hidden items-center gap-2 text-[11px] text-slate-500 sm:flex dark:text-slate-400">
+          <div className="hidden shrink-0 items-center gap-2 text-[11px] text-slate-500 sm:flex dark:text-slate-400">
             <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-emerald-700 dark:text-emerald-400">
               exit 0
             </span>
@@ -145,29 +184,46 @@ export function TerminalHero({ onRunCommand }) {
                 </div>
                 <div
                   aria-hidden="true"
-                  className="mt-1 text-slate-300 select-none dark:text-emerald-500/25"
+                  className="mt-1 select-none text-slate-300 dark:text-emerald-500/25"
                 >
                   ────────────────────────────
                 </div>
               </div>
 
-              <dl className="space-y-1.5">
+              <motion.dl
+                variants={specListVariants}
+                initial="hidden"
+                animate="visible"
+                className="space-y-1.5"
+              >
                 {neofetchSpecs.map((spec) => (
-                  <div
+                  <motion.div
                     key={spec.key}
+                    variants={specItemVariants}
                     className="flex flex-wrap items-baseline gap-x-2"
                   >
                     <dt className="w-[88px] shrink-0 font-semibold text-emerald-700 dark:text-[#10B981]">
                       {spec.key}
                       <span className="text-slate-400 dark:text-slate-600">:</span>
                     </dt>
-                    <dd className="min-w-0 flex-1 text-slate-700 dark:text-slate-200">
-                      {spec.value}
+                    <dd className="min-w-0 flex-1 break-words text-slate-700 dark:text-slate-200">
+                      {spec.scramble ? (
+                        <ScrambleText
+                          text={spec.value}
+                          duration={spec.duration}
+                          className="font-medium text-emerald-700 dark:text-emerald-300"
+                        />
+                      ) : (
+                        spec.value
+                      )}
                     </dd>
-                  </div>
+                  </motion.div>
                 ))}
 
-                <div className="flex flex-wrap items-baseline gap-x-2">
+                <motion.div
+                  variants={specItemVariants}
+                  className="flex flex-wrap items-baseline gap-x-2"
+                >
                   <dt className="w-[88px] shrink-0 font-semibold text-emerald-700 dark:text-[#10B981]">
                     status
                     <span className="text-slate-400 dark:text-slate-600">:</span>
@@ -182,8 +238,8 @@ export function TerminalHero({ onRunCommand }) {
                     />
                     Open to work
                   </dd>
-                </div>
-              </dl>
+                </motion.div>
+              </motion.dl>
 
               {/* Terminal color palette swatches */}
               <div
@@ -206,10 +262,11 @@ export function TerminalHero({ onRunCommand }) {
           <div className="space-y-2 border-t border-dashed border-slate-200 pt-5 dark:border-emerald-500/15">
             <div className="text-xs text-slate-500 dark:text-slate-400">
               <span className="text-emerald-600 dark:text-[#10B981]">$ </span>
-              <span className="text-slate-800 dark:text-slate-200">cat</span>{' '}
-              <span className="text-cyan-700 dark:text-cyan-400">
-                ./summary.md
-              </span>
+              <TypewriterText
+                text="cat ./summary.md"
+                speed={10}
+                className="text-slate-800 dark:text-slate-200"
+              />
             </div>
             <p className="max-w-3xl border-l-2 border-emerald-500/50 pl-4 font-sans text-sm leading-relaxed text-slate-700 sm:text-[15px] dark:text-slate-300">
               {profile.summary}
@@ -221,12 +278,18 @@ export function TerminalHero({ onRunCommand }) {
             <div className="text-[11px] text-slate-500 dark:text-slate-400">
               # quick commands — click to execute
             </div>
-            <div className="flex flex-wrap gap-2">
+            <motion.div
+              variants={chipListVariants}
+              initial="hidden"
+              animate="visible"
+              className="flex flex-wrap gap-2"
+            >
               {QUICK_COMMANDS.map((cmd) => {
                 const isHire = cmd === 'sudo hire-me'
                 return (
-                  <button
+                  <motion.button
                     key={cmd}
+                    variants={chipItemVariants}
                     type="button"
                     onClick={() => onRunCommand?.(cmd)}
                     className={`cursor-pointer rounded border px-2.5 py-1.5 font-mono text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
@@ -237,10 +300,10 @@ export function TerminalHero({ onRunCommand }) {
                   >
                     <span className="mr-1 opacity-60">$</span>
                     {cmd}
-                  </button>
+                  </motion.button>
                 )
               })}
-            </div>
+            </motion.div>
           </div>
         </div>
       </motion.div>

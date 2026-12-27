@@ -19,6 +19,11 @@ import {
   FaXTwitter,
 } from 'react-icons/fa6'
 import {
+  AsciiProgressBar,
+  CliCommandHeader,
+  TypewriterText,
+} from './CliMotion'
+import {
   profile,
   experience,
   skillCategories,
@@ -59,19 +64,25 @@ const INITIAL_FORM = {
 
 const EMAIL_ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT || ''
 
-function CommandHeader({ command, meta, id }) {
+function CommandHeader({ command, flag, meta, id }) {
   return (
     <div
       id={id}
       className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50/90 px-4 py-2.5 dark:border-white/10 dark:bg-white/[0.025] sm:px-5"
     >
-      <div className="flex min-w-0 items-center gap-2 font-mono text-xs sm:text-[13px]">
-        <span className="shrink-0 select-none font-semibold text-emerald-600 dark:text-emerald-400">
-          $
-        </span>
-        <span className="truncate font-medium text-slate-900 dark:text-slate-100">
-          {command}
-        </span>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs sm:text-[13px]">
+        <CliCommandHeader
+          prompt="$"
+          command={command}
+          speed={22}
+          spinnerMs={260}
+          className="min-w-0 text-xs font-medium text-slate-900 dark:text-slate-100 sm:text-[13px]"
+        />
+        {flag && (
+          <span className="shrink-0 rounded border border-emerald-500/35 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-400/35 dark:text-emerald-300">
+            {flag}
+          </span>
+        )}
       </div>
       {meta && (
         <span className="shrink-0 font-mono text-[11px] text-slate-500 dark:text-slate-400">
@@ -133,8 +144,11 @@ function ModalShell({ open, onClose, title, subtitle, children }) {
                   <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
                 </div>
-                <span className="truncate text-xs font-medium text-slate-700 dark:text-slate-200">
-                  {title}
+                <span className="shrink-0 select-none text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                  $
+                </span>
+                <span className="truncate pr-1.5 text-xs font-medium text-slate-700 dark:text-slate-200">
+                  <TypewriterText key={title} text={title} speed={14} showCursor />
                 </span>
               </div>
               <div className="flex shrink-0 items-center gap-2">
@@ -433,14 +447,18 @@ export function TerminalBlocks() {
                               <span className="text-slate-400 dark:text-slate-500">,</span>
                             )}
                           </div>
-                          <div className="flex shrink-0 items-center gap-2 text-[11px]">
-                            <span
+                          <div
+                            className="flex shrink-0 items-center gap-2 text-[11px]"
+                            title={`${skill.level} (${meter.filled}/10)`}
+                            aria-label={`${skill.level}, ${meter.filled} out of 10`}
+                          >
+                            <AsciiProgressBar
+                              value={meter.filled * 10}
+                              width={10}
+                              duration={550}
+                              showPercent={false}
                               className="tracking-tight text-emerald-600 dark:text-emerald-400"
-                              title={`${skill.level} (${meter.filled}/10)`}
-                              aria-label={`${skill.level}, ${meter.filled} out of 10`}
-                            >
-                              [{meter.bar}]
-                            </span>
+                            />
                             <span className="hidden w-[68px] text-right text-[10px] text-slate-500 dark:text-slate-400 sm:inline">
                               {skill.level}
                             </span>
@@ -470,7 +488,8 @@ export function TerminalBlocks() {
       >
         <CommandHeader
           id="cmd-projects"
-          command={`ls -la ./projects --filter=${activeFlag}`}
+          command="ls -la ./projects"
+          flag={`--filter=${activeFlag}`}
           meta={`${filteredProjects.length} / ${projects.length} shown`}
         />
 
