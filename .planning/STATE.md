@@ -9,20 +9,20 @@
 
 ## Current Position
 
-- **Current Phase:** `5 of 5` (All 5 Phases Complete — `v1.0-portfolio-complete`)
+- **Current Phase:** `v2.0-terminal-cli` Live on `main` (Onboarded — Ready for Milestone `v2.1`)
 - **Active Plan:** None
-- **Status:** Production build verified; merged to `main` and tagged `v1.0-portfolio-complete`
-- **Progress:** 5 / 5 phases complete (100%)
+- **Status:** `v2.0-terminal-cli` merged to `main` (`29b242f`), verified in live browser QA, onboarded in `.planning/onboarding/SUMMARY.md`
+- **Progress:** 5 / 5 v1.0 phases + v2.0 Terminal CLI redesign complete (100%)
 
 ```
-Progress: [██████████] 100%
+Progress: [██████████] 100% (v2.0 shipped)
 ```
 
 ## Git / Branch / Tag Status
 
-- **Repository State:** Local-only Git on `main`, clean working tree
+- **Repository State:** Local-only Git on `main`
 - **Active Branch:** `main`
-- **Latest Tag:** `v1.0-portfolio-complete` (`v0.1-phase-1`, `v0.2-phase-2`, `v0.3-phase-3`, `v0.4-phase-4`, `v1.0-portfolio-complete`)
+- **Latest Tag:** `v2.0-terminal-cli` (`v0.1-phase-1` .. `v1.0-portfolio-complete`, `v2.0-terminal-cli`)
 - **Remote Policy:** Local-only Git (no remotes, no `git push`)
 
 ## Key Architectural Decisions
@@ -51,4 +51,4 @@ Progress: [██████████] 100%
 
 ## Next Action
 
-**Next Action:** Portfolio complete! Run `npm run dev` to preview locally, swap in your real headshot/project URLs or EmailJS/Formspree endpoint whenever ready.
+**Next Action:** Start **Milestone `v2.1`** (real project links, screenshots, blog/notes, analytics) via `/gsd-new-milestone`. See [SUMMARY.md](file:///c:/Users/vfxra/OneDrive/Desktop/Rana's%20Portfolio/.planning/onboarding/SUMMARY.md).
