@@ -1,35 +1,26 @@
-import { useEffect } from 'react'
-import AOS from 'aos'
-import 'aos/dist/aos.css'
-import Navbar from './components/Navbar'
-import Hero from './components/Hero'
-import About from './components/About'
-import Skills from './components/Skills'
-import Certificates from './components/Certificates'
-import Projects from './components/Projects'
-import Contact from './components/Contact'
-import Footer from './components/Footer'
+import { CvMain } from './components/CvMain'
+import { CvSidebar } from './components/CvSidebar'
+import { CvToolbar } from './components/CvToolbar'
 import { useTheme } from './hooks/useTheme'
 
 function App() {
   const { isDark, toggleTheme } = useTheme()
 
-  useEffect(() => {
-    AOS.init({ duration: 800, once: true })
-  }, [])
-
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#F8FAFC] text-slate-900 transition-colors duration-300 dark:bg-[#0B1120] dark:text-slate-100">
-      <Navbar isDark={isDark} toggleTheme={toggleTheme} />
-      <main>
-        <Hero />
-        <About />
-        <Skills />
-        <Certificates />
-        <Projects />
-        <Contact />
+    <div
+      id="top"
+      className="min-h-screen bg-[#F4F5F7] text-slate-900 transition-colors duration-200 dark:bg-[#0B0E14] dark:text-slate-100 print:min-h-0 print:bg-white print:text-slate-900"
+    >
+      <CvToolbar isDark={isDark} toggleTheme={toggleTheme} />
+
+      <main className="px-0 pb-0 sm:px-4 sm:pb-8 lg:px-6 print:p-0">
+        <div className="cv-sheet mx-auto my-0 max-w-[1160px] overflow-x-clip bg-white sm:my-8 sm:rounded-lg sm:border sm:border-slate-200 sm:shadow-sm dark:bg-[#11151D] dark:sm:border-slate-800/90 print:my-0 print:max-w-none print:rounded-none print:border-0 print:bg-white print:shadow-none">
+          <div className="grid grid-cols-1 lg:grid-cols-[310px_minmax(0,1fr)] print:grid-cols-[31%_69%]">
+            <CvSidebar />
+            <CvMain />
+          </div>
+        </div>
       </main>
-      <Footer />
     </div>
   )
 }
