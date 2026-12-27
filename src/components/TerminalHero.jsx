@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import heroAvatar from '../assets/hero-avatar.jpg'
+import heroAvatar from '../assets/hero-avatar.webp'
 import { profile, stats, languages } from '../data/portfolioData'
 import {
   CliCommandHeader,
@@ -286,7 +286,7 @@ export function TerminalHero({ isDark = true }) {
                   />
                 </div>
                 <div className="mt-1.5 flex items-center justify-between px-0.5 text-[10px] text-slate-500 dark:text-emerald-400/70">
-                  <span>avatar.jpg</span>
+                  <span>avatar.webp</span>
                   <span>[1:1]</span>
                 </div>
               </div>
