@@ -37,7 +37,7 @@ All phases follow this disciplined local-only Git workflow:
 - [x] **Phase 1: Git Bootstrap, Foundation, Theme Engine & Data Layer** (`feat/phase-1-foundation` → `v0.1-phase-1`)
 - [x] **Phase 2: Navbar & Hero Section** (`feat/phase-2-navbar-hero` → `v0.2-phase-2`)
 - [x] **Phase 3: About & Skills Sections** (`feat/phase-3-about-skills` → `v0.3-phase-3`)
-- [ ] **Phase 4: Certificates & Projects Showcase** (`feat/phase-4-certificates-projects` → `v0.4-phase-4`)
+- [x] **Phase 4: Certificates & Projects Showcase** (`feat/phase-4-certificates-projects` → `v0.4-phase-4`)
 - [ ] **Phase 5: Contact, Footer & Final QA Audit** (`feat/phase-5-contact-footer-qa` → `v1.0-portfolio-complete`)
 
 ---
@@ -251,7 +251,7 @@ All phases follow this disciplined local-only Git workflow:
 | 1 | Git Bootstrap, Foundation, Theme Engine & Data Layer | `feat/phase-1-foundation` | `v0.1-phase-1` | 2/2 | Complete | 2026-12-27 |
 | 2 | Navbar & Hero Section | `feat/phase-2-navbar-hero` | `v0.2-phase-2` | 1/1 | Complete | 2026-12-27 |
 | 3 | About & Skills Sections | `feat/phase-3-about-skills` | `v0.3-phase-3` | 1/1 | Complete | 2026-12-27 |
-| 4 | Certificates & Projects Showcase | `feat/phase-4-certificates-projects` | `v0.4-phase-4` | 0/TBD | Not started (awaiting approval) | — |
+| 4 | Certificates & Projects Showcase | `feat/phase-4-certificates-projects` | `v0.4-phase-4` | 1/1 | Complete | 2026-12-27 |
 | 5 | Contact, Footer & Final QA Audit | `feat/phase-5-contact-footer-qa` | `v1.0-portfolio-complete` | 0/TBD | Not started (awaiting approval) | — |
 
 ---
