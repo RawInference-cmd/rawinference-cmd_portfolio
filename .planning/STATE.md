@@ -9,9 +9,9 @@
 
 ## Current Position
 
-- **Current Phase:** `4 of 5` (Phase 3 Complete — Ready for `/gsd-discuss-phase 4` or `execute phase 4`)
+- **Current Phase:** `4 of 5` (Context Gathered — Ready for `execute phase 4`)
 - **Active Plan:** None
-- **Status:** Phase 3 merged to `main` and tagged `v0.3-phase-3`
+- **Status:** Phase 4 context locked in `04-CONTEXT.md`
 - **Progress:** 3 / 5 phases complete (60%)
 
 ```
@@ -51,4 +51,4 @@ Progress: [██████░░░░] 60%
 
 ## Next Action
 
-**Next Action:** Run `/gsd-discuss-phase 4` (or say `execute phase 4`) to build Certificates & Projects sections on `feat/phase-4-certificates-projects`.
+**Next Action:** Say `execute phase 4` to build `Certificates.jsx` and `Projects.jsx` on `feat/phase-4-certificates-projects`.
