@@ -9,20 +9,20 @@
 
 ## Current Position
 
-- **Current Phase:** `3 of 5` (Phase 2 Complete — Ready for `/gsd-discuss-phase 3` or execute Phase 3)
+- **Current Phase:** `4 of 5` (Phase 3 Complete — Ready for `/gsd-discuss-phase 4` or `execute phase 4`)
 - **Active Plan:** None
-- **Status:** Phase 2 merged to `main` and tagged `v0.2-phase-2`
-- **Progress:** 2 / 5 phases complete (40%)
+- **Status:** Phase 3 merged to `main` and tagged `v0.3-phase-3`
+- **Progress:** 3 / 5 phases complete (60%)
 
 ```
-Progress: [████░░░░░░] 40%
+Progress: [██████░░░░] 60%
 ```
 
 ## Git / Branch / Tag Status
 
 - **Repository State:** Local-only Git on `main`, clean working tree
-- **Active Branch:** `main` (ready to branch `feat/phase-3-about-skills` in Phase 3)
-- **Latest Tag:** `v0.2-phase-2` (planned next: `v0.3-phase-3`, `v0.4-phase-4`, `v1.0-portfolio-complete`)
+- **Active Branch:** `main` (ready to branch `feat/phase-4-certificates-projects` in Phase 4)
+- **Latest Tag:** `v0.3-phase-3` (planned next: `v0.4-phase-4`, `v1.0-portfolio-complete`)
 - **Remote Policy:** Local-only Git (no remotes, no `git push`)
 
 ## Key Architectural Decisions
@@ -51,4 +51,4 @@ Progress: [████░░░░░░] 40%
 
 ## Next Action
 
-**Next Action:** Run `/gsd-discuss-phase 3` (or say `execute phase 3`) to build About & Skills sections on `feat/phase-3-about-skills`.
+**Next Action:** Run `/gsd-discuss-phase 4` (or say `execute phase 4`) to build Certificates & Projects sections on `feat/phase-4-certificates-projects`.
