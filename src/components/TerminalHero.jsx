@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import heroAvatar from '../assets/hero-avatar.jpg'
 import { profile, stats, languages } from '../data/portfolioData'
@@ -7,6 +8,92 @@ import {
   TypewriterText,
   usePrefersReducedMotion,
 } from './CliMotion'
+import { HeroPulseCanvas } from './HeroPulseCanvas'
+
+const IDENTITY_LINES = [
+  'rawinference-cmd',
+  'rawinference-cmd --ai',
+  'rawinference-cmd --cloud',
+  'rawinference-cmd --fullstack',
+]
+
+function LoopingIdentityLine({ prefersReducedMotion }) {
+  const [lineIndex, setLineIndex] = useState(0)
+  const [charCount, setCharCount] = useState(IDENTITY_LINES[0].length)
+  const [phase, setPhase] = useState('holding') // typing | holding | deleting | waiting
+
+  useEffect(() => {
+    if (prefersReducedMotion) return undefined
+
+    const currentLine = IDENTITY_LINES[lineIndex]
+    let delay = 68
+
+    if (phase === 'typing') {
+      if (charCount >= currentLine.length) {
+        delay = 1500
+      } else {
+        delay = 65
+      }
+    } else if (phase === 'holding') {
+      delay = 1500
+    } else if (phase === 'deleting') {
+      delay = charCount <= 0 ? 280 : 34
+    } else if (phase === 'waiting') {
+      delay = 260
+    }
+
+    const timer = window.setTimeout(() => {
+      if (phase === 'typing') {
+        if (charCount < currentLine.length) {
+          setCharCount((c) => c + 1)
+        } else {
+          setPhase('holding')
+        }
+      } else if (phase === 'holding') {
+        setPhase('deleting')
+      } else if (phase === 'deleting') {
+        if (charCount > 0) {
+          setCharCount((c) => c - 1)
+        } else {
+          setPhase('waiting')
+        }
+      } else {
+        setLineIndex((i) => (i + 1) % IDENTITY_LINES.length)
+        setPhase('typing')
+      }
+    }, delay)
+
+    return () => window.clearTimeout(timer)
+  }, [charCount, lineIndex, phase, prefersReducedMotion])
+
+  const displayed = prefersReducedMotion
+    ? IDENTITY_LINES[0]
+    : IDENTITY_LINES[lineIndex].slice(0, charCount)
+  const flagSplit = displayed.indexOf(' ')
+  const cmdPart = flagSplit === -1 ? displayed : displayed.slice(0, flagSplit)
+  const flagPart = flagSplit === -1 ? '' : displayed.slice(flagSplit)
+
+  return (
+    <div
+      className="flex min-w-0 items-baseline gap-2.5 pt-1"
+      aria-label={`Active identity: ${IDENTITY_LINES[0]}`}
+    >
+      <span
+        aria-hidden="true"
+        className="shrink-0 select-none text-xl font-bold text-emerald-600 sm:text-2xl md:text-3xl dark:text-[#10B981]"
+      >
+        $
+      </span>
+      <h1 className="min-w-0 break-words text-xl font-bold leading-tight tracking-tight text-slate-900 sm:text-2xl md:text-3xl dark:text-slate-50">
+        <span>{cmdPart}</span>
+        {flagPart && (
+          <span className="text-emerald-600 dark:text-emerald-400">{flagPart}</span>
+        )}
+        <span aria-hidden="true" className="cli-cursor ml-1" />
+      </h1>
+    </div>
+  )
+}
 
 const ASCII_BANNER = [
   ' ____                 ___       __                                                      _ ',
@@ -37,7 +124,7 @@ const PALETTE_SWATCHES = [
   'bg-slate-200 dark:bg-slate-100',
 ]
 
-export function TerminalHero({ onRunCommand }) {
+export function TerminalHero({ onRunCommand, isDark = true }) {
   const prefersReducedMotion = usePrefersReducedMotion()
   const experienceStat = stats.find((item) => item.id === 'experience')
   const badgeStat = stats.find((item) => item.id === 'badges')
@@ -117,10 +204,12 @@ export function TerminalHero({ onRunCommand }) {
         initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: prefersReducedMotion ? 0 : 0.35, ease: 'easeOut' }}
-        className="tui-block overflow-hidden rounded-lg border border-slate-200/90 bg-[#F8FAFC] font-mono shadow-sm dark:border-emerald-500/20 dark:bg-[#05070A] dark:shadow-[0_0_40px_-20px_rgba(16,185,129,0.2)]"
+        className="tui-block relative overflow-hidden rounded-lg border border-slate-200/90 bg-[#F8FAFC] font-mono shadow-sm dark:border-emerald-500/20 dark:bg-[#05070A] dark:shadow-[0_0_40px_-20px_rgba(16,185,129,0.2)]"
       >
+        <HeroPulseCanvas isDark={isDark} />
+
         {/* Warp-style executed command block header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-100/90 px-3.5 py-2.5 text-xs sm:px-5 sm:text-[13px] dark:border-emerald-500/15 dark:bg-[#0B0F15]">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-100/90 px-3.5 py-2.5 text-xs backdrop-blur-[2px] sm:px-5 sm:text-[13px] dark:border-emerald-500/15 dark:bg-[#0B0F15]/90">
           <div className="min-w-0 flex-1">
             <CliCommandHeader
               prompt="rawinference-cmd@portfolio:~$"
@@ -139,23 +228,85 @@ export function TerminalHero({ onRunCommand }) {
         </div>
 
         {/* Block body */}
-        <div className="space-y-6 p-4 sm:space-y-7 sm:p-6">
-          {/* Responsive ASCII Art Banner */}
-          <div className="overflow-x-auto pb-1">
-            <pre
-              aria-label="rawinference-cmd ASCII banner"
-              className="m-0 inline-block min-w-0 select-all whitespace-pre font-mono text-[5.5px] font-bold leading-[1.08] tracking-normal text-emerald-600 sm:text-[9px] md:text-[11px] lg:text-xs dark:text-[#10B981]"
-            >
-              {ASCII_BANNER}
-            </pre>
-            <p className="sr-only">{profile.brand} — {profile.name}</p>
+        <div className="relative z-10 space-y-6 p-4 sm:space-y-7 sm:p-6">
+          {/* Responsive ASCII Art Banner + Looping Typewriter Identity */}
+          <div className="space-y-3">
+            <div className="overflow-x-auto pb-1">
+              <pre
+                aria-label="rawinference-cmd ASCII banner"
+                className="m-0 inline-block min-w-0 select-all whitespace-pre font-mono text-[5.5px] font-bold leading-[1.08] tracking-normal text-emerald-600 sm:text-[9px] md:text-[11px] lg:text-xs dark:text-[#10B981]"
+              >
+                {ASCII_BANNER}
+              </pre>
+              <p className="sr-only">{profile.brand} — {profile.name}</p>
+            </div>
+            <LoopingIdentityLine prefersReducedMotion={prefersReducedMotion} />
           </div>
 
           {/* neofetch 2-column Identity Card */}
           <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-[200px_1fr] md:gap-7 lg:grid-cols-[220px_1fr]">
-            {/* Left: Framed Avatar */}
-            <div className="mx-auto w-full max-w-[200px] md:mx-0 md:max-w-none">
-              <div className="overflow-hidden rounded-md border border-slate-300/90 bg-white p-1.5 dark:border-emerald-500/25 dark:bg-[#0B0F15]">
+            {/* Left: Framed Avatar with Orbiting Emerald Radar Telemetry Ring */}
+            <div className="relative mx-auto w-full max-w-[200px] p-2 md:mx-0 md:max-w-none">
+              {/* Orbiting SVG radar/telemetry ring */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 220 220"
+                className="avatar-orbit-overlay no-print pointer-events-none absolute -inset-1 h-[calc(100%+0.5rem)] w-[calc(100%+0.5rem)]"
+              >
+                <g className="orbit-ring">
+                  <circle
+                    cx="110"
+                    cy="110"
+                    r="105"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1"
+                    strokeDasharray="6 8 2 8"
+                    className="text-emerald-500/45 dark:text-[#10B981]/50"
+                  />
+                  <circle
+                    cx="110"
+                    cy="5"
+                    r="3.2"
+                    className="fill-emerald-500 dark:fill-[#10B981]"
+                  >
+                    <animate
+                      attributeName="opacity"
+                      values="1;0.35;1"
+                      dur="1.8s"
+                      repeatCount="indefinite"
+                    />
+                  </circle>
+                </g>
+                <g className="orbit-ring-reverse">
+                  <circle
+                    cx="110"
+                    cy="110"
+                    r="98"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="0.75"
+                    strokeDasharray="24 44"
+                    className="text-cyan-600/35 dark:text-cyan-400/35"
+                  />
+                </g>
+              </svg>
+
+              {/* Corner telemetry badges */}
+              <span
+                aria-hidden="true"
+                className="no-print pointer-events-none absolute top-0 left-0 z-20 rounded border border-emerald-500/35 bg-[#F8FAFC]/95 px-1.5 py-0.5 text-[9px] font-semibold tracking-wider text-emerald-700 shadow-xs dark:border-emerald-500/40 dark:bg-[#05070A]/95 dark:text-emerald-400"
+              >
+                SYS:ON
+              </span>
+              <span
+                aria-hidden="true"
+                className="no-print pointer-events-none absolute top-0 right-0 z-20 rounded border border-emerald-500/35 bg-[#F8FAFC]/95 px-1.5 py-0.5 text-[9px] font-semibold tracking-wider text-emerald-700 shadow-xs dark:border-emerald-500/40 dark:bg-[#05070A]/95 dark:text-emerald-400"
+              >
+                AI:RDY
+              </span>
+
+              <div className="relative z-10 overflow-hidden rounded-md border border-slate-300/90 bg-white/95 p-1.5 dark:border-emerald-500/25 dark:bg-[#0B0F15]/95">
                 <div className="aspect-square w-full overflow-hidden rounded-sm bg-slate-200 dark:bg-slate-900">
                   <img
                     src={heroAvatar}

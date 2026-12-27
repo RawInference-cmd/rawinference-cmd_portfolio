@@ -158,6 +158,51 @@
   scrollbar-color: rgba(148, 163, 184, 0.2) transparent;
 }
 
+@media (pointer: fine) {
+  html.cli-cursor-active,
+  html.cli-cursor-active body,
+  html.cli-cursor-active a,
+  html.cli-cursor-active button,
+  html.cli-cursor-active [role="button"],
+  html.cli-cursor-active .cursor-pointer {
+    cursor: none !important;
+  }
+
+  html.cli-cursor-active input,
+  html.cli-cursor-active textarea {
+    cursor: text !important;
+  }
+}
+
+/* Orbiting radar/telemetry rings for hero avatar */
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.orbit-ring {
+  animation: orbit-spin 18s linear infinite;
+  transform-origin: center;
+}
+
+.orbit-ring-reverse {
+  animation: orbit-spin-reverse 26s linear infinite;
+  transform-origin: center;
+}
+
 /* Solid blinking block cursor */
 @keyframes cli-cursor-blink {
   0%, 49% {
@@ -183,7 +228,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cli-cursor {
+  .cli-cursor,
+  .orbit-ring,
+  .orbit-ring-reverse {
     animation: none;
   }
 }
@@ -215,7 +262,10 @@
     display: none !important;
   }
 
-  .cli-cursor {
+  .cli-cursor,
+  .orbit-ring,
+  .orbit-ring-reverse,
+  .avatar-orbit-overlay {
     animation: none !important;
     display: none !important;
   }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Moon, Printer, Sun } from 'lucide-react'
 import { BootSequence } from './components/BootSequence'
 import { TerminalBlocks } from './components/TerminalBlocks'
+import { TerminalCursor } from './components/TerminalCursor'
 import { TerminalHero } from './components/TerminalHero'
 import { TerminalPromptBar } from './components/TerminalPromptBar'
 import { useTheme } from './hooks/useTheme'
@@ -82,6 +83,9 @@ function App() {
       id="top"
       className="min-h-screen overflow-x-clip bg-[#F8FAFC] font-mono text-slate-900 transition-colors duration-200 dark:bg-[#05070A] dark:text-[#E2E8F0]"
     >
+      {/* Custom desktop terminal reticle cursor */}
+      <TerminalCursor />
+
       {/* Optional subtle CRT scanlines overlay */}
       {fxEnabled && (
         <div
@@ -139,7 +143,7 @@ function App() {
 
       {/* Main Scrollable Terminal Blocks */}
       <main className="mx-auto max-w-5xl space-y-6 px-3 pt-6 pb-40 sm:px-6">
-        <TerminalHero onRunCommand={(cmd) => setPendingCommand(cmd)} />
+        <TerminalHero onRunCommand={(cmd) => setPendingCommand(cmd)} isDark={isDark} />
         <TerminalBlocks />
       </main>
 
