@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-export const THEME_STORAGE_KEY = 'portfolio-bento-theme'
+export const THEME_STORAGE_KEY = 'portfolio-cli-theme'
 
 function getInitialTheme() {
   if (typeof window === 'undefined') {

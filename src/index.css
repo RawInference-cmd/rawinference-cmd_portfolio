@@ -2,34 +2,34 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-accent: #10B981;
-  --color-accent-light: #059669;
+  --font-sans: "JetBrains Mono", ui-monospace, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-phosphor: #10B981;
+  --color-arg: #38BDF8;
 }
 
 :root {
-  --bg-canvas: #F4F5F7;
+  --bg-canvas: #F8FAFC;
   --bg-surface: #FFFFFF;
   --text-primary: #0F172A;
   --text-secondary: #475569;
-  --border-subtle: rgba(226, 232, 240, 0.8);
+  --border-subtle: rgba(15, 23, 42, 0.12);
   color-scheme: light;
 }
 
 .dark {
-  --bg-canvas: #080A0F;
-  --bg-surface: #0E121A;
-  --text-primary: #F1F5F9;
+  --bg-canvas: #05070A;
+  --bg-surface: #0C1017;
+  --text-primary: #E2E8F0;
   --text-secondary: #94A3B8;
-  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(148, 163, 184, 0.14);
   color-scheme: dark;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    font-family: var(--font-sans);
+    font-family: var(--font-mono);
   }
 
   body {
@@ -37,14 +37,14 @@
     overflow-x: hidden;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-family: var(--font-sans);
+    font-family: var(--font-mono);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   ::selection {
-    background-color: rgba(16, 185, 129, 0.25);
+    background-color: rgba(16, 185, 129, 0.28);
     color: #064E3B;
   }
 
@@ -55,58 +55,73 @@
 }
 
 @layer components {
-  /* Elevated Bento Grid Card */
-  .bento-card {
-    border-radius: 1.5rem;
+  /* Warp-style command block */
+  .tui-block {
     background-color: #FFFFFF;
-    border: 1px solid rgba(226, 232, 240, 0.8);
-    box-shadow:
-      0 1px 2px rgba(15, 23, 42, 0.04),
-      0 8px 24px -12px rgba(15, 23, 42, 0.06);
+    border: 0.5px solid rgba(15, 23, 42, 0.12);
+    border-radius: 0.5rem;
     transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease,
-      background-color 0.2s ease,
-      transform 0.2s ease;
+      border-color 0.18s ease,
+      background-color 0.18s ease,
+      box-shadow 0.18s ease;
   }
 
-  .bento-card:hover {
-    border-color: rgba(16, 185, 129, 0.4);
-    box-shadow:
-      0 2px 4px rgba(15, 23, 42, 0.05),
-      0 12px 28px -12px rgba(15, 23, 42, 0.1);
+  .tui-block:hover,
+  .tui-block:focus-within {
+    border-color: rgba(16, 185, 129, 0.45);
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.12);
   }
 
-  .dark .bento-card {
-    background-color: #0E121A;
-    border-color: rgba(255, 255, 255, 0.08);
-    box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.03) inset,
-      0 10px 30px -15px rgba(0, 0, 0, 0.55);
+  .dark .tui-block {
+    background-color: #0C1017;
+    border: 0.5px solid rgba(148, 163, 184, 0.14);
   }
 
-  .dark .bento-card:hover {
-    border-color: rgba(16, 185, 129, 0.4);
-    box-shadow:
-      0 1px 0 0 rgba(16, 185, 129, 0.08) inset,
-      0 14px 36px -14px rgba(0, 0, 0, 0.65);
+  .dark .tui-block:hover,
+  .dark .tui-block:focus-within {
+    border-color: rgba(16, 185, 129, 0.42);
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.14);
   }
 
-  /* Subtle ambient dot-grid canvas */
-  .bento-canvas-bg {
-    background-color: #F4F5F7;
-    background-image: radial-gradient(rgba(15, 23, 42, 0.075) 1px, transparent 1px);
-    background-size: 24px 24px;
+  /* Subtle optional CRT scanlines + faint radial vignette overlay (toggled via fx: on/off) */
+  .crt-scanlines {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background-image:
+      repeating-linear-gradient(
+        to bottom,
+        rgba(15, 23, 42, 0.025) 0px,
+        rgba(15, 23, 42, 0.025) 1px,
+        transparent 1px,
+        transparent 3px
+      ),
+      radial-gradient(
+        ellipse at center,
+        transparent 60%,
+        rgba(15, 23, 42, 0.06) 100%
+      );
   }
 
-  .dark .bento-canvas-bg {
-    background-color: #080A0F;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
-    background-size: 24px 24px;
+  .dark .crt-scanlines {
+    background-image:
+      repeating-linear-gradient(
+        to bottom,
+        rgba(16, 185, 129, 0.03) 0px,
+        rgba(16, 185, 129, 0.03) 1px,
+        transparent 1px,
+        transparent 3px
+      ),
+      radial-gradient(
+        ellipse at center,
+        transparent 58%,
+        rgba(5, 7, 10, 0.45) 100%
+      );
   }
 }
 
-/* Sleek minimal scrollbar */
+/* Sleek minimal monospace scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -117,12 +132,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: rgba(100, 116, 139, 0.28);
-  border-radius: 9999px;
+  background-color: rgba(100, 116, 139, 0.3);
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(5, 150, 105, 0.55);
+  background-color: rgba(16, 185, 129, 0.6);
 }
 
 .dark ::-webkit-scrollbar-thumb {
@@ -130,11 +145,21 @@
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(16, 185, 129, 0.5);
+  background-color: rgba(16, 185, 129, 0.55);
 }
 
-/* BrandMark blinking terminal cursor */
-@keyframes cursor-blink {
+/* Firefox minimal scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.3) transparent;
+}
+
+.dark * {
+  scrollbar-color: rgba(148, 163, 184, 0.2) transparent;
+}
+
+/* Solid blinking block cursor */
+@keyframes cli-cursor-blink {
   0%, 49% {
     opacity: 1;
   }
@@ -143,12 +168,22 @@
   }
 }
 
-.brand-cursor-blink {
-  animation: cursor-blink 1.15s steps(1, end) infinite;
+.cli-cursor {
+  display: inline-block;
+  vertical-align: -0.15em;
+  line-height: 1;
+  color: var(--color-phosphor);
+  animation: cli-cursor-blink 1s steps(1, end) infinite;
+}
+
+.cli-cursor:empty {
+  width: 0.55em;
+  height: 1.05em;
+  background-color: var(--color-phosphor);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand-cursor-blink {
+  .cli-cursor {
     animation: none;
   }
 }
@@ -170,25 +205,26 @@
     color-scheme: light !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
-    font-size: 11px !important;
+    font-size: 10.5px !important;
     transition: none !important;
   }
 
-  .no-print {
+  .no-print,
+  .crt-scanlines,
+  .dark .crt-scanlines {
     display: none !important;
   }
 
-  .bento-canvas-bg,
-  .dark .bento-canvas-bg {
-    background: #FFFFFF !important;
-    background-image: none !important;
+  .cli-cursor {
+    animation: none !important;
+    display: none !important;
   }
 
-  .bento-card,
-  .dark .bento-card {
+  .tui-block,
+  .dark .tui-block {
     background: #FFFFFF !important;
     color: #111827 !important;
-    border-color: #E2E8F0 !important;
+    border: 0.5px solid #CBD5E1 !important;
     box-shadow: none !important;
   }
 
