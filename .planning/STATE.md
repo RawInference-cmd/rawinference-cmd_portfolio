@@ -9,9 +9,9 @@
 
 ## Current Position
 
-- **Current Phase:** `Milestone v2.1 — Phase 6 of 8` (Initialized — Ready to discuss/plan Phase 6)
+- **Current Phase:** `Milestone v2.1 — Phase 6 of 8` (Context Gathered — Ready for `execute phase 6`)
 - **Active Plan:** None
-- **Status:** `v2.0-terminal-cli` shipped; `v2.1` requirements & roadmap ready
+- **Status:** Phase 6 context locked in `06-CONTEXT.md`
 - **Progress:** `v2.0` complete (100%) · `v2.1` 0 / 3 phases complete (0%)
 
 ```
