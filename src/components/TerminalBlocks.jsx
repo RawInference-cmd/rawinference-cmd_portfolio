@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   Check,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   ExternalLink,
   FileText,
@@ -64,6 +66,115 @@ const INITIAL_FORM = {
 }
 
 const EMAIL_ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT || ''
+
+function ProjectGallery({ project }) {
+  const shots = Array.isArray(project.screenshots) ? project.screenshots : []
+  const [index, setIndex] = useState(0)
+  const total = shots.length
+  const current = total > 0 ? shots[index % total] : null
+
+  useEffect(() => {
+    if (total <= 1) return undefined
+    const onKey = (event) => {
+      if (event.key === 'ArrowLeft') {
+        setIndex((prev) => (prev - 1 + total) % total)
+      } else if (event.key === 'ArrowRight') {
+        setIndex((prev) => (prev + 1) % total)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [total])
+
+  if (total === 0) {
+    const preset = project.thumbnailPreset || {
+      gradient: 'from-[#00897B] via-[#1E88E5] to-[#37474F]',
+      label: 'PROJECT PREVIEW',
+    }
+    return (
+      <div
+        className={`relative aspect-video w-full overflow-hidden rounded-lg border border-[#CFD8DC] bg-gradient-to-br ${preset.gradient} p-5 dark:border-[#82AAFF]/25`}
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.12)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.12)_1px,transparent_1px)] [background-size:24px_24px]"
+        />
+        <div className="relative z-10 flex h-full flex-col justify-between text-white">
+          <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider">
+            <span className="rounded border border-white/30 bg-black/20 px-2 py-0.5 backdrop-blur-sm">
+              {preset.label}
+            </span>
+            <span className="rounded border border-white/25 bg-black/20 px-2 py-0.5 backdrop-blur-sm">
+              preview://offline
+            </span>
+          </div>
+          <div>
+            <p className="font-mono text-base font-bold drop-shadow-sm sm:text-xl">
+              {project.title}
+            </p>
+            <p className="mt-1 font-sans text-xs text-white/85">
+              Drop screenshots into <code>portfolioData.js</code> to enable interactive gallery slides.
+            </p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-2">
+      <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-[#CFD8DC] bg-slate-100 dark:border-[#82AAFF]/25 dark:bg-[#0F111A]">
+        <img
+          src={current.src}
+          alt={current.alt || `${project.title} screenshot ${index + 1}`}
+          className="h-full w-full object-cover"
+        />
+
+        {total > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={() => setIndex((prev) => (prev - 1 + total) % total)}
+              aria-label="Previous screenshot"
+              className="absolute top-1/2 left-2 -translate-y-1/2 cursor-pointer rounded-md border border-white/30 bg-slate-900/60 p-1.5 text-white backdrop-blur-sm transition hover:bg-slate-900/80"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIndex((prev) => (prev + 1) % total)}
+              aria-label="Next screenshot"
+              className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer rounded-md border border-white/30 bg-slate-900/60 p-1.5 text-white backdrop-blur-sm transition hover:bg-slate-900/80"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
+        <span className="truncate">{current.caption || `${index + 1} / ${total}`}</span>
+        {total > 1 && (
+          <div className="flex items-center gap-1.5">
+            {shots.map((shot, idx) => (
+              <button
+                key={shot.src || idx}
+                type="button"
+                onClick={() => setIndex(idx)}
+                aria-label={`View screenshot ${idx + 1}`}
+                className={`h-2 w-2 cursor-pointer rounded-full transition-colors ${
+                  idx === index
+                    ? 'bg-[#00897B] dark:bg-[#80CBC4]'
+                    : 'bg-[#CFD8DC] hover:bg-[#90A4AE] dark:bg-white/20'
+                }`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
 
 function CommandHeader({ command, flag, meta, id, iconType = 'default' }) {
   return (
@@ -928,6 +1039,7 @@ export function TerminalBlocks() {
       >
         {selectedProject && (
           <div className="space-y-4">
+            <ProjectGallery key={selectedProject.id} project={selectedProject} />
             <div>
               <p className="text-[11px] text-emerald-600 dark:text-emerald-400">
                 # {selectedProject.title}
