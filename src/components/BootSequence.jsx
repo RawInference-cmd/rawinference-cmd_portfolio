@@ -111,7 +111,7 @@ export function BootSequence({ onComplete }) {
       aria-label="Terminal boot sequence"
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: prefersReducedMotion ? 0.05 : 0.28, ease: 'easeOut' } }}
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#05070A] px-4 py-6 font-mono text-slate-200 selection:bg-emerald-500/30 selection:text-emerald-100"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#05070A] px-3 py-4 font-mono text-slate-200 selection:bg-emerald-500/30 selection:text-emerald-100 sm:px-4 sm:py-6"
       style={{
         backgroundImage:
           'radial-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px)',
@@ -120,12 +120,12 @@ export function BootSequence({ onComplete }) {
     >
       <div className="w-full max-w-2xl overflow-hidden rounded-lg border border-emerald-500/25 bg-[#090D12]/95 shadow-[0_0_60px_-15px_rgba(16,185,129,0.22)]">
         {/* Top chrome bar */}
-        <div className="flex items-center justify-between border-b border-emerald-500/15 bg-[#05070A] px-4 py-2.5 text-xs">
-          <div className="flex min-w-0 items-center gap-2">
+        <div className="flex items-center justify-between gap-2 border-b border-emerald-500/15 bg-[#05070A] px-3 py-2 text-[11px] sm:px-4 sm:py-2.5 sm:text-xs">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-rose-500/70" />
             <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-400/70" />
             <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500/80" />
-            <span className="ml-2 truncate text-slate-400">
+            <span className="ml-1 truncate text-slate-400 sm:ml-2">
               rawinference-cmd — <span className="text-emerald-400">boot.sh</span>
             </span>
           </div>
@@ -133,14 +133,14 @@ export function BootSequence({ onComplete }) {
           <button
             type="button"
             onClick={finishBoot}
-            className="shrink-0 cursor-pointer rounded border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300 transition-colors hover:border-emerald-400 hover:bg-emerald-500/20 hover:text-emerald-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="shrink-0 cursor-pointer rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] font-medium text-emerald-300 transition-colors hover:border-emerald-400 hover:bg-emerald-500/20 hover:text-emerald-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:px-2.5 sm:text-[11px]"
           >
             [Skip / Enter ↵]
           </button>
         </div>
 
         {/* Boot log output */}
-        <div className="min-h-[230px] space-y-2.5 px-5 py-6 text-xs leading-relaxed sm:text-sm">
+        <div className="min-h-[200px] space-y-2 px-3 py-4 text-[11px] leading-relaxed sm:min-h-[230px] sm:space-y-2.5 sm:px-5 sm:py-6 sm:text-sm">
           {BOOT_LINES.slice(0, visibleCount).map((line, index) => {
             const isLastVisible = index === visibleCount - 1
             const isBooting = line.type === 'ok' && isLastVisible && !bootSettled
@@ -151,10 +151,10 @@ export function BootSequence({ onComplete }) {
                 initial={prefersReducedMotion ? { opacity: 1, x: 0 } : { opacity: 0, x: -6 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: prefersReducedMotion ? 0 : 0.16, ease: 'easeOut' }}
-                className="flex items-start gap-2.5 break-words"
+                className="flex min-w-0 items-start gap-2 break-words sm:gap-2.5"
               >
                 {line.type === 'header' ? (
-                  <p className="text-emerald-300/95">
+                  <p className="min-w-0 break-words text-emerald-300/95">
                     <span className="text-cyan-400">$ </span>
                     {line.text}
                     {isLastVisible && (
@@ -165,22 +165,22 @@ export function BootSequence({ onComplete }) {
                     )}
                   </p>
                 ) : (
-                  <p className="flex items-start gap-2 text-slate-200">
+                  <p className="flex min-w-0 items-start gap-1.5 text-slate-200 sm:gap-2">
                     {isBooting ? (
                       <span
                         aria-label="In progress"
-                        className="inline-flex min-w-[4.75rem] shrink-0 items-center justify-center whitespace-pre font-semibold text-cyan-400"
+                        className="inline-flex min-w-[4.1rem] shrink-0 items-center justify-center whitespace-pre text-[10px] font-semibold text-cyan-400 sm:min-w-[4.75rem] sm:text-xs"
                       >
                         {'[  '}
                         <CliSpinner active className="text-cyan-400" />
                         {'  ]'}
                       </span>
                     ) : (
-                      <span className="inline-flex min-w-[4.75rem] shrink-0 items-center justify-center whitespace-pre font-semibold text-emerald-400">
+                      <span className="inline-flex min-w-[4.1rem] shrink-0 items-center justify-center whitespace-pre text-[10px] font-semibold text-emerald-400 sm:min-w-[4.75rem] sm:text-xs">
                         [  OK  ]
                       </span>
                     )}
-                    <span className={line.id === 'ready' ? 'font-medium text-emerald-300' : 'text-slate-300'}>
+                    <span className={`min-w-0 break-words ${line.id === 'ready' ? 'font-medium text-emerald-300' : 'text-slate-300'}`}>
                       {line.text}
                       {isLastVisible && (
                         <span
@@ -197,8 +197,8 @@ export function BootSequence({ onComplete }) {
         </div>
 
         {/* Bottom progress bar */}
-        <div className="border-t border-emerald-500/15 bg-[#05070A] px-5 py-3">
-          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+        <div className="border-t border-emerald-500/15 bg-[#05070A] px-3 py-2.5 sm:px-5 sm:py-3">
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400 sm:text-[11px]">
             <span>initializing interactive tty0</span>
             <span className="font-mono tabular-nums text-emerald-400">
               <span aria-hidden="true" className="mr-1.5 tracking-tight text-emerald-300/90">

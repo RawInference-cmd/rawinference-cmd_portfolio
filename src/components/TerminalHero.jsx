@@ -75,16 +75,16 @@ function LoopingIdentityLine({ prefersReducedMotion }) {
 
   return (
     <div
-      className="flex min-w-0 items-baseline gap-2.5 pt-1"
+      className="flex min-w-0 items-baseline gap-2 pt-1 sm:gap-2.5"
       aria-label={`Active identity: ${IDENTITY_LINES[0]}`}
     >
       <span
         aria-hidden="true"
-        className="shrink-0 select-none text-xl font-bold text-emerald-600 sm:text-2xl md:text-3xl dark:text-[#10B981]"
+        className="shrink-0 select-none text-base font-bold text-emerald-600 sm:text-2xl md:text-3xl dark:text-[#10B981]"
       >
         $
       </span>
-      <h1 className="min-w-0 break-words text-xl font-bold leading-tight tracking-tight text-slate-900 sm:text-2xl md:text-3xl dark:text-slate-50">
+      <h1 className="min-w-0 break-words text-base font-bold leading-tight tracking-tight text-slate-900 sm:text-2xl md:text-3xl dark:text-slate-50">
         <span>{cmdPart}</span>
         {flagPart && (
           <span className="text-emerald-600 dark:text-emerald-400">{flagPart}</span>
@@ -197,7 +197,7 @@ export function TerminalHero({ onRunCommand, isDark = true }) {
   return (
     <section
       id="summary"
-      className="scroll-mt-20 pt-2 pb-6 sm:pt-4 sm:pb-8"
+      className="scroll-mt-16 pt-2 pb-6 sm:pt-4 sm:pb-8"
       aria-label="Profile Summary"
     >
       <motion.div
@@ -231,10 +231,10 @@ export function TerminalHero({ onRunCommand, isDark = true }) {
         <div className="relative z-10 space-y-6 p-4 sm:space-y-7 sm:p-6">
           {/* Responsive ASCII Art Banner + Looping Typewriter Identity */}
           <div className="space-y-3">
-            <div className="overflow-x-auto pb-1">
+            <div className="max-w-full overflow-x-auto pb-1">
               <pre
                 aria-label="rawinference-cmd ASCII banner"
-                className="m-0 inline-block min-w-0 select-all whitespace-pre font-mono text-[5.5px] font-bold leading-[1.08] tracking-normal text-emerald-600 sm:text-[9px] md:text-[11px] lg:text-xs dark:text-[#10B981]"
+                className="m-0 inline-block min-w-0 select-all whitespace-pre font-mono text-[5px] font-bold leading-[1.08] tracking-normal text-emerald-600 sm:text-[8.5px] md:text-[10.5px] lg:text-xs dark:text-[#10B981]"
               >
                 {ASCII_BANNER}
               </pre>
@@ -244,14 +244,14 @@ export function TerminalHero({ onRunCommand, isDark = true }) {
           </div>
 
           {/* neofetch 2-column Identity Card */}
-          <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-[200px_1fr] md:gap-7 lg:grid-cols-[220px_1fr]">
+          <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[220px_1fr] md:gap-7 lg:grid-cols-[232px_1fr]">
             {/* Left: Framed Avatar with Orbiting Emerald Radar Telemetry Ring */}
-            <div className="relative mx-auto w-full max-w-[200px] p-2 md:mx-0 md:max-w-none">
+            <div className="relative mx-auto my-2 w-full max-w-[216px] p-3.5 md:mx-0 md:my-1 md:max-w-none">
               {/* Orbiting SVG radar/telemetry ring */}
               <svg
                 aria-hidden="true"
                 viewBox="0 0 220 220"
-                className="avatar-orbit-overlay no-print pointer-events-none absolute -inset-1 h-[calc(100%+0.5rem)] w-[calc(100%+0.5rem)]"
+                className="avatar-orbit-overlay no-print pointer-events-none absolute inset-0 h-full w-full"
               >
                 <g className="orbit-ring">
                   <circle
@@ -351,9 +351,9 @@ export function TerminalHero({ onRunCommand, isDark = true }) {
                   <motion.div
                     key={spec.key}
                     variants={specItemVariants}
-                    className="flex flex-wrap items-baseline gap-x-2"
+                    className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
                   >
-                    <dt className="w-[88px] shrink-0 font-semibold text-emerald-700 dark:text-[#10B981]">
+                    <dt className="w-[80px] shrink-0 font-semibold text-emerald-700 sm:w-[88px] dark:text-[#10B981]">
                       {spec.key}
                       <span className="text-slate-400 dark:text-slate-600">:</span>
                     </dt>
@@ -373,14 +373,14 @@ export function TerminalHero({ onRunCommand, isDark = true }) {
 
                 <motion.div
                   variants={specItemVariants}
-                  className="flex flex-wrap items-baseline gap-x-2"
+                  className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
                 >
-                  <dt className="w-[88px] shrink-0 font-semibold text-emerald-700 dark:text-[#10B981]">
+                  <dt className="w-[80px] shrink-0 font-semibold text-emerald-700 sm:w-[88px] dark:text-[#10B981]">
                     status
                     <span className="text-slate-400 dark:text-slate-600">:</span>
                   </dt>
                   <dd
-                    className="inline-flex items-center gap-2 font-medium text-emerald-700 dark:text-emerald-300"
+                    className="inline-flex min-w-0 items-center gap-2 break-words font-medium text-emerald-700 dark:text-emerald-300"
                     title={profile.availability}
                   >
                     <span

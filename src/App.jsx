@@ -99,9 +99,9 @@ function App() {
 
       {/* Warp / Ghostty Window Chrome Header */}
       <header className="no-print sticky top-0 z-30 border-b border-slate-200/90 bg-[#F8FAFC]/90 backdrop-blur-md transition-colors dark:border-white/10 dark:bg-[#05070A]/90">
-        <div className="mx-auto flex h-12 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
+        <div className="mx-auto flex h-12 max-w-6xl items-center justify-between gap-2 px-2.5 sm:px-6">
           {/* Left: Window Dots + Tab Label */}
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
               <span className="h-2.5 w-2.5 rounded-full bg-rose-400/75 dark:bg-rose-500/65" />
               <span className="h-2.5 w-2.5 rounded-full bg-amber-400/75 dark:bg-amber-500/65" />
@@ -110,7 +110,7 @@ function App() {
             <button
               type="button"
               onClick={() => handleScrollSection('summary')}
-              className="cursor-pointer truncate text-xs font-medium text-slate-700 transition-colors hover:text-emerald-700 dark:text-slate-300 dark:hover:text-emerald-400"
+              className="min-w-0 cursor-pointer truncate text-xs font-medium text-slate-700 transition-colors hover:text-emerald-700 dark:text-slate-300 dark:hover:text-emerald-400"
             >
               ~/rawinference-cmd — zsh
             </button>
@@ -142,7 +142,7 @@ function App() {
       </header>
 
       {/* Main Scrollable Terminal Blocks */}
-      <main className="mx-auto max-w-5xl space-y-6 px-3 pt-6 pb-40 sm:px-6">
+      <main className="mx-auto max-w-5xl space-y-6 px-3 pt-6 pb-44 sm:px-6 sm:pb-40">
         <TerminalHero onRunCommand={(cmd) => setPendingCommand(cmd)} isDark={isDark} />
         <TerminalBlocks />
       </main>

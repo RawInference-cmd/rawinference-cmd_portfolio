@@ -68,15 +68,15 @@ function CommandHeader({ command, flag, meta, id }) {
   return (
     <div
       id={id}
-      className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50/90 px-4 py-2.5 dark:border-white/10 dark:bg-white/[0.025] sm:px-5"
+      className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50/90 px-3.5 py-2.5 dark:border-white/10 dark:bg-white/[0.025] sm:px-5"
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs sm:text-[13px]">
+      <div className="flex min-w-0 max-w-full flex-1 flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs sm:text-[13px]">
         <CliCommandHeader
           prompt="$"
           command={command}
           speed={22}
           spinnerMs={260}
-          className="min-w-0 text-xs font-medium text-slate-900 dark:text-slate-100 sm:text-[13px]"
+          className="min-w-0 max-w-full break-words text-xs font-medium text-slate-900 dark:text-slate-100 sm:text-[13px]"
         />
         {flag && (
           <span className="shrink-0 rounded border border-emerald-500/35 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-400/35 dark:text-emerald-300">
@@ -134,11 +134,11 @@ function ModalShell({ open, onClose, title, subtitle, children }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-slate-300 bg-white font-mono shadow-2xl dark:border-emerald-500/30 dark:bg-[#0B0F14]"
+            className="flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-slate-300 bg-white font-mono shadow-2xl dark:border-emerald-500/30 dark:bg-[#0B0F14]"
           >
             {/* Titlebar */}
-            <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-100/90 px-4 py-2.5 dark:border-white/10 dark:bg-[#05070A]">
-              <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-100/90 px-3 py-2 dark:border-white/10 dark:bg-[#05070A] sm:gap-3 sm:px-4 sm:py-2.5">
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
                 <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
                   <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
                   <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
@@ -147,7 +147,7 @@ function ModalShell({ open, onClose, title, subtitle, children }) {
                 <span className="shrink-0 select-none text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                   $
                 </span>
-                <span className="truncate pr-1.5 text-xs font-medium text-slate-700 dark:text-slate-200">
+                <span className="min-w-0 truncate pr-1 text-xs font-medium text-slate-700 dark:text-slate-200">
                   <TypewriterText key={title} text={title} speed={14} showCursor />
                 </span>
               </div>
@@ -169,7 +169,7 @@ function ModalShell({ open, onClose, title, subtitle, children }) {
             </div>
 
             {/* Body */}
-            <div className="overflow-y-auto p-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+            <div className="overflow-y-auto p-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:p-5">
               {children}
             </div>
           </motion.div>
@@ -287,7 +287,7 @@ export function TerminalBlocks() {
       <section
         id="experience"
         aria-labelledby="cmd-experience"
-        className="tui-block print-avoid-break scroll-mt-20 overflow-hidden rounded-lg border border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#0B0F14]"
+        className="tui-block print-avoid-break scroll-mt-16 overflow-hidden rounded-lg border border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#0B0F14]"
       >
         <CommandHeader
           id="cmd-experience"
@@ -341,18 +341,18 @@ export function TerminalBlocks() {
                       <span className="text-slate-500 dark:text-slate-400">
                         {item.period}
                       </span>
-                      <span className="text-slate-300 dark:text-white/15">•</span>
+                      <span className="hidden text-slate-300 dark:text-white/15 sm:inline">•</span>
                       <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
                         <MapPin className="h-3 w-3 shrink-0" />
                         {item.location}
                       </span>
                     </div>
 
-                    <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 sm:text-[15px]">
+                    <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                      <h3 className="min-w-0 break-words text-sm font-semibold text-slate-900 dark:text-slate-50 sm:text-[15px]">
                         {item.role}
                       </h3>
-                      <span className="text-[11px] text-sky-700 dark:text-sky-400">
+                      <span className="break-words text-[11px] text-sky-700 dark:text-sky-400">
                         @ {item.organization}
                       </span>
                     </div>
@@ -397,7 +397,7 @@ export function TerminalBlocks() {
       <section
         id="skills"
         aria-labelledby="cmd-skills"
-        className="tui-block print-avoid-break scroll-mt-20 overflow-hidden rounded-lg border border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#0B0F14]"
+        className="tui-block print-avoid-break scroll-mt-16 overflow-hidden rounded-lg border border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#0B0F14]"
       >
         <CommandHeader
           id="cmd-skills"
@@ -405,18 +405,18 @@ export function TerminalBlocks() {
           meta={`${skillCategories.reduce((sum, c) => sum + c.skills.length, 0)} entries`}
         />
 
-        <div className="overflow-x-auto px-4 py-4 text-xs leading-relaxed sm:px-6 sm:py-5 sm:text-[13px]">
+        <div className="overflow-x-auto px-3 py-4 text-xs leading-relaxed sm:px-6 sm:py-5 sm:text-[13px]">
           <div className="text-slate-400 dark:text-slate-500">{'{'}</div>
 
-          <div className="grid grid-cols-1 gap-4 py-2 pl-3 sm:pl-5 md:grid-cols-2 md:gap-5">
+          <div className="grid grid-cols-1 gap-4 py-2 pl-1.5 sm:pl-5 md:grid-cols-2 md:gap-5">
             {skillCategories.map((category, catIdx) => {
               const isLastCat = catIdx === skillCategories.length - 1
               return (
                 <div
                   key={category.id}
-                  className="print-avoid-break rounded-md border border-slate-200/75 bg-slate-50/70 p-3.5 dark:border-white/[0.08] dark:bg-[#05070A]/75"
+                  className="print-avoid-break min-w-0 rounded-md border border-slate-200/75 bg-slate-50/70 p-3 dark:border-white/[0.08] dark:bg-[#05070A]/75 sm:p-3.5"
                 >
-                  <div className="mb-2 flex items-center justify-between gap-2">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
                     <span className="font-semibold text-sky-700 dark:text-sky-400">
                       &quot;{category.id}&quot;
                       <span className="text-slate-400 dark:text-slate-500">: [</span>
@@ -426,7 +426,7 @@ export function TerminalBlocks() {
                     </span>
                   </div>
 
-                  <div className="space-y-1.5 pl-2.5 sm:pl-3">
+                  <div className="space-y-2 pl-2 sm:space-y-1.5 sm:pl-3">
                     {category.skills.map((skill, skillIdx) => {
                       const meter = LEVEL_BARS[skill.level] || {
                         filled: 6,
@@ -437,9 +437,9 @@ export function TerminalBlocks() {
                       return (
                         <div
                           key={skill.name}
-                          className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5"
+                          className="flex flex-col items-start gap-y-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-3 sm:gap-y-0.5"
                         >
-                          <div className="min-w-0">
+                          <div className="min-w-0 break-words">
                             <span className="text-emerald-700 dark:text-emerald-400">
                               &quot;{skill.name}&quot;
                             </span>
@@ -459,7 +459,7 @@ export function TerminalBlocks() {
                               showPercent={false}
                               className="tracking-tight text-emerald-600 dark:text-emerald-400"
                             />
-                            <span className="hidden w-[68px] text-right text-[10px] text-slate-500 dark:text-slate-400 sm:inline">
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 sm:w-[68px] sm:text-right">
                               {skill.level}
                             </span>
                           </div>
@@ -484,7 +484,7 @@ export function TerminalBlocks() {
       <section
         id="projects"
         aria-labelledby="cmd-projects"
-        className="tui-block scroll-mt-20 overflow-hidden rounded-lg border border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#0B0F14]"
+        className="tui-block scroll-mt-16 overflow-hidden rounded-lg border border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#0B0F14]"
       >
         <CommandHeader
           id="cmd-projects"
@@ -552,7 +552,7 @@ export function TerminalBlocks() {
                   <button
                     type="button"
                     onClick={() => setSelectedProject(project)}
-                    className="mt-2.5 text-left text-sm font-semibold text-slate-900 transition-colors hover:text-emerald-600 dark:text-slate-50 dark:hover:text-emerald-400 sm:text-[15px]"
+                    className="mt-2.5 max-w-full break-words text-left text-sm font-semibold text-slate-900 transition-colors hover:text-emerald-600 dark:text-slate-50 dark:hover:text-emerald-400 sm:text-[15px]"
                   >
                     ./{project.title}
                   </button>
@@ -614,7 +614,7 @@ export function TerminalBlocks() {
       <section
         id="certificates"
         aria-labelledby="cmd-certificates"
-        className="tui-block print-avoid-break scroll-mt-20 overflow-hidden rounded-lg border border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#0B0F14]"
+        className="tui-block print-avoid-break scroll-mt-16 overflow-hidden rounded-lg border border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#0B0F14]"
       >
         <CommandHeader
           id="cmd-certificates"
@@ -665,7 +665,7 @@ export function TerminalBlocks() {
       <section
         id="contact"
         aria-labelledby="cmd-contact"
-        className="tui-block print-avoid-break scroll-mt-20 overflow-hidden rounded-lg border border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#0B0F14]"
+        className="tui-block print-avoid-break scroll-mt-16 overflow-hidden rounded-lg border border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#0B0F14]"
       >
         <CommandHeader
           id="cmd-contact"
@@ -675,7 +675,7 @@ export function TerminalBlocks() {
 
         <div className="grid grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
           {/* Left: mail.config */}
-          <div className="flex flex-col justify-between rounded-md border border-slate-200/80 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-[#05070A]/75">
+          <div className="flex min-w-0 flex-col justify-between rounded-md border border-slate-200/80 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-[#05070A]/75">
             <div>
               <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-sky-700 dark:text-sky-400">
                 <Terminal className="h-3.5 w-3.5" />
@@ -696,10 +696,10 @@ export function TerminalBlocks() {
                   <dt className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     email
                   </dt>
-                  <dd className="mt-1 flex items-start gap-2">
+                  <dd className="mt-1 flex flex-col items-start gap-2">
                     <a
                       href={`mailto:${profile.email}`}
-                      className="break-all text-emerald-700 hover:underline dark:text-emerald-400"
+                      className="max-w-full break-all text-xs leading-snug text-emerald-700 hover:underline dark:text-emerald-400 sm:text-sm"
                     >
                       {profile.email}
                     </a>
@@ -707,7 +707,7 @@ export function TerminalBlocks() {
                       type="button"
                       onClick={handleCopyEmail}
                       aria-label="Copy email address"
-                      className="no-print inline-flex shrink-0 items-center gap-1 rounded border border-slate-300/80 px-1.5 py-0.5 text-[10px] text-slate-600 transition hover:border-emerald-500/60 hover:text-emerald-600 dark:border-white/15 dark:text-slate-300 dark:hover:border-emerald-400/50 dark:hover:text-emerald-400"
+                      className="no-print inline-flex shrink-0 items-center gap-1 rounded border border-slate-300/80 px-2 py-1 text-[10px] text-slate-600 transition hover:border-emerald-500/60 hover:text-emerald-600 dark:border-white/15 dark:text-slate-300 dark:hover:border-emerald-400/50 dark:hover:text-emerald-400"
                     >
                       {copiedEmail ? (
                         <>
@@ -772,7 +772,7 @@ export function TerminalBlocks() {
           </div>
 
           {/* Right: Interactive Form */}
-          <form onSubmit={handleSubmit} noValidate className="no-print space-y-3.5">
+          <form onSubmit={handleSubmit} noValidate className="no-print min-w-0 space-y-3.5">
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <div>
                 <label
@@ -892,7 +892,7 @@ export function TerminalBlocks() {
                 <motion.p
                   initial={{ opacity: 0, x: 6 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className={`text-xs font-medium ${
+                  className={`min-w-0 break-words text-xs font-medium ${
                     submitStatus.type === 'ok'
                       ? 'text-emerald-700 dark:text-emerald-400'
                       : 'text-rose-600 dark:text-rose-400'

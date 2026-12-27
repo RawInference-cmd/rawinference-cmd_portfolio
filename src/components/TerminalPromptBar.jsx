@@ -492,7 +492,7 @@ export function TerminalPromptBar({
 
   return (
     <div className="no-print fixed inset-x-0 bottom-0 z-40 font-mono">
-      <div className="mx-auto max-w-5xl px-2 pb-2 sm:px-6 sm:pb-3">
+      <div className="mx-auto max-w-5xl px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-3">
         {/* Collapsible Command Output Log Drawer */}
         {drawerOpen && (entries.length > 0 || pendingExec) && (
           <div className="mb-1.5 overflow-hidden rounded-lg border border-slate-300/90 bg-white/95 shadow-xl backdrop-blur-md dark:border-emerald-500/25 dark:bg-[#0B0F16]/95">
@@ -533,7 +533,7 @@ export function TerminalPromptBar({
               </div>
             </div>
 
-            <div className="max-h-48 space-y-2.5 overflow-y-auto px-3 py-2.5 text-[11px] leading-relaxed sm:max-h-56 sm:text-xs">
+            <div className="max-h-[40dvh] space-y-2.5 overflow-y-auto px-3 py-2.5 text-[11px] leading-relaxed sm:text-xs">
               {entries.map((entry) => (
                 <div key={entry.id} className="space-y-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -678,12 +678,19 @@ export function TerminalPromptBar({
               htmlFor="cli-prompt-input"
               className="shrink-0 select-none whitespace-nowrap"
             >
-              <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                rawinference-cmd@cv
+              <span className="hidden sm:inline">
+                <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                  rawinference-cmd@cv
+                </span>
+                <span className="text-slate-400">:</span>
+                <span className="text-sky-700 dark:text-sky-400">~</span>
+                <span className="text-slate-500 dark:text-slate-400">$</span>
               </span>
-              <span className="text-slate-400">:</span>
-              <span className="text-sky-700 dark:text-sky-400">~</span>
-              <span className="text-slate-500 dark:text-slate-400">$</span>
+              <span className="sm:hidden">
+                <span className="text-sky-700 dark:text-sky-400">~</span>
+                <span className="text-slate-400">:</span>
+                <span className="font-semibold text-emerald-700 dark:text-emerald-400">$</span>
+              </span>
             </label>
 
             <input
@@ -709,9 +716,9 @@ export function TerminalPromptBar({
           </form>
 
           {/* Subtle Bottom Status Line */}
-          <div className="flex items-center justify-between gap-3 border-t border-slate-200/80 bg-slate-100/80 px-3 py-1 text-[10px] text-slate-500 dark:border-white/10 dark:bg-[#070A0F] dark:text-slate-400">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
+          <div className="flex items-center justify-between gap-2 border-t border-slate-200/80 bg-slate-100/80 px-2.5 py-1 text-[10px] text-slate-500 sm:gap-3 sm:px-3 dark:border-white/10 dark:bg-[#070A0F] dark:text-slate-400">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+              <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 #{activeSection}
               </span>
@@ -720,7 +727,7 @@ export function TerminalPromptBar({
               </span>
             </div>
 
-            <div className="flex shrink-0 items-center gap-3">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               <span className="hidden sm:inline">
                 fx:{' '}
                 <span className={fxEnabled ? 'text-emerald-600 dark:text-emerald-400' : ''}>
