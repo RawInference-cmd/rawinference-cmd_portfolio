@@ -9,9 +9,9 @@
 
 ## Current Position
 
-- **Current Phase:** `3 of 5` (Phase 2 Complete — Ready for `/gsd-discuss-phase 3` or execute Phase 3)
+- **Current Phase:** `3 of 5` (Context Gathered — Ready for `/gsd-plan-phase 3` or `execute phase 3`)
 - **Active Plan:** None
-- **Status:** Phase 2 merged to `main` and tagged `v0.2-phase-2`
+- **Status:** Phase 3 context locked in `03-CONTEXT.md`
 - **Progress:** 2 / 5 phases complete (40%)
 
 ```
@@ -51,4 +51,4 @@ Progress: [████░░░░░░] 40%
 
 ## Next Action
 
-**Next Action:** Run `/gsd-discuss-phase 3` (or say `execute phase 3`) to build About & Skills sections on `feat/phase-3-about-skills`.
+**Next Action:** Say `execute phase 3` (or run `/gsd-plan-phase 3`) to build `About.jsx` and `Skills.jsx` on `feat/phase-3-about-skills`.
