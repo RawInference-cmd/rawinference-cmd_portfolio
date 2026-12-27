@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Moon, Printer, Sparkles, Sun } from 'lucide-react'
+import { Moon, Printer, Sun } from 'lucide-react'
 import { BootSequence } from './components/BootSequence'
 import { TerminalBlocks } from './components/TerminalBlocks'
 import { TerminalHero } from './components/TerminalHero'
@@ -112,47 +112,8 @@ function App() {
             </button>
           </div>
 
-          {/* Center: Compact Section Tabs */}
-          <nav
-            aria-label="Terminal CV sections"
-            className="hidden items-center gap-0.5 md:flex"
-          >
-            {SECTION_TABS.map((section) => {
-              const isActive = activeSection === section
-              return (
-                <button
-                  key={section}
-                  type="button"
-                  onClick={() => handleScrollSection(section)}
-                  className={`cursor-pointer rounded px-2 py-1 text-[11px] transition-colors ${
-                    isActive
-                      ? 'bg-emerald-500/12 font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400'
-                      : 'text-slate-500 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-slate-100'
-                  }`}
-                >
-                  {section}
-                </button>
-              )
-            })}
-          </nav>
-
-          {/* Right: FX, Theme & Print Controls */}
+          {/* Right: Theme & Print Controls */}
           <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setFxEnabled((prev) => !prev)}
-              className={`inline-flex cursor-pointer items-center gap-1 rounded border px-2 py-1 text-[11px] transition-colors ${
-                fxEnabled
-                  ? 'border-emerald-500/50 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
-                  : 'border-slate-300 bg-white text-slate-600 hover:border-emerald-500/40 hover:text-emerald-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:border-emerald-400/40 dark:hover:text-emerald-400'
-              }`}
-              title="Toggle CRT scanlines FX"
-              aria-pressed={fxEnabled}
-            >
-              <Sparkles className="h-3 w-3" />
-              <span>fx: {fxEnabled ? 'on' : 'off'}</span>
-            </button>
-
             <button
               type="button"
               onClick={toggleTheme}
