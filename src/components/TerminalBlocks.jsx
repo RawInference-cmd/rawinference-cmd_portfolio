@@ -33,6 +33,7 @@ import {
   projectCategories,
   projects,
   certificates,
+  notes,
   socialLinks,
 } from '../data/portfolioData'
 
@@ -296,7 +297,22 @@ export function TerminalBlocks() {
   const [activeCategory, setActiveCategory] = useState('All')
   const [selectedProject, setSelectedProject] = useState(null)
   const [selectedCert, setSelectedCert] = useState(null)
+  const [selectedNote, setSelectedNote] = useState(null)
+  const [activeNoteTag, setActiveNoteTag] = useState('All')
   const [copiedEmail, setCopiedEmail] = useState(false)
+
+  const noteTags = useMemo(() => {
+    const tags = new Set(['All'])
+    for (const note of notes) {
+      for (const tag of note.tags || []) tags.add(tag)
+    }
+    return Array.from(tags)
+  }, [])
+
+  const filteredNotes = useMemo(() => {
+    if (activeNoteTag === 'All') return notes
+    return notes.filter((note) => note.tags?.includes(activeNoteTag))
+  }, [activeNoteTag])
 
   const [formData, setFormData] = useState(INITIAL_FORM)
   const [formErrors, setFormErrors] = useState({})
@@ -778,7 +794,118 @@ export function TerminalBlocks() {
         </div>
       </section>
 
-      {/* 5. CONTACT — $ send-mail --to rawinference-cmd */}
+      {/* 5. NOTES / BLOG — $ ls -la ./notes */}
+      <section
+        id="notes"
+        aria-labelledby="cmd-notes"
+        className="tui-block print-avoid-break scroll-mt-16 overflow-hidden rounded-lg border border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#0B0F14]"
+      >
+        <CommandHeader
+          id="cmd-notes"
+          iconType="markdown"
+          command="ls -la ./notes"
+          flag={activeNoteTag === 'All' ? '--all' : `--tag=${activeNoteTag.toLowerCase().replace(/\s+/g, '-')}`}
+          meta={`${filteredNotes.length} / ${notes.length} notes`}
+        />
+
+        {noteTags.length > 2 && (
+          <div className="no-print flex flex-wrap items-center gap-1.5 border-b border-slate-200/70 bg-slate-50/50 px-4 py-2.5 dark:border-white/[0.08] dark:bg-[#05070A]/40 sm:px-6">
+            {noteTags.map((tag) => {
+              const isActive = activeNoteTag === tag
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => setActiveNoteTag(tag)}
+                  className={`cursor-pointer rounded border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                    isActive
+                      ? 'border-[#00897B] bg-[#E0F2F1] text-[#00695C] dark:border-[#80CBC4]/60 dark:bg-[#80CBC4]/15 dark:text-[#80CBC4]'
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-[#00897B]/50 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400'
+                  }`}
+                >
+                  {tag}
+                </button>
+              )
+            })}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-3.5 p-4 sm:p-6">
+          {filteredNotes.map((note) => (
+            <button
+              key={note.slug}
+              type="button"
+              onClick={() => setSelectedNote(note)}
+              className="group flex w-full cursor-pointer flex-col justify-between rounded-md border border-slate-200/80 bg-slate-50/60 p-4 text-left transition hover:border-[#1E88E5]/55 hover:bg-white dark:border-white/10 dark:bg-[#0F111A]/60 dark:hover:border-[#82AAFF]/50 dark:hover:bg-[#1E2233]/70"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
+                <span className="font-medium text-[#1E88E5] dark:text-[#82AAFF]">
+                  ./notes/{note.slug}.md
+                </span>
+                <span>
+                  {note.date} · {note.readTime}
+                </span>
+              </div>
+              <h3 className="mt-2 text-sm font-semibold text-slate-900 transition-colors group-hover:text-[#1E88E5] dark:text-slate-100 dark:group-hover:text-[#82AAFF]">
+                {note.title}
+              </h3>
+              <p className="mt-1.5 font-sans text-xs leading-relaxed text-slate-600 dark:text-slate-400 sm:text-[13px]">
+                {note.summary}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-2.5 text-[10px] dark:border-white/[0.08]">
+                <div className="flex flex-wrap gap-1.5">
+                  {note.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded border border-slate-200 bg-white px-2 py-0.5 text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+                <span className="no-print text-[#00897B] dark:text-[#80CBC4]">
+                  cat README -&gt;
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Note Reader Modal */}
+      <ModalShell
+        open={Boolean(selectedNote)}
+        onClose={() => setSelectedNote(null)}
+        title={selectedNote ? `cat ./notes/${selectedNote.slug}.md` : ''}
+        subtitle={selectedNote ? `${selectedNote.date} · ${selectedNote.readTime}` : ''}
+      >
+        {selectedNote && (
+          <article className="space-y-4">
+            <div>
+              <h3 className="font-mono text-base font-bold text-slate-900 dark:text-white sm:text-lg">
+                # {selectedNote.title}
+              </h3>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {selectedNote.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded border border-[#90CAF9]/70 bg-[#E3F2FD] px-2 py-0.5 text-[10px] font-medium text-[#1E88E5] dark:border-[#82AAFF]/30 dark:bg-[#82AAFF]/15 dark:text-[#82AAFF]"
+                  >
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-3 border-t border-slate-200/80 pt-4 font-sans text-sm leading-relaxed text-slate-700 dark:border-white/10 dark:text-slate-200">
+              {selectedNote.content.map((para, idx) => (
+                <p key={idx}>{para}</p>
+              ))}
+            </div>
+          </article>
+        )}
+      </ModalShell>
+
+      {/* 6. CONTACT — $ send-mail --to rawinference-cmd */}
       <section
         id="contact"
         aria-labelledby="cmd-contact"

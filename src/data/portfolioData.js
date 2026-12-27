@@ -416,6 +416,23 @@ export const projects = [
   },
 ]
 
+export const notes = [
+  {
+    slug: 'building-rawinference-cmd-cli',
+    title: 'Building rawinference-cmd: A Material Terminal CV',
+    date: '2026-12-28',
+    readTime: '3 min read',
+    tags: ['React', 'UI Architecture', 'CLI'],
+    summary:
+      'Template engineering note showing how this portfolio pairs a VS Code Material Lighter / Ocean Dark palette with zero-CLS CLI animations and an interactive shell prompt.',
+    content: [
+      'Duplicate this entry inside src/data/portfolioData.js to publish new engineering writeups, post-mortems, or build logs — zero component edits required.',
+      'Key design choices in rawinference-cmd v2.0: Material Theme Lighter as default canvas, JetBrains Mono everywhere, color-coded Material Icon Theme badges, and print-ready A4 @media print rules.',
+      'Interactive shell commands (`notes`, `cat notes/<slug>.md`, `projects`, `skills`, `sudo hire-me`) keep recruiters and developers exploring without hunting through heavy menus.',
+    ],
+  },
+]
+
 const portfolioData = {
   profile,
   navLinks,
@@ -427,6 +444,7 @@ const portfolioData = {
   certificates,
   projectCategories,
   projects,
+  notes,
 }
 
 export default portfolioData
