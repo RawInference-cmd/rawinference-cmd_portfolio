@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, Terminal, Trash2, X } from 'lucide-react'
 import {
   certificates,
   experience,
+  notes,
   profile,
   projects,
   skillCategories,
@@ -31,6 +32,7 @@ const AUTOCOMPLETE_COMMANDS = [
   'ls',
   'certs',
   'certificates',
+  'notes',
   'contact',
   'cat summary.md',
   'cat skills.json',
@@ -112,11 +114,25 @@ function buildFileContent(filename) {
     }
   }
 
+  if (normalized.startsWith('notes/')) {
+    const slug = normalized.replace(/^notes\//, '').replace(/\.md$/, '')
+    const match = notes.find((n) => n.slug.toLowerCase() === slug)
+    if (match) {
+      return {
+        ok: true,
+        lines: [
+          `# ${match.title} (${match.date})`,
+          ...match.content,
+        ],
+      }
+    }
+  }
+
   return {
     ok: false,
     lines: [
       `cat: ${filename}: No such file in ./`,
-      `Available files: ${CAT_FILES.join(', ')}`,
+      `Available files: ${CAT_FILES.join(', ')}, notes/<slug>.md`,
     ],
   }
 }
@@ -257,6 +273,15 @@ export function TerminalPromptBar({
           `→ scrolling to #certificates`,
         ])
         scrollTo('certificates')
+        return
+      }
+
+      if (lower === 'notes') {
+        appendEntry(trimmed, [
+          ...notes.map((n) => `-rw-r--r--  ./notes/${n.slug}.md  (${n.date})`),
+          `→ scrolling to #notes`,
+        ])
+        scrollTo('notes')
         return
       }
 

@@ -9,10 +9,10 @@
 
 ## Current Position
 
-- **Current Phase:** `Milestone v2.1 — Phase 7 of 8` (Phase 6 Complete — Ready for `/gsd-discuss-phase 7`)
+- **Current Phase:** `Milestone v2.1 — Phase 8 of 8` (Phase 7 Complete — Ready for `execute phase 8`)
 - **Active Plan:** None
-- **Status:** Phase 6 merged to `main` (`feat/phase-6-project-gallery`)
-- **Progress:** `v2.0` complete (100%) · `v2.1` 1 / 3 phases complete (33%)
+- **Status:** Phase 7 merged to `main` (`feat/phase-7-notes-blog`)
+- **Progress:** `v2.0` complete (100%) · `v2.1` 2 / 3 phases complete (67%)
 
 ```
 Progress: [██████████] 100% (v2.0 shipped)
