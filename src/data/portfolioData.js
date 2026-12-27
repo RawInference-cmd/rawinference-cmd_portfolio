@@ -329,6 +329,8 @@ export const projects = [
     techStack: ['PHP', 'Laravel', 'MySQL', 'Tailwind CSS'],
     liveUrl: '#projects',
     repoUrl: 'https://github.com/RawInference-cmd',
+    // Drop screenshot objects here: { src: '/images/...', alt: '...', caption: '...' }
+    screenshots: [],
     featured: true,
     thumbnailPreset: {
       gradient: 'from-[#06B6D4] via-[#3B82F6] to-[#1E3A8A]',
@@ -353,6 +355,7 @@ export const projects = [
     techStack: ['Python', 'Gemini API', 'LangChain', 'Multi-Agent Workflows'],
     liveUrl: '#projects',
     repoUrl: 'https://github.com/RawInference-cmd',
+    screenshots: [],
     featured: true,
     thumbnailPreset: {
       gradient: 'from-[#6366F1] via-[#8B5CF6] to-[#06B6D4]',
@@ -377,6 +380,7 @@ export const projects = [
     techStack: ['Go', 'Cloud Firestore', 'Google Cloud', 'Docker'],
     liveUrl: '#projects',
     repoUrl: 'https://github.com/RawInference-cmd',
+    screenshots: [],
     featured: true,
     thumbnailPreset: {
       gradient: 'from-[#0EA5E9] via-[#2563EB] to-[#0F172A]',
@@ -401,6 +405,7 @@ export const projects = [
     techStack: ['React', 'Tailwind v4.3', 'Framer Motion', 'Vite'],
     liveUrl: '#summary',
     repoUrl: 'https://github.com/RawInference-cmd',
+    screenshots: [],
     featured: false,
     thumbnailPreset: {
       gradient: 'from-[#06B6D4] via-[#3B82F6] to-[#8B5CF6]',
