@@ -2,27 +2,27 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --color-accent: #059669;
-  --color-accent-dark: #10B981;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-accent: #10B981;
+  --color-accent-light: #059669;
 }
 
 :root {
-  --bg-canvas: #F8F9FA;
+  --bg-canvas: #F4F5F7;
   --bg-surface: #FFFFFF;
-  --text-primary: #111827;
-  --text-secondary: #4B5563;
-  --border-subtle: #E5E7EB;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --border-subtle: rgba(226, 232, 240, 0.8);
   color-scheme: light;
 }
 
 .dark {
-  --bg-canvas: #0C0F14;
-  --bg-surface: #12161E;
-  --text-primary: #E5E7EB;
-  --text-secondary: #9CA3AF;
-  --border-subtle: #1F2937;
+  --bg-canvas: #080A0F;
+  --bg-surface: #0E121A;
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --border-subtle: rgba(255, 255, 255, 0.08);
   color-scheme: dark;
 }
 
@@ -44,20 +44,72 @@
   }
 
   ::selection {
-    background-color: #059669;
-    color: #FFFFFF;
+    background-color: rgba(16, 185, 129, 0.25);
+    color: #064E3B;
   }
 
   .dark ::selection {
-    background-color: #10B981;
-    color: #0C0F14;
+    background-color: rgba(16, 185, 129, 0.35);
+    color: #ECFDF5;
   }
 }
 
-/* Subtle scrollbar styling */
+@layer components {
+  /* Elevated Bento Grid Card */
+  .bento-card {
+    border-radius: 1.5rem;
+    background-color: #FFFFFF;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.04),
+      0 8px 24px -12px rgba(15, 23, 42, 0.06);
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .bento-card:hover {
+    border-color: rgba(16, 185, 129, 0.4);
+    box-shadow:
+      0 2px 4px rgba(15, 23, 42, 0.05),
+      0 12px 28px -12px rgba(15, 23, 42, 0.1);
+  }
+
+  .dark .bento-card {
+    background-color: #0E121A;
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.03) inset,
+      0 10px 30px -15px rgba(0, 0, 0, 0.55);
+  }
+
+  .dark .bento-card:hover {
+    border-color: rgba(16, 185, 129, 0.4);
+    box-shadow:
+      0 1px 0 0 rgba(16, 185, 129, 0.08) inset,
+      0 14px 36px -14px rgba(0, 0, 0, 0.65);
+  }
+
+  /* Subtle ambient dot-grid canvas */
+  .bento-canvas-bg {
+    background-color: #F4F5F7;
+    background-image: radial-gradient(rgba(15, 23, 42, 0.075) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .dark .bento-canvas-bg {
+    background-color: #080A0F;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+}
+
+/* Sleek minimal scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -65,7 +117,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: rgba(107, 114, 128, 0.3);
+  background-color: rgba(100, 116, 139, 0.28);
   border-radius: 9999px;
 }
 
@@ -74,7 +126,7 @@
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background-color: rgba(156, 163, 175, 0.22);
+  background-color: rgba(148, 163, 184, 0.2);
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
@@ -101,7 +153,7 @@
   }
 }
 
-/* Dedicated A4 CV Print Stylesheet */
+/* Dedicated A4 Print Stylesheet */
 @media print {
   @page {
     size: A4;
@@ -113,6 +165,7 @@
   .dark,
   .dark body {
     background: #FFFFFF !important;
+    background-image: none !important;
     color: #111827 !important;
     color-scheme: light !important;
     -webkit-print-color-adjust: exact;
@@ -125,23 +178,18 @@
     display: none !important;
   }
 
-  .cv-sheet {
-    max-width: none !important;
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
+  .bento-canvas-bg,
+  .dark .bento-canvas-bg {
     background: #FFFFFF !important;
-    color: #111827 !important;
-    display: grid !important;
-    grid-template-columns: 31% 69% !important;
+    background-image: none !important;
   }
 
-  .cv-sheet * {
+  .bento-card,
+  .dark .bento-card {
+    background: #FFFFFF !important;
+    color: #111827 !important;
+    border-color: #E2E8F0 !important;
     box-shadow: none !important;
-    text-shadow: none !important;
   }
 
   .print-avoid-break {

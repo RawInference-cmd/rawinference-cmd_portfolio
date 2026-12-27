@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 
-export const THEME_STORAGE_KEY = 'portfolio-cv-theme'
+export const THEME_STORAGE_KEY = 'portfolio-bento-theme'
 
 function getInitialTheme() {
   if (typeof window === 'undefined') {
-    return 'light'
+    return 'dark'
   }
   try {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
-    return stored === 'dark' ? 'dark' : 'light'
+    return stored === 'light' ? 'light' : 'dark'
   } catch {
-    return 'light'
+    return 'dark'
   }
 }
 
