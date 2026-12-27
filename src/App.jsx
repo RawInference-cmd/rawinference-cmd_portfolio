@@ -3,6 +3,8 @@ import AOS from 'aos'
 import 'aos/dist/aos.css'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
+import About from './components/About'
+import Skills from './components/Skills'
 import { useTheme } from './hooks/useTheme'
 
 function App() {
@@ -17,6 +19,8 @@ function App() {
       <Navbar isDark={isDark} toggleTheme={toggleTheme} />
       <main>
         <Hero />
+        <About />
+        <Skills />
       </main>
     </div>
   )
