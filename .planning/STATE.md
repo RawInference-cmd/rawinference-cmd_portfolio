@@ -9,20 +9,20 @@
 
 ## Current Position
 
-- **Current Phase:** `2 of 5` (Phase 1 Complete — Ready for `/gsd-discuss-phase 2` or `/gsd-plan-phase 2`)
+- **Current Phase:** `3 of 5` (Phase 2 Complete — Ready for `/gsd-discuss-phase 3` or execute Phase 3)
 - **Active Plan:** None
-- **Status:** Phase 1 merged to `main` and tagged `v0.1-phase-1`
-- **Progress:** 1 / 5 phases complete (20%)
+- **Status:** Phase 2 merged to `main` and tagged `v0.2-phase-2`
+- **Progress:** 2 / 5 phases complete (40%)
 
 ```
-Progress: [██░░░░░░░░] 20%
+Progress: [████░░░░░░] 40%
 ```
 
 ## Git / Branch / Tag Status
 
-- **Repository State:** Local-only Git initialized on `main`, clean working tree
-- **Active Branch:** `main` (ready to branch `feat/phase-2-navbar-hero` in Phase 2)
-- **Latest Tag:** `v0.1-phase-1` (planned next: `v0.2-phase-2`, `v0.3-phase-3`, `v0.4-phase-4`, `v1.0-portfolio-complete`)
+- **Repository State:** Local-only Git on `main`, clean working tree
+- **Active Branch:** `main` (ready to branch `feat/phase-3-about-skills` in Phase 3)
+- **Latest Tag:** `v0.2-phase-2` (planned next: `v0.3-phase-3`, `v0.4-phase-4`, `v1.0-portfolio-complete`)
 - **Remote Policy:** Local-only Git (no remotes, no `git push`)
 
 ## Key Architectural Decisions
@@ -51,4 +51,4 @@ Progress: [██░░░░░░░░] 20%
 
 ## Next Action
 
-**Next Action:** Run `/gsd-discuss-phase 2` (or `/gsd-plan-phase 2`) to begin Phase 2: Navbar & Hero Section (`feat/phase-2-navbar-hero`).
+**Next Action:** Run `/gsd-discuss-phase 3` (or say `execute phase 3`) to build About & Skills sections on `feat/phase-3-about-skills`.
