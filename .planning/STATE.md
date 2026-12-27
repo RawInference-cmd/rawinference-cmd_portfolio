@@ -9,10 +9,10 @@
 
 ## Current Position
 
-- **Current Phase:** `v2.0-terminal-cli` Live on `main` (Onboarded — Ready for Milestone `v2.1`)
+- **Current Phase:** `Milestone v2.1 — Phase 6 of 8` (Initialized — Ready to discuss/plan Phase 6)
 - **Active Plan:** None
-- **Status:** `v2.0-terminal-cli` merged to `main` (`29b242f`), verified in live browser QA, onboarded in `.planning/onboarding/SUMMARY.md`
-- **Progress:** 5 / 5 v1.0 phases + v2.0 Terminal CLI redesign complete (100%)
+- **Status:** `v2.0-terminal-cli` shipped; `v2.1` requirements & roadmap ready
+- **Progress:** `v2.0` complete (100%) · `v2.1` 0 / 3 phases complete (0%)
 
 ```
 Progress: [██████████] 100% (v2.0 shipped)
@@ -51,4 +51,4 @@ Progress: [██████████] 100% (v2.0 shipped)
 
 ## Next Action
 
-**Next Action:** Start **Milestone `v2.1`** (real project links, screenshots, blog/notes, analytics) via `/gsd-new-milestone`. See [SUMMARY.md](file:///c:/Users/vfxra/OneDrive/Desktop/Rana's%20Portfolio/.planning/onboarding/SUMMARY.md).
+**Next Action:** Run `/gsd-discuss-phase 6` or share your real project URLs/screenshots to start **Phase 6: Real Project Links & Screenshot Gallery** (`feat/phase-6-project-gallery`). See [v2.1-ROADMAP.md](file:///c:/Users/vfxra/OneDrive/Desktop/Rana's%20Portfolio/.planning/milestones/v2.1-ROADMAP.md).
