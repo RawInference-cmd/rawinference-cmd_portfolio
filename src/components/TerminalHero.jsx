@@ -103,16 +103,6 @@ const ASCII_BANNER = [
   '|_| \\_\\__,_| \\_/\\_/  |___|_| |_|_|  \\___|_|  \\___|_| |_|\\___\\___|      \\___|_| |_| |_|\\__,_|',
 ].join('\n')
 
-const QUICK_COMMANDS = [
-  'whoami',
-  'experience',
-  'skills',
-  'projects',
-  'certs',
-  'contact',
-  'sudo hire-me',
-]
-
 const PALETTE_SWATCHES = [
   'bg-slate-900 dark:bg-slate-800',
   'bg-rose-500',
@@ -124,7 +114,7 @@ const PALETTE_SWATCHES = [
   'bg-slate-200 dark:bg-slate-100',
 ]
 
-export function TerminalHero({ onRunCommand, isDark = true }) {
+export function TerminalHero({ isDark = true }) {
   const prefersReducedMotion = usePrefersReducedMotion()
   const experienceStat = stats.find((item) => item.id === 'experience')
   const badgeStat = stats.find((item) => item.id === 'badges')
@@ -172,25 +162,6 @@ export function TerminalHero({ onRunCommand, isDark = true }) {
       opacity: 1,
       x: 0,
       transition: { duration: prefersReducedMotion ? 0 : 0.2, ease: 'easeOut' },
-    },
-  }
-
-  const chipListVariants = {
-    hidden: {},
-    visible: {
-      transition: {
-        staggerChildren: prefersReducedMotion ? 0 : 0.035,
-        delayChildren: prefersReducedMotion ? 0 : 0.18,
-      },
-    },
-  }
-
-  const chipItemVariants = {
-    hidden: prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: prefersReducedMotion ? 0 : 0.18, ease: 'easeOut' },
     },
   }
 
@@ -422,39 +393,6 @@ export function TerminalHero({ onRunCommand, isDark = true }) {
             <p className="max-w-3xl border-l-2 border-emerald-500/50 pl-4 font-sans text-sm leading-relaxed text-slate-700 sm:text-[15px] dark:text-slate-300">
               {profile.summary}
             </p>
-          </div>
-
-          {/* Quick clickable command chips */}
-          <div className="no-print space-y-2.5 border-t border-dashed border-slate-200 pt-5 dark:border-emerald-500/15">
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              # quick commands — click to execute
-            </div>
-            <motion.div
-              variants={chipListVariants}
-              initial="hidden"
-              animate="visible"
-              className="flex flex-wrap gap-2"
-            >
-              {QUICK_COMMANDS.map((cmd) => {
-                const isHire = cmd === 'sudo hire-me'
-                return (
-                  <motion.button
-                    key={cmd}
-                    variants={chipItemVariants}
-                    type="button"
-                    onClick={() => onRunCommand?.(cmd)}
-                    className={`cursor-pointer rounded border px-2.5 py-1.5 font-mono text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
-                      isHire
-                        ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-800 hover:bg-emerald-500 hover:text-slate-950 dark:text-emerald-300 dark:hover:bg-[#10B981] dark:hover:text-[#05070A]'
-                        : 'border-slate-300/90 bg-white text-slate-700 hover:border-emerald-500/60 hover:bg-emerald-50 hover:text-emerald-800 dark:border-slate-700/80 dark:bg-[#0B0F15] dark:text-slate-300 dark:hover:border-emerald-500/50 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300'
-                    }`}
-                  >
-                    <span className="mr-1 opacity-60">$</span>
-                    {cmd}
-                  </motion.button>
-                )
-              })}
-            </motion.div>
           </div>
         </div>
       </motion.div>

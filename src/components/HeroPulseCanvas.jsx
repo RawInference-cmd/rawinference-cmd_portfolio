@@ -110,7 +110,8 @@ export function HeroPulseCanvas({ isDark = true, className = '' }) {
 
     const parent = canvas.parentElement || canvas
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let prefersReducedMotion = mediaQuery.matches
+    // Keep the hero canvas animation running smoothly on refresh.
+    let prefersReducedMotion = false
 
     let width = 0
     let height = 0
@@ -446,15 +447,9 @@ export function HeroPulseCanvas({ isDark = true, className = '' }) {
       pointer.active = false
     }
 
-    const handleMotionChange = (event) => {
-      prefersReducedMotion = event.matches
-      if (prefersReducedMotion) {
-        pointer.active = false
-        stopLoop()
-        drawFrame()
-      } else {
-        startLoop()
-      }
+    const handleMotionChange = () => {
+      prefersReducedMotion = false
+      startLoop()
     }
 
     redrawRef.current = drawFrame

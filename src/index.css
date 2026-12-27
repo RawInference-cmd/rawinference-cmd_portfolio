@@ -227,13 +227,7 @@
   background-color: var(--color-phosphor);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cli-cursor,
-  .orbit-ring,
-  .orbit-ring-reverse {
-    animation: none;
-  }
-}
+/* Showcase animations stay active regardless of OS reduced-motion setting */
 
 /* Dedicated A4 Print Stylesheet */
 @media print {

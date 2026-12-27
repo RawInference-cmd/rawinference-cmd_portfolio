@@ -4,17 +4,13 @@ const INTERACTIVE_SELECTOR =
   'a, button, input, textarea, [role="button"], .cursor-pointer'
 
 const FINE_POINTER_QUERY = '(pointer: fine)'
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 const LERP_FACTOR = 0.2
 
 function canActivateCursor() {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return false
   }
-  return (
-    window.matchMedia(FINE_POINTER_QUERY).matches &&
-    !window.matchMedia(REDUCED_MOTION_QUERY).matches
-  )
+  return window.matchMedia(FINE_POINTER_QUERY).matches
 }
 
 export function TerminalCursor() {
@@ -34,18 +30,15 @@ export function TerminalCursor() {
     }
 
     const pointerMq = window.matchMedia(FINE_POINTER_QUERY)
-    const motionMq = window.matchMedia(REDUCED_MOTION_QUERY)
     const handleMediaChange = () => {
-      setEnabled(pointerMq.matches && !motionMq.matches)
+      setEnabled(pointerMq.matches)
     }
 
     handleMediaChange()
     pointerMq.addEventListener('change', handleMediaChange)
-    motionMq.addEventListener('change', handleMediaChange)
 
     return () => {
       pointerMq.removeEventListener('change', handleMediaChange)
-      motionMq.removeEventListener('change', handleMediaChange)
     }
   }, [])
 

@@ -20,10 +20,8 @@ function subscribeReducedMotion(callback) {
 }
 
 function getReducedMotionSnapshot() {
-  if (typeof window === 'undefined' || !window.matchMedia) {
-    return false;
-  }
-  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+  // Portfolio showcase keeps CLI animations enabled by default on refresh.
+  return false;
 }
 
 function getReducedMotionServerSnapshot() {
