@@ -9,6 +9,7 @@ import {
   usePrefersReducedMotion,
 } from './CliMotion'
 import { HeroPulseCanvas } from './HeroPulseCanvas'
+import { MaterialFileIcon } from './MaterialFileIcon'
 
 const IDENTITY_LINES = [
   'rawinference-cmd',
@@ -175,13 +176,14 @@ export function TerminalHero({ isDark = true }) {
         initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: prefersReducedMotion ? 0 : 0.35, ease: 'easeOut' }}
-        className="tui-block relative overflow-hidden rounded-lg border border-slate-200/90 bg-[#F8FAFC] font-mono shadow-sm dark:border-emerald-500/20 dark:bg-[#05070A] dark:shadow-[0_0_40px_-20px_rgba(16,185,129,0.2)]"
+        className="tui-block relative overflow-hidden rounded-xl border border-[#CFD8DC] bg-[#FFFFFF] font-mono shadow-sm dark:border-[#82AAFF]/18 dark:bg-[#161925] dark:shadow-[0_0_40px_-20px_rgba(130,170,255,0.2)]"
       >
         <HeroPulseCanvas isDark={isDark} />
 
         {/* Warp-style executed command block header */}
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-100/90 px-3.5 py-2.5 text-xs backdrop-blur-[2px] sm:px-5 sm:text-[13px] dark:border-emerald-500/15 dark:bg-[#0B0F15]/90">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 flex items-center gap-2">
+            <MaterialFileIcon type="markdown" />
             <CliCommandHeader
               prompt="rawinference-cmd@portfolio:~$"
               command="neofetch --profile"
@@ -381,9 +383,10 @@ export function TerminalHero({ isDark = true }) {
           </div>
 
           {/* $ cat ./summary.md */}
-          <div className="space-y-2 border-t border-dashed border-slate-200 pt-5 dark:border-emerald-500/15">
-            <div className="text-xs text-slate-500 dark:text-slate-400">
-              <span className="text-emerald-600 dark:text-[#10B981]">$ </span>
+          <div className="space-y-2 border-t border-dashed border-[#CFD8DC] pt-5 dark:border-[#82AAFF]/15">
+            <div className="flex items-center gap-2 text-xs text-[#607D8B] dark:text-[#8F93A2]">
+              <MaterialFileIcon type="markdown" />
+              <span className="text-[#00897B] dark:text-[#80CBC4]">$ </span>
               <TypewriterText
                 text="cat ./summary.md"
                 speed={10}

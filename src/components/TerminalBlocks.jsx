@@ -23,6 +23,7 @@ import {
   CliCommandHeader,
   TypewriterText,
 } from './CliMotion'
+import { MaterialFileIcon } from './MaterialFileIcon'
 import {
   profile,
   experience,
@@ -64,19 +65,20 @@ const INITIAL_FORM = {
 
 const EMAIL_ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT || ''
 
-function CommandHeader({ command, flag, meta, id }) {
+function CommandHeader({ command, flag, meta, id, iconType = 'default' }) {
   return (
     <div
       id={id}
-      className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50/90 px-3.5 py-2.5 dark:border-white/10 dark:bg-white/[0.025] sm:px-5"
+      className="flex flex-wrap items-center justify-between gap-2 border-b border-[#CFD8DC]/80 bg-[#F5F7F8] px-3.5 py-2.5 dark:border-[#82AAFF]/15 dark:bg-[#1E2233]/75 sm:px-5"
     >
       <div className="flex min-w-0 max-w-full flex-1 flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs sm:text-[13px]">
+        <MaterialFileIcon type={iconType} />
         <CliCommandHeader
           prompt="$"
           command={command}
           speed={22}
           spinnerMs={260}
-          className="min-w-0 max-w-full break-words text-xs font-medium text-slate-900 dark:text-slate-100 sm:text-[13px]"
+          className="min-w-0 max-w-full break-words text-xs font-medium text-[#37474F] dark:text-[#EEFFFF] sm:text-[13px]"
         />
         {flag && (
           <span className="shrink-0 rounded border border-emerald-500/35 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-400/35 dark:text-emerald-300">
@@ -291,6 +293,7 @@ export function TerminalBlocks() {
       >
         <CommandHeader
           id="cmd-experience"
+          iconType="git"
           command="git log --oneline --graph ./experience"
           meta={`${experience.length} commits`}
         />
@@ -401,6 +404,7 @@ export function TerminalBlocks() {
       >
         <CommandHeader
           id="cmd-skills"
+          iconType="json"
           command="cat ./skills.json"
           meta={`${skillCategories.reduce((sum, c) => sum + c.skills.length, 0)} entries`}
         />
@@ -488,6 +492,7 @@ export function TerminalBlocks() {
       >
         <CommandHeader
           id="cmd-projects"
+          iconType="projects"
           command="ls -la ./projects"
           flag={`--filter=${activeFlag}`}
           meta={`${filteredProjects.length} / ${projects.length} shown`}
@@ -618,6 +623,7 @@ export function TerminalBlocks() {
       >
         <CommandHeader
           id="cmd-certificates"
+          iconType="certs"
           command="gpg --verify ./certs"
           meta={`${certificates.length} valid signatures`}
         />
@@ -669,6 +675,7 @@ export function TerminalBlocks() {
       >
         <CommandHeader
           id="cmd-contact"
+          iconType="mail"
           command={`send-mail --to ${profile.handle}`}
           meta={EMAIL_ENDPOINT ? 'live relay' : 'interactive mode'}
         />

@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 
-export const THEME_STORAGE_KEY = 'portfolio-cli-theme'
+export const THEME_STORAGE_KEY = 'portfolio-material-theme'
 
 function getInitialTheme() {
   if (typeof window === 'undefined') {
-    return 'dark'
+    return 'light'
   }
   try {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
-    return stored === 'light' ? 'light' : 'dark'
+    return stored === 'dark' ? 'dark' : 'light'
   } catch {
-    return 'dark'
+    return 'light'
   }
 }
 

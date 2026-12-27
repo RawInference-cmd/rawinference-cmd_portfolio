@@ -81,7 +81,7 @@ function App() {
   return (
     <div
       id="top"
-      className="min-h-screen overflow-x-clip bg-[#F8FAFC] font-mono text-slate-900 transition-colors duration-200 dark:bg-[#05070A] dark:text-[#E2E8F0]"
+      className="min-h-screen overflow-x-clip bg-[#FAFAFA] font-mono text-[#37474F] transition-colors duration-200 dark:bg-[#0F111A] dark:text-[#EEFFFF]"
     >
       {/* Custom desktop terminal reticle cursor */}
       <TerminalCursor />
@@ -97,8 +97,8 @@ function App() {
       {/* Boot sequence overlay */}
       {!bootDone && <BootSequence onComplete={() => setBootDone(true)} />}
 
-      {/* Warp / Ghostty Window Chrome Header */}
-      <header className="no-print sticky top-0 z-30 border-b border-slate-200/90 bg-[#F8FAFC]/90 backdrop-blur-md transition-colors dark:border-white/10 dark:bg-[#05070A]/90">
+      {/* Material Window Chrome Header */}
+      <header className="no-print sticky top-0 z-30 border-b border-[#CFD8DC]/80 bg-[#FFFFFF]/90 backdrop-blur-md transition-colors dark:border-[#82AAFF]/15 dark:bg-[#0F111A]/90">
         <div className="mx-auto flex h-12 max-w-6xl items-center justify-between gap-2 px-2.5 sm:px-6">
           {/* Left: Window Dots + Tab Label */}
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
