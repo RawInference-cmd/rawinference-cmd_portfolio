@@ -447,4 +447,49 @@ router.post('/suggestions/approve-all', (_req, res) => {
   }
 })
 
+router.post('/suggestions/bulk', (req, res) => {
+  const { action, ids } = req.body || {}
+  if (!['approve', 'dismiss'].includes(action)) {
+    res.status(400).json({ error: 'Invalid action. Use approve or dismiss.' })
+    return
+  }
+  if (!Array.isArray(ids) || ids.length === 0 || ids.length > 500) {
+    res.status(400).json({ error: 'ids must be a non-empty array (max 500).' })
+    return
+  }
+
+  const uniqueIds = [...new Set(ids.map(parsePositiveId).filter(Boolean))]
+  if (uniqueIds.length === 0) {
+    res.status(400).json({ error: 'No valid suggestion ids provided.' })
+    return
+  }
+
+  const db = getDb()
+  const targetStatus = action === 'approve' ? 'approved' : 'dismissed'
+  const updateStmt = db.prepare(
+    `UPDATE suggestions SET status = '${targetStatus}', resolved_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'pending'`
+  )
+  const selectStmt = db.prepare('SELECT * FROM suggestions WHERE id = ?')
+
+  let affected = 0
+  db.exec('BEGIN')
+  try {
+    for (const id of uniqueIds) {
+      const info = updateStmt.run(id)
+      if (info.changes === 1) {
+        if (action === 'approve') {
+          const row = selectStmt.get(id)
+          if (row) commitSuggestionToLiveDb(db, row)
+        }
+        affected += 1
+      }
+    }
+    db.exec('COMMIT')
+    res.json({ ok: true, affected })
+  } catch {
+    db.exec('ROLLBACK')
+    res.status(500).json({ error: 'Bulk suggestion operation failed.' })
+  }
+})
+
 export default router

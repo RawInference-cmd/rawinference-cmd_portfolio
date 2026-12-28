@@ -12,6 +12,7 @@ import {
   Upload,
 } from 'lucide-react'
 import { apiRequest } from '../../lib/api'
+import { notifyPortfolioUpdated } from '../../lib/liveSync'
 import { FONT_OPTIONS, RADIUS_MAP, THEME_PRESETS } from '../../lib/themeRuntime'
 
 const TOKEN_FIELDS = [
@@ -116,6 +117,7 @@ export function AppearanceStudio() {
     try {
       await apiRequest('/api/admin/theme/draft', { method: 'PUT', body: draft })
       await apiRequest('/api/admin/theme/publish', { method: 'POST' })
+      notifyPortfolioUpdated()
       setStatus('Published! Your live portfolio now uses this theme.')
     } catch (err) {
       setStatus(err.message || 'Could not publish changes.')
@@ -130,6 +132,7 @@ export function AppearanceStudio() {
     try {
       const res = await apiRequest('/api/admin/theme/reset', { method: 'POST' })
       setDraft(res.draft)
+      notifyPortfolioUpdated()
       setStatus('Theme reset to the default Material Lighter look.')
     } catch (err) {
       setStatus(err.message || 'Could not reset theme.')

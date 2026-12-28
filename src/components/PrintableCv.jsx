@@ -115,29 +115,32 @@ export function PrintableCv() {
             <p className="text-[9.5px] leading-[1.52] text-slate-700">
               {profile.summary}
             </p>
-            <div className="mt-2.5 grid grid-cols-3 gap-2.5">
-              {stats.map((item) => (
-                <div
-                  key={item.id}
-                  className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2"
-                >
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="font-mono text-[13px] font-bold text-[#00796B]">
-                      {item.value}
-                    </span>
-                    <span className="text-[9px] font-semibold text-[#0F172A]">
-                      {item.label}
-                    </span>
+            {stats.length > 0 && (
+              <div className="mt-2.5 grid grid-cols-3 gap-2.5">
+                {stats.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2"
+                  >
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="font-mono text-[13px] font-bold text-[#00796B]">
+                        {item.value}
+                      </span>
+                      <span className="text-[9px] font-semibold text-[#0F172A]">
+                        {item.label}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[8px] leading-snug text-slate-500">
+                      {item.detail}
+                    </p>
                   </div>
-                  <p className="mt-0.5 text-[8px] leading-snug text-slate-500">
-                    {item.detail}
-                  </p>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* 02 Experience */}
+          {experience.length > 0 && (
           <div>
             <SectionHeading index="02" title="Experience & Engineering Track" />
             <div className="space-y-3">
@@ -187,8 +190,10 @@ export function PrintableCv() {
               ))}
             </div>
           </div>
+          )}
 
           {/* 03 Selected Projects (2x2 Grid) */}
+          {projects.length > 0 && (
           <div className="print-avoid-break">
             <SectionHeading index="03" title="Selected Projects" />
             <div className="grid grid-cols-2 gap-2.5">
@@ -235,6 +240,7 @@ export function PrintableCv() {
               ))}
             </div>
           </div>
+          )}
         </div>
 
         {/* Page 1 Footer */}
@@ -265,6 +271,7 @@ export function PrintableCv() {
           </header>
 
           {/* 04 Technical Skills (2x2 Grid) */}
+          {skillCategories.length > 0 && (
           <div className="print-avoid-break">
             <SectionHeading index="04" title="Technical Skills" />
             <div className="grid grid-cols-2 gap-3">
@@ -308,8 +315,10 @@ export function PrintableCv() {
               ))}
             </div>
           </div>
+          )}
 
           {/* 05 Certifications & Verified Credentials */}
+          {certificates.length > 0 && (
           <div className="print-avoid-break">
             <SectionHeading index="05" title="Certifications & Verified Credentials" />
             <div className="grid grid-cols-2 gap-2.5">
@@ -359,11 +368,13 @@ export function PrintableCv() {
               })}
             </div>
           </div>
+          )}
 
           {/* 06 Languages & Focus  |  07 Contact & Profiles */}
           <div className="print-avoid-break grid grid-cols-2 gap-3">
             {/* Left: Languages + Core Focus */}
             <div className="space-y-3">
+              {languages.length > 0 && (
               <div>
                 <SectionHeading index="06" title="Languages" />
                 <div className="space-y-2 rounded-md border border-slate-200 bg-white px-3 py-2.5">
@@ -387,6 +398,7 @@ export function PrintableCv() {
                   ))}
                 </div>
               </div>
+              )}
 
               <div className="rounded-md border border-slate-200 bg-slate-50/70 px-3 py-2.5">
                 <h3 className="text-[9.2px] font-bold tracking-[0.04em] text-[#0F172A] uppercase">

@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import { apiRequest } from '../../lib/api'
+import { notifyPortfolioUpdated } from '../../lib/liveSync'
 import { ConfirmDialog } from './ConfirmDialog'
 import { MediaUploadField } from './MediaUploadField'
 import { ScreenshotsEditor } from './ScreenshotsEditor'
@@ -122,6 +123,9 @@ export function ResourceEditor({
   const [dragIndex, setDragIndex] = useState(null)
   const [dropIndex, setDropIndex] = useState(null)
   const [brokenThumbs, setBrokenThumbs] = useState({})
+  const [rawSelectedIds, setRawSelectedIds] = useState(() => new Set())
+  const [bulkBusy, setBulkBusy] = useState(false)
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false)
 
   const notify = useCallback((type, message) => {
     setToast({ type, message, id: Date.now() })
@@ -148,6 +152,7 @@ export function ResourceEditor({
         setQuery('')
         setActiveFilter('all')
         setBrokenThumbs({})
+        setRawSelectedIds(new Set())
       })
       .catch((err) => {
         if (active) notify('error', err.message || 'Could not load items.')
@@ -199,6 +204,69 @@ export function ResourceEditor({
     })
   }, [scopedItems, filterField, activeFilter, query, titleKey, subtitleKey, badgeKey, fields])
 
+  const selectedIds = useMemo(() => {
+    if (rawSelectedIds.size === 0) return rawSelectedIds
+    const visibleSet = new Set(visibleItems.map((i) => i.id))
+    const pruned = new Set()
+    for (const id of rawSelectedIds) {
+      if (visibleSet.has(id)) pruned.add(id)
+    }
+    return pruned
+  }, [rawSelectedIds, visibleItems])
+
+  const allVisibleSelected =
+    visibleItems.length > 0 && selectedIds.size === visibleItems.length
+
+  const toggleSelectOne = (id) => {
+    setRawSelectedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const toggleSelectAll = () => {
+    if (allVisibleSelected) {
+      setRawSelectedIds(new Set())
+    } else {
+      setRawSelectedIds(new Set(visibleItems.map((i) => i.id)))
+    }
+  }
+
+  const clearSelection = () => {
+    setRawSelectedIds(new Set())
+  }
+
+  const runBulkAction = async (action) => {
+    const ids = Array.from(selectedIds)
+    if (ids.length === 0) return
+    setBulkBusy(true)
+    try {
+      const res = await apiRequest('/api/admin/bulk', {
+        method: 'POST',
+        body: { table: resource, action, ids },
+      })
+      const count = res?.affected ?? ids.length
+      if (action === 'delete') {
+        notify('success', `Deleted ${count} ${count === 1 ? 'item' : 'items'}.`)
+      } else if (action === 'show') {
+        notify('success', `Made ${count} ${count === 1 ? 'item' : 'items'} visible.`)
+      } else {
+        notify('success', `Hidden ${count} ${count === 1 ? 'item' : 'items'} from site.`)
+      }
+      setRawSelectedIds(new Set())
+      setConfirmBulkDelete(false)
+      await load()
+      onChanged?.()
+      notifyPortfolioUpdated()
+    } catch (err) {
+      notify('error', err.message || 'Bulk action failed.')
+    } finally {
+      setBulkBusy(false)
+    }
+  }
+
   const openCreate = () => {
     setEditing({ id: null, values: toFormValues({}, fields, fixedFilter) })
   }
@@ -223,6 +291,7 @@ export function ResourceEditor({
       setEditing(null)
       await load()
       onChanged?.()
+      notifyPortfolioUpdated()
     } catch (err) {
       notify('error', err.message || 'Could not save changes.')
     } finally {
@@ -241,6 +310,7 @@ export function ResourceEditor({
       setConfirmItem(null)
       await load()
       onChanged?.()
+      notifyPortfolioUpdated()
     } catch (err) {
       notify('error', err.message || 'Could not delete item.')
     } finally {
@@ -256,6 +326,7 @@ export function ResourceEditor({
       notify('success', nextVisible ? 'Item is now visible.' : 'Item hidden from site.')
       await load()
       onChanged?.()
+      notifyPortfolioUpdated()
     } catch (err) {
       notify('error', err.message || 'Could not update visibility.')
     }
@@ -275,6 +346,7 @@ export function ResourceEditor({
         body: { table: resource, orderedIds: nextAll.map((i) => i.id) },
       })
       onChanged?.()
+      notifyPortfolioUpdated()
     } catch (err) {
       setItems(previousItems)
       notify('error', err.message || 'Could not save new order.')
@@ -415,10 +487,69 @@ export function ResourceEditor({
         </div>
       ) : (
         <div className="space-y-2">
+          {/* Select all / Bulk Action Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#CFD8DC] bg-[#FAFAFA] px-3.5 py-2 text-xs dark:border-[#82AAFF]/15 dark:bg-[#0F111A]">
+            <label className="flex cursor-pointer items-center gap-2 font-medium text-[#37474F] select-none dark:text-[#EEFFFF]">
+              <input
+                type="checkbox"
+                checked={allVisibleSelected}
+                onChange={toggleSelectAll}
+                aria-label="Select all visible items"
+                className="h-3.5 w-3.5 cursor-pointer accent-[#009688] dark:accent-[#80CBC4]"
+              />
+              <span>
+                {selectedIds.size > 0
+                  ? `${selectedIds.size} selected`
+                  : 'Select all'}
+              </span>
+            </label>
+
+            {selectedIds.size > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => runBulkAction('show')}
+                  disabled={bulkBusy}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#CFD8DC] bg-white px-2.5 py-1 text-[11px] font-medium text-[#00897B] transition hover:border-[#009688] disabled:opacity-50 dark:border-white/15 dark:bg-[#161925] dark:text-[#80CBC4]"
+                >
+                  <Eye className="h-3 w-3" />
+                  <span>Show</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => runBulkAction('hide')}
+                  disabled={bulkBusy}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#CFD8DC] bg-white px-2.5 py-1 text-[11px] font-medium text-[#607D8B] transition hover:border-[#607D8B] disabled:opacity-50 dark:border-white/15 dark:bg-[#161925] dark:text-[#8F93A2]"
+                >
+                  <EyeOff className="h-3 w-3" />
+                  <span>Hide</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmBulkDelete(true)}
+                  disabled={bulkBusy}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-medium text-rose-600 transition hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400"
+                >
+                  <Trash2 className="h-3 w-3" />
+                  <span>Delete</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={clearSelection}
+                  disabled={bulkBusy}
+                  className="cursor-pointer px-2 py-1 text-[11px] font-medium text-[#607D8B] hover:text-[#37474F] disabled:opacity-50 dark:text-[#8F93A2] dark:hover:text-white"
+                >
+                  Clear
+                </button>
+              </div>
+            )}
+          </div>
+
           {visibleItems.map((item, idx) => {
             const thumb = getItemThumbnail(item)
             const showThumb = thumb && !brokenThumbs[item.id]
             const isDragging = dragIndex === idx
+            const isSelected = selectedIds.has(item.id)
             const isDropTarget =
               dropIndex === idx && dragIndex !== null && dragIndex !== idx
             const badgeText =
@@ -440,12 +571,25 @@ export function ResourceEditor({
                 className={`relative flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white px-3.5 py-3 text-xs transition dark:bg-[#161925] ${
                   isDropTarget
                     ? 'border-[#009688] ring-2 ring-[#009688]/25 dark:border-[#80CBC4] dark:ring-[#80CBC4]/25'
-                    : 'border-[#CFD8DC] dark:border-[#82AAFF]/15'
+                    : isSelected
+                      ? 'border-[#009688]/60 bg-[#009688]/[0.03] dark:border-[#80CBC4]/50 dark:bg-[#80CBC4]/[0.04]'
+                      : 'border-[#CFD8DC] dark:border-[#82AAFF]/15'
                 } ${item.isVisible ? '' : 'opacity-55'} ${
                   isDragging ? 'opacity-40' : ''
                 }`}
               >
                 <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <input
+                    type="checkbox"
+                    checked={isSelected}
+                    onChange={() => toggleSelectOne(item.id)}
+                    onClick={(e) => e.stopPropagation()}
+                    onDragStart={(e) => e.stopPropagation()}
+                    draggable={false}
+                    aria-label={`Select ${item[titleKey] || title}`}
+                    className="h-3.5 w-3.5 shrink-0 cursor-pointer accent-[#009688] dark:accent-[#80CBC4]"
+                  />
+
                   {!isFiltered && (
                     <span
                       title="Drag to reorder"
@@ -700,6 +844,16 @@ export function ResourceEditor({
         loading={deleting}
         onCancel={() => setConfirmItem(null)}
         onConfirm={handleConfirmDelete}
+      />
+
+      <ConfirmDialog
+        open={confirmBulkDelete}
+        title={`Delete ${selectedIds.size} selected ${selectedIds.size === 1 ? 'item' : 'items'}?`}
+        description="These items will be permanently removed. This action cannot be undone."
+        confirmLabel={`Delete ${selectedIds.size}`}
+        loading={bulkBusy}
+        onCancel={() => setConfirmBulkDelete(false)}
+        onConfirm={() => runBulkAction('delete')}
       />
 
       <ToastBar toast={toast} onDismiss={() => setToast(null)} />

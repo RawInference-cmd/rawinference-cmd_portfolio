@@ -17,6 +17,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { apiRequest } from '../../lib/api'
+import { notifyPortfolioUpdated } from '../../lib/liveSync'
 import { safeUrl } from '../../lib/url'
 
 const PLATFORM_LABELS = {
@@ -83,6 +84,8 @@ export function SyncHub({ onChanged }) {
   const [suggestions, setSuggestions] = useState([])
   const [logs, setLogs] = useState([])
   const [syncing, setSyncing] = useState(false)
+  const [bulkBusy, setBulkBusy] = useState(false)
+  const [selectedIds, setSelectedIds] = useState(() => new Set())
   const [banner, setBanner] = useState(null)
   const [importText, setImportText] = useState('')
   const [importHint, setImportHint] = useState('')
@@ -96,7 +99,17 @@ export function SyncHub({ onChanged }) {
       apiRequest('/api/admin/sync/logs'),
     ])
     setSources(srcRes.sources || [])
-    setSuggestions(sugRes.items || [])
+    const nextSuggestions = sugRes.items || []
+    setSuggestions(nextSuggestions)
+    const validIds = new Set(nextSuggestions.map((item) => item.id))
+    setSelectedIds((prev) => {
+      if (prev.size === 0) return prev
+      const next = new Set()
+      prev.forEach((id) => {
+        if (validIds.has(id)) next.add(id)
+      })
+      return next
+    })
     setLogs(logRes.logs || [])
   }, [])
 
@@ -241,10 +254,15 @@ export function SyncHub({ onChanged }) {
         body: payload ? { payload } : {},
       })
       setEditing(null)
+      notifyPortfolioUpdated()
       await refresh()
       onChanged?.()
     } catch (err) {
-      setBanner({ type: 'error', title: err.message || 'Could not approve suggestion.', details: [] })
+      setBanner({
+        type: 'error',
+        title: err.data?.error || err.message || 'Could not approve suggestion.',
+        details: [],
+      })
     }
   }
 
@@ -261,6 +279,7 @@ export function SyncHub({ onChanged }) {
   const handleApproveAll = async () => {
     try {
       const res = await apiRequest('/api/admin/suggestions/approve-all', { method: 'POST' })
+      notifyPortfolioUpdated()
       setBanner({
         type: 'success',
         title: `Approved ${res.approvedCount} new badge(s).`,
@@ -269,7 +288,66 @@ export function SyncHub({ onChanged }) {
       await refresh()
       onChanged?.()
     } catch (err) {
-      setBanner({ type: 'error', title: err.message || 'Could not approve badges.', details: [] })
+      setBanner({
+        type: 'error',
+        title: err.data?.error || err.message || 'Could not approve badges.',
+        details: [],
+      })
+    }
+  }
+
+  const toggleSelect = (id) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const allSelected = suggestions.length > 0 && selectedIds.size === suggestions.length
+
+  const toggleSelectAll = () => {
+    if (allSelected) {
+      setSelectedIds(new Set())
+    } else {
+      setSelectedIds(new Set(suggestions.map((item) => item.id)))
+    }
+  }
+
+  const handleBulkAction = async (action) => {
+    const ids = Array.from(selectedIds)
+    if (ids.length === 0) return
+    setBulkBusy(true)
+    setBanner(null)
+    try {
+      const res = await apiRequest('/api/admin/suggestions/bulk', {
+        method: 'POST',
+        body: { action, ids },
+      })
+      const affected = res?.affected ?? ids.length
+      setSelectedIds(new Set())
+      if (action === 'approve') {
+        notifyPortfolioUpdated()
+      }
+      setBanner({
+        type: 'success',
+        title:
+          action === 'approve'
+            ? `Approved ${affected} selected suggestion(s).`
+            : `Dismissed ${affected} selected suggestion(s).`,
+        details: [],
+      })
+      await refresh()
+      onChanged?.()
+    } catch (err) {
+      setBanner({
+        type: 'error',
+        title: err.data?.error || err.message || `Could not ${action} selected suggestions.`,
+        details: [],
+      })
+    } finally {
+      setBulkBusy(false)
     }
   }
 
@@ -469,9 +547,59 @@ export function SyncHub({ onChanged }) {
 
       {/* Smart Suggestion Queue */}
       <section className="rounded-xl border border-[#CFD8DC] bg-white p-5 dark:border-[#82AAFF]/15 dark:bg-[#161925]">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-[#607D8B] dark:text-[#8F93A2]">
-          New Suggestions Found ({suggestions.length})
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-[#607D8B] dark:text-[#8F93A2]">
+            New Suggestions Found ({suggestions.length})
+          </h2>
+          {suggestions.length > 0 && (
+            <label className="inline-flex cursor-pointer items-center gap-2 text-[11px] font-medium text-[#607D8B] select-none dark:text-[#8F93A2]">
+              <input
+                type="checkbox"
+                checked={allSelected}
+                onChange={toggleSelectAll}
+                className="h-3.5 w-3.5 cursor-pointer accent-[#009688]"
+              />
+              <span>Select all</span>
+            </label>
+          )}
+        </div>
+
+        {selectedIds.size > 0 && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#009688]/40 bg-[#E0F2F1] px-3.5 py-2.5 text-xs dark:border-[#80CBC4]/30 dark:bg-[#80CBC4]/10">
+            <span className="font-semibold text-[#00695C] dark:text-[#80CBC4]">
+              {selectedIds.size} selected
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={bulkBusy}
+                onClick={() => handleBulkAction('approve')}
+                className="inline-flex cursor-pointer items-center gap-1 rounded bg-[#009688] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#00796B] disabled:opacity-60 dark:bg-[#80CBC4] dark:text-[#0F111A]"
+              >
+                <CheckCheck className="h-3 w-3" />
+                <span>Approve Selected</span>
+              </button>
+              <button
+                type="button"
+                disabled={bulkBusy}
+                onClick={() => handleBulkAction('dismiss')}
+                className="inline-flex cursor-pointer items-center gap-1 rounded border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-60 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-300"
+              >
+                <X className="h-3 w-3" />
+                <span>Dismiss Selected</span>
+              </button>
+              <button
+                type="button"
+                disabled={bulkBusy}
+                onClick={() => setSelectedIds(new Set())}
+                className="cursor-pointer rounded border border-[#CFD8DC] bg-white px-2.5 py-1.5 text-[11px] text-[#607D8B] hover:text-[#37474F] dark:border-white/15 dark:bg-[#161925] dark:text-[#8F93A2] dark:hover:text-white"
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+        )}
+
         {suggestions.length === 0 ? (
           <p className="mt-3 text-xs text-[#607D8B] dark:text-[#8F93A2]">
             Inbox is clear — run a sync or import LinkedIn data to stage new items.
@@ -481,12 +609,24 @@ export function SyncHub({ onChanged }) {
             {suggestions.map((item) => {
               const displayTitle =
                 item.payload?.title || item.payload?.role || item.payload?.name
+              const isSelected = selectedIds.has(item.id)
               return (
                 <div
                   key={item.id}
-                  className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] p-3.5 text-xs dark:border-white/10 dark:bg-[#0F111A]"
+                  className={`flex flex-wrap items-start justify-between gap-3 rounded-lg border p-3.5 text-xs transition ${
+                    isSelected
+                      ? 'border-[#009688] bg-[#E0F2F1]/40 dark:border-[#80CBC4]/50 dark:bg-[#80CBC4]/5'
+                      : 'border-[#CFD8DC] bg-[#FAFAFA] dark:border-white/10 dark:bg-[#0F111A]'
+                  }`}
                 >
                   <div className="flex min-w-0 flex-1 items-start gap-3">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => toggleSelect(item.id)}
+                      aria-label={`Select ${displayTitle}`}
+                      className="mt-1 h-3.5 w-3.5 shrink-0 cursor-pointer accent-[#009688]"
+                    />
                     {item.itemType === 'certificate' && (
                       <SuggestionThumb src={item.payload?.imageUrl} alt={displayTitle} />
                     )}

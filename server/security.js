@@ -4,7 +4,7 @@ import net from 'node:net'
 export const ALLOWED_SYNC_HOSTS = {
   credly: ['credly.com', 'www.credly.com'],
   gcp: ['cloudskillsboost.google', 'www.cloudskillsboost.google', 'skills.google'],
-  gdev: ['g.dev', 'developers.google.com'],
+  gdev: ['g.dev', 'developers.google.com', 'me.developers.google.com'],
   linkedin: ['linkedin.com', 'www.linkedin.com'],
 }
 
@@ -168,6 +168,22 @@ function isRetryableFetchError(err) {
   return false
 }
 
+function formatFetchError(err) {
+  if (!err) return new Error('Network request failed.')
+  if (err.name === 'AbortError' || err.name === 'TimeoutError') return err
+  const causeCode = err.cause?.code
+  const causeMsg = err.cause?.message
+  if (err.name === 'TypeError' || causeCode) {
+    const detail = causeCode
+      ? `${causeCode}${causeMsg ? `: ${causeMsg}` : ''}`
+      : causeMsg || err.message || 'unknown cause'
+    const wrapped = new Error(`Network error (${detail})`, { cause: err })
+    wrapped.name = err.name || 'Error'
+    return wrapped
+  }
+  return err
+}
+
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
@@ -219,7 +235,7 @@ export async function safeFetch(
     timeoutMs = 35000,
     maxBytes = 1024 * 1024,
     maxRedirects = 2,
-    retries = 1,
+    retries = 2,
   } = {}
 ) {
   const maxAttempts = Math.max(1, 1 + Math.max(0, Number(retries) || 0))
@@ -236,16 +252,16 @@ export async function safeFetch(
       })
       if (result.status >= 500 && attempt < maxAttempts) {
         lastResult = result
-        await sleep(RETRY_BACKOFF_MS)
+        await sleep(RETRY_BACKOFF_MS * attempt)
         continue
       }
       return result
     } catch (err) {
       if (attempt < maxAttempts && isRetryableFetchError(err)) {
-        await sleep(RETRY_BACKOFF_MS)
+        await sleep(RETRY_BACKOFF_MS * attempt)
         continue
       }
-      throw err
+      throw formatFetchError(err)
     }
   }
 

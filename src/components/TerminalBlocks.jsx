@@ -331,22 +331,25 @@ export function TerminalBlocks() {
     return Array.from(tags)
   }, [notes])
 
+  const effectiveNoteTag = noteTags.includes(activeNoteTag) ? activeNoteTag : 'All'
+
   const filteredNotes = useMemo(() => {
-    if (activeNoteTag === 'All') return notes
-    return notes.filter((note) => note.tags?.includes(activeNoteTag))
-  }, [activeNoteTag, notes])
+    if (effectiveNoteTag === 'All') return notes
+    return notes.filter((note) => note.tags?.includes(effectiveNoteTag))
+  }, [effectiveNoteTag, notes])
 
   const [formData, setFormData] = useState(INITIAL_FORM)
   const [formErrors, setFormErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState(null)
 
-  const activeFlag = FLAG_MAP[activeCategory] || '--all'
+  const effectiveCategory = projectCategories.includes(activeCategory) ? activeCategory : 'All'
+  const activeFlag = FLAG_MAP[effectiveCategory] || `--${effectiveCategory.toLowerCase().replace(/\s+/g, '-')}`
 
   const filteredProjects = useMemo(() => {
-    if (activeCategory === 'All') return projects
-    return projects.filter((project) => project.category === activeCategory)
-  }, [activeCategory, projects])
+    if (effectiveCategory === 'All') return projects
+    return projects.filter((project) => project.category === effectiveCategory)
+  }, [effectiveCategory, projects])
 
   const handleCopyEmail = async () => {
     try {
@@ -448,6 +451,11 @@ export function TerminalBlocks() {
         />
 
         <div className="px-4 py-5 sm:px-6">
+          {experience.length === 0 && education.length === 0 ? (
+            <p className="rounded-md border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+              No published items yet.
+            </p>
+          ) : null}
           <ol className="relative space-y-6">
             {experience.map((item, index) => {
               const hash = COMMIT_HASHES[index % COMMIT_HASHES.length]
@@ -595,6 +603,12 @@ export function TerminalBlocks() {
         />
 
         <div className="overflow-x-auto px-3 py-4 text-xs leading-relaxed sm:px-6 sm:py-5 sm:text-[13px]">
+          {skillCategories.length === 0 ? (
+            <p className="rounded-md border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+              No published items yet.
+            </p>
+          ) : (
+            <>
           <div className="text-slate-400 dark:text-slate-500">{'{'}</div>
 
           <div className="grid grid-cols-1 gap-4 py-2 pl-1.5 sm:pl-5 md:grid-cols-2 md:gap-5">
@@ -666,6 +680,8 @@ export function TerminalBlocks() {
           </div>
 
           <div className="text-slate-400 dark:text-slate-500">{'}'}</div>
+            </>
+          )}
         </div>
       </section>
 
@@ -718,6 +734,11 @@ export function TerminalBlocks() {
 
         {/* Directory / Card Grid */}
         <div className="grid grid-cols-1 gap-4 p-4 sm:p-6 md:grid-cols-2">
+          {filteredProjects.length === 0 && (
+            <p className="rounded-md border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400 md:col-span-2">
+              No published items yet.
+            </p>
+          )}
           <AnimatePresence mode="popLayout">
             {filteredProjects.map((project) => {
               const coverSrc = safeUrl(project.coverImage)
@@ -839,6 +860,11 @@ export function TerminalBlocks() {
         />
 
         <div className="grid grid-cols-1 gap-3.5 p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
+          {certificates.length === 0 && (
+            <p className="rounded-md border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400 sm:col-span-2 lg:col-span-3">
+              No published items yet.
+            </p>
+          )}
           {certificates.map((cert) => {
             const certImgSrc = safeUrl(cert.imageUrl)
             return (
@@ -903,14 +929,14 @@ export function TerminalBlocks() {
           id="cmd-notes"
           iconType="markdown"
           command="ls -la ./notes"
-          flag={activeNoteTag === 'All' ? '--all' : `--tag=${activeNoteTag.toLowerCase().replace(/\s+/g, '-')}`}
+          flag={effectiveNoteTag === 'All' ? '--all' : `--tag=${effectiveNoteTag.toLowerCase().replace(/\s+/g, '-')}`}
           meta={`${filteredNotes.length} / ${notes.length} notes`}
         />
 
         {noteTags.length > 2 && (
           <div className="no-print flex flex-wrap items-center gap-1.5 border-b border-slate-200/70 bg-slate-50/50 px-4 py-2.5 dark:border-white/[0.08] dark:bg-[#05070A]/40 sm:px-6">
             {noteTags.map((tag) => {
-              const isActive = activeNoteTag === tag
+              const isActive = effectiveNoteTag === tag
               return (
                 <button
                   key={tag}
@@ -930,6 +956,11 @@ export function TerminalBlocks() {
         )}
 
         <div className="grid grid-cols-1 gap-3.5 p-4 sm:p-6">
+          {filteredNotes.length === 0 && (
+            <p className="rounded-md border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+              No published items yet.
+            </p>
+          )}
           {filteredNotes.map((note) => {
             const noteCoverSrc = safeUrl(note.coverImage)
             return (

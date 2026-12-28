@@ -125,6 +125,53 @@ router.post('/reorder', (req, res) => {
   }
 })
 
+// ── Bulk Actions Helper ────────────────────────────────────────
+router.post('/bulk', (req, res) => {
+  const { table, action, ids } = req.body || {}
+  if (typeof table !== 'string' || !Object.hasOwn(REORDER_TABLES, table)) {
+    res.status(400).json({ error: 'Invalid table.' })
+    return
+  }
+  if (!['delete', 'show', 'hide'].includes(action)) {
+    res.status(400).json({ error: 'Invalid action. Use delete, show, or hide.' })
+    return
+  }
+  if (!Array.isArray(ids) || ids.length === 0 || ids.length > 500) {
+    res.status(400).json({ error: 'ids must be a non-empty array (max 500).' })
+    return
+  }
+
+  const sqlTable = REORDER_TABLES[table]
+  const uniqueIds = [...new Set(ids.map((id) => (sqlTable === 'skills' ? Number(id) : String(id || '').trim())).filter((id) => (sqlTable === 'skills' ? Number.isInteger(id) && id > 0 : Boolean(id))))]
+  if (uniqueIds.length === 0) {
+    res.status(400).json({ error: 'No valid ids provided.' })
+    return
+  }
+
+  const db = getDb()
+  let stmt
+  if (action === 'delete') {
+    stmt = db.prepare(`DELETE FROM ${sqlTable} WHERE id = ?`)
+  } else {
+    const visibleVal = action === 'show' ? 1 : 0
+    stmt = db.prepare(`UPDATE ${sqlTable} SET is_visible = ${visibleVal} WHERE id = ?`)
+  }
+
+  let affected = 0
+  db.exec('BEGIN')
+  try {
+    for (const id of uniqueIds) {
+      const info = stmt.run(id)
+      affected += Number(info.changes || 0)
+    }
+    db.exec('COMMIT')
+    res.json({ ok: true, affected })
+  } catch {
+    db.exec('ROLLBACK')
+    res.status(500).json({ error: 'Bulk operation failed.' })
+  }
+})
+
 // ── Social Links ───────────────────────────────────────────────
 router.get('/socials', (_req, res) => {
   const rows = getDb()

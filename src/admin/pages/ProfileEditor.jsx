@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Loader2, Save } from 'lucide-react'
 import { apiRequest } from '../../lib/api'
+import { notifyPortfolioUpdated } from '../../lib/liveSync'
 import { MediaUploadField } from '../components/MediaUploadField'
 
 export function ProfileEditor({ mode = 'profile', onChanged }) {
@@ -42,6 +43,7 @@ export function ProfileEditor({ mode = 'profile', onChanged }) {
     try {
       await apiRequest('/api/admin/profile', { method: 'PUT', body: form })
       setStatus({ type: 'success', text: 'Changes saved successfully.' })
+      notifyPortfolioUpdated()
       onChanged?.()
     } catch (err) {
       setStatus({ type: 'error', text: err.message || 'Could not save changes.' })

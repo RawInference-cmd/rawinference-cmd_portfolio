@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import {
   certificates as defaultCertificates,
   experience as defaultExperience,
@@ -11,6 +11,7 @@ import {
   socialLinks as defaultSocialLinks,
   stats as defaultStats,
 } from '../data/portfolioData'
+import { subscribePortfolioUpdated } from './liveSync'
 import { applyRuntimeTheme } from './themeRuntime'
 
 const DEFAULT_VALUE = {
@@ -102,7 +103,7 @@ function mergeProfile(apiProfile) {
     email: nonEmptyString(apiProfile.email, defaultProfile.email),
     github: nonEmptyString(apiProfile.github, defaultProfile.github),
     website: nonEmptyString(apiProfile.website, defaultProfile.website),
-    bio: Array.isArray(apiProfile.bio) && apiProfile.bio.length > 0 ? apiProfile.bio : defaultProfile.bio,
+    bio: Array.isArray(apiProfile.bio) ? apiProfile.bio : defaultProfile.bio,
     avatarUrl: typeof apiProfile.avatarUrl === 'string' ? apiProfile.avatarUrl : '',
     resumeUrl: typeof apiProfile.resumeUrl === 'string' ? apiProfile.resumeUrl : '',
     seo:
@@ -125,66 +126,45 @@ function updateMetaDescription(description) {
 
 export function PortfolioProvider({ children }) {
   const [data, setData] = useState(DEFAULT_VALUE)
+  const mountedRef = useRef(true)
 
-  useEffect(() => {
-    let cancelled = false
-
-    fetch('/api/portfolio')
+  const fetchPortfolio = useCallback(() => {
+    fetch('/api/portfolio', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((payload) => {
-        if (cancelled || !payload || typeof payload !== 'object') return
+        if (!mountedRef.current || !payload || typeof payload !== 'object') return
 
-        const mergedProjects =
-          Array.isArray(payload.projects) && payload.projects.length > 0
-            ? normalizeProjects(payload.projects)
-            : defaultProjects
+        // Trust live API arrays verbatim (including empty []) once 200 OK is returned
+        const liveProjects = Array.isArray(payload.projects)
+          ? normalizeProjects(payload.projects)
+          : []
 
         const projectCategories = Array.from(
-          new Set([
-            'All',
-            ...defaultProjectCategories,
-            ...mergedProjects.map((p) => p.category).filter(Boolean),
-          ])
+          new Set(['All', ...liveProjects.map((p) => p.category).filter(Boolean)])
         )
 
         const mergedProfile = mergeProfile(payload.profile)
 
         setData({
           profile: mergedProfile,
-          socialLinks:
-            Array.isArray(payload.socialLinks) && payload.socialLinks.length > 0
-              ? payload.socialLinks
-              : defaultSocialLinks,
-          skillCategories:
-            Array.isArray(payload.skillCategories) && payload.skillCategories.length > 0
-              ? normalizeSkillCategories(payload.skillCategories)
-              : defaultSkillCategories,
-          experience:
-            Array.isArray(payload.experience) && payload.experience.length > 0
-              ? normalizeTimeline(payload.experience)
-              : defaultExperience,
-          education:
-            Array.isArray(payload.education) && payload.education.length > 0
-              ? normalizeTimeline(payload.education)
-              : [],
-          languages:
-            Array.isArray(payload.languages) && payload.languages.length > 0
-              ? payload.languages
-              : defaultLanguages,
-          stats:
-            Array.isArray(payload.stats) && payload.stats.length > 0
-              ? payload.stats
-              : defaultStats,
+          socialLinks: Array.isArray(payload.socialLinks) ? payload.socialLinks : [],
+          skillCategories: Array.isArray(payload.skillCategories)
+            ? normalizeSkillCategories(payload.skillCategories)
+            : [],
+          experience: Array.isArray(payload.experience)
+            ? normalizeTimeline(payload.experience)
+            : [],
+          education: Array.isArray(payload.education)
+            ? normalizeTimeline(payload.education)
+            : [],
+          languages: Array.isArray(payload.languages) ? payload.languages : [],
+          stats: Array.isArray(payload.stats) ? payload.stats : [],
           projectCategories,
-          projects: mergedProjects,
-          certificates:
-            Array.isArray(payload.certificates) && payload.certificates.length > 0
-              ? normalizeCertificates(payload.certificates)
-              : defaultCertificates,
-          notes:
-            Array.isArray(payload.notes) && payload.notes.length > 0
-              ? normalizeNotes(payload.notes)
-              : defaultNotes,
+          projects: liveProjects,
+          certificates: Array.isArray(payload.certificates)
+            ? normalizeCertificates(payload.certificates)
+            : [],
+          notes: Array.isArray(payload.notes) ? normalizeNotes(payload.notes) : [],
           theme: payload.theme || null,
           isLive: true,
         })
@@ -200,13 +180,20 @@ export function PortfolioProvider({ children }) {
         }
       })
       .catch(() => {
-        // Offline / static fallback: keep bundled defaults silently
+        // Offline / static fallback: keep current state / bundled defaults silently
       })
+  }, [])
+
+  useEffect(() => {
+    mountedRef.current = true
+    fetchPortfolio()
+    const unsubscribe = subscribePortfolioUpdated(fetchPortfolio)
 
     return () => {
-      cancelled = true
+      mountedRef.current = false
+      unsubscribe()
     }
-  }, [])
+  }, [fetchPortfolio])
 
   const value = useMemo(() => data, [data])
 

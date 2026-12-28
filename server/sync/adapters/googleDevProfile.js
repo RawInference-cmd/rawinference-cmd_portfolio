@@ -29,7 +29,8 @@ export async function fetchGoogleDevProfile(profileUrl) {
       },
       timeoutMs: 35000,
       maxBytes: 3 * 1024 * 1024,
-      retries: 1,
+      maxRedirects: 3,
+      retries: 2,
     })
 
     if (!res.ok) {
@@ -99,13 +100,40 @@ export async function fetchGoogleDevProfile(profileUrl) {
       }
     }
 
+    if (items.length === 0) {
+      const escapedRegex =
+        /"(?:badgeTitle|achievementName|awardTitle)"\s*:\s*"([^"\\]{2,180})"/gi
+      let escMatch
+      const seen = new Set()
+      while ((escMatch = escapedRegex.exec(html)) !== null && items.length < MAX_MATCHES) {
+        const title = String(escMatch[1] || '').trim().slice(0, 200)
+        if (!title || seen.has(title)) continue
+        seen.add(title)
+        items.push({
+          platform: 'gdev',
+          itemType: 'certificate',
+          externalId: title,
+          title,
+          issuer: 'Google Developer Profile',
+          category: 'Developer Badge',
+          badgeText: 'g.dev',
+          issueDate: '',
+          credentialId: '',
+          verifyUrl: safeProfileUrl,
+          imageUrl: '',
+          summary: 'Extracted from Google Developer Profile public page metadata.',
+          highlights: [],
+        })
+      }
+    }
+
     return {
       status: items.length > 0 ? 'ok' : 'partial',
       items,
       message:
         items.length > 0
           ? `Extracted ${items.length} badge(s) from Google Developer Profile.`
-          : 'Google Developer Profile reachable (client-rendered badges may require manual/Credly feed).',
+          : 'Google Developer Program profile reached, but badges are JavaScript-rendered and cannot be scraped server-side. Use Credly or Google Cloud Skills Boost for automated badge feeds.',
     }
   } catch (err) {
     return {
