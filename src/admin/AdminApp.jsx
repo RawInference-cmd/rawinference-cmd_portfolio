@@ -18,10 +18,11 @@ import {
 import { Link } from 'react-router-dom'
 import { adminApi, authApi } from '../lib/api'
 import { LoginView } from './LoginView'
+import { AppearanceStudio } from './pages/AppearanceStudio'
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, phase: 'Active' },
-  { id: 'appearance', label: 'Appearance Studio', icon: Palette, phase: 'Phase 2' },
+  { id: 'appearance', label: 'Appearance Studio', icon: Palette, phase: 'Active' },
   { id: 'profile', label: 'Profile & Hero', icon: User, phase: 'Phase 3' },
   { id: 'skills', label: 'Skills', icon: Wrench, phase: 'Phase 3' },
   { id: 'timeline', label: 'Experience & Edu', icon: Briefcase, phase: 'Phase 3' },
@@ -203,6 +204,8 @@ export function AdminApp() {
                   </div>
                 ))}
               </div>
+            ) : activeTab === 'appearance' ? (
+              <AppearanceStudio />
             ) : (
               <div className="rounded-xl border border-[#CFD8DC] bg-white p-6 text-xs text-[#607D8B] dark:border-[#82AAFF]/15 dark:bg-[#161925] dark:text-[#8F93A2]">
                 <p className="font-semibold text-[#37474F] dark:text-white">

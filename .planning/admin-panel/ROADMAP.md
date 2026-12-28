@@ -17,7 +17,7 @@
   - Build `/admin` Login UI + protected shell via `react-router-dom`
   - Verify login, session persistence, logout, `401` on unauthenticated mutations, `npm run build`, atomic commit
 
-- [ ] **Phase 2 — Dynamic Theme, Style & Layout Combination Engine**
+- [x] **Phase 2 — Dynamic Theme, Style & Layout Combination Engine**
   - Implement runtime CSS variable injector (`src/lib/themeRuntime.js`) supporting presets (`Material Lighter`, `Material Ocean Dark`, `Neon/Cyber`, `Minimal Monochrome`, `Custom`), typography pairings, border radius, card style, layout variants (`terminal`, `bento`, `split`), and section order/visibility
   - Build `AppearanceStudio.jsx` with real-time live preview + **Save Draft**, **Publish Changes**, and **Reset to Default**
   - Verify locally & atomic commit

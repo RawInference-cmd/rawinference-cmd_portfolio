@@ -9,6 +9,7 @@ import { getDb } from './db.js'
 import { requireAuth } from './middleware/auth.js'
 import authRouter from './routes/auth.js'
 import publicRouter from './routes/public.js'
+import themeRouter from './routes/theme.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT_DIR = path.join(__dirname, '..')
@@ -21,6 +22,7 @@ app.use(express.json({ limit: '2mb' }))
 app.use(cookieParser())
 
 app.use('/api/auth', authRouter)
+app.use('/api/admin/theme', themeRouter)
 app.use('/api', publicRouter)
 
 // Protected Phase 1 overview check endpoint (extended in Phases 2–4)

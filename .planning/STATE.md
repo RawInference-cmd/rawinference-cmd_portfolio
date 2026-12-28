@@ -9,10 +9,10 @@
 
 ## Current Position
 
-- **Current Phase:** `Admin Panel — Phase 1 Complete` (Awaiting Approval for Phase 2)
+- **Current Phase:** `Admin Panel — Phase 2 Complete` (Awaiting Approval for Phase 3)
 - **Active Plan:** `.planning/admin-panel/ROADMAP.md`
-- **Status:** SQLite (`node:sqlite`), auto-seed, Express API, HTTP-only cookie auth, and `/admin` protected shell verified on `feat/admin-panel-auto-sync`
-- **Progress:** `v2.3` live on `main` · Admin Panel `1 / 5` implementation phases complete
+- **Status:** Appearance Studio, theme presets, live preview, Draft/Publish/Reset API verified on `feat/admin-panel-auto-sync`
+- **Progress:** `v2.3` live on `main` · Admin Panel `2 / 5` implementation phases complete
 
 ```
 Progress: [██████████] 100% (v2.0 shipped)
