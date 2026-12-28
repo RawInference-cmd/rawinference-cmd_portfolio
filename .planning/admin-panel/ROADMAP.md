@@ -9,7 +9,7 @@
   - Generated `.planning/admin-panel/SPEC.md`, `ARCHITECTURE.md`, and `ROADMAP.md`
   - **Gate:** Waiting for user approval before executing Phase 1
 
-- [ ] **Phase 1 — Data Layer, Migration & Admin Authentication**
+- [x] **Phase 1 — Data Layer, Migration & Admin Authentication**
   - Add `.gitignore` entry for `server/data/*.db*`, update `.env.example`
   - Install `express`, `cookie-parser`, `dotenv`, `react-router-dom`, `multer` (minimal deps only)
   - Build `server/db.js` (`node:sqlite`), `server/seed.js` (idempotent seed from `portfolioData.js`), `server/middleware/auth.js` (`scrypt`, HMAC HTTP-only cookie, rate limit)
