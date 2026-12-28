@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Moon, Printer, Sun } from 'lucide-react'
 import { BootSequence } from './components/BootSequence'
+import { PrintableCv } from './components/PrintableCv'
 import { TerminalBlocks } from './components/TerminalBlocks'
 import { TerminalCursor } from './components/TerminalCursor'
 import { TerminalHero } from './components/TerminalHero'
@@ -105,10 +106,11 @@ function App() {
   }, [])
 
   return (
-    <div
-      id="top"
-      className="min-h-screen overflow-x-clip bg-[#FAFAFA] font-mono text-[#37474F] transition-colors duration-200 dark:bg-[#0F111A] dark:text-[#EEFFFF]"
-    >
+    <>
+      <div
+        id="top"
+        className="no-print min-h-screen overflow-x-clip bg-[#FAFAFA] font-mono text-[#37474F] transition-colors duration-200 dark:bg-[#0F111A] dark:text-[#EEFFFF] print:hidden"
+      >
       {/* Custom desktop terminal reticle cursor */}
       <TerminalCursor />
 
@@ -191,7 +193,11 @@ function App() {
         activeSection={activeSection}
         clock={clock}
       />
-    </div>
+      </div>
+
+      {/* Dedicated Print-Only 2-Page Executive A4 CV */}
+      <PrintableCv />
+    </>
   )
 }
 
