@@ -1,4 +1,7 @@
-const FETCH_TIMEOUT_MS = 10000
+import { safeFetch, sanitizeHttpUrl } from '../../security.js'
+
+const MAX_HTML_SLICE = 512 * 1024
+const MAX_MATCHES = 100
 
 function stripTags(html) {
   return String(html || '')
@@ -14,17 +17,14 @@ export async function fetchGoogleDevProfile(profileUrl) {
     return { status: 'skipped', items: [], message: 'No Google Developer Profile URL configured.' }
   }
 
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
-
   try {
-    const res = await fetch(cleanUrl, {
-      signal: controller.signal,
-      redirect: 'follow',
+    const res = await safeFetch(cleanUrl, 'gdev', {
       headers: {
         Accept: 'text/html,application/xhtml+xml',
         'User-Agent': 'Mozilla/5.0 (compatible; rawinference-cmd-sync/1.0)',
       },
+      timeoutMs: 10000,
+      maxBytes: 1024 * 1024,
     })
 
     if (!res.ok) {
@@ -35,18 +35,19 @@ export async function fetchGoogleDevProfile(profileUrl) {
       }
     }
 
-    const html = await res.text()
+    const html = (res.text || '').slice(0, MAX_HTML_SLICE)
+    const safeProfileUrl = sanitizeHttpUrl(res.url || cleanUrl)
     const items = []
 
-    // Attempt to extract JSON-LD or structured badge titles
-    const ldJsonRegex = /<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi
+    const ldJsonRegex =
+      /<script[^>]{0,160}type="application\/ld\+json"[^>]{0,160}>([\s\S]{0,65536}?)<\/script>/gi
     let ldMatch
-    while ((ldMatch = ldJsonRegex.exec(html)) !== null) {
+    while ((ldMatch = ldJsonRegex.exec(html)) !== null && items.length < MAX_MATCHES) {
       try {
         const data = JSON.parse(ldMatch[1])
-        const awards = Array.isArray(data.award) ? data.award : []
+        const awards = Array.isArray(data.award) ? data.award.slice(0, MAX_MATCHES) : []
         for (const award of awards) {
-          const title = typeof award === 'string' ? award : award?.name
+          const title = String(typeof award === 'string' ? award : award?.name || '').trim().slice(0, 200)
           if (!title) continue
           items.push({
             platform: 'gdev',
@@ -58,7 +59,7 @@ export async function fetchGoogleDevProfile(profileUrl) {
             badgeText: 'g.dev',
             issueDate: '',
             credentialId: '',
-            verifyUrl: cleanUrl,
+            verifyUrl: safeProfileUrl,
             imageUrl: '',
             summary: 'Extracted from Google Developer Profile structured metadata.',
             highlights: [],
@@ -69,12 +70,11 @@ export async function fetchGoogleDevProfile(profileUrl) {
       }
     }
 
-    // Fallback: match common badge title markup
     if (items.length === 0) {
-      const cardRegex = /class="[^"]*badge-title[^"]*"[^>]*>([\s\S]*?)<\//gi
+      const cardRegex = /class="[^"]{0,80}badge-title[^"]{0,80}"[^>]{0,120}>([\s\S]{0,200}?)<\//gi
       let cardMatch
-      while ((cardMatch = cardRegex.exec(html)) !== null) {
-        const title = stripTags(cardMatch[1])
+      while ((cardMatch = cardRegex.exec(html)) !== null && items.length < MAX_MATCHES) {
+        const title = stripTags(cardMatch[1]).slice(0, 200)
         if (!title) continue
         items.push({
           platform: 'gdev',
@@ -86,7 +86,7 @@ export async function fetchGoogleDevProfile(profileUrl) {
           badgeText: 'g.dev',
           issueDate: '',
           credentialId: '',
-          verifyUrl: cleanUrl,
+          verifyUrl: safeProfileUrl,
           imageUrl: '',
           summary: 'Extracted from Google Developer Profile public page.',
           highlights: [],
@@ -106,9 +106,7 @@ export async function fetchGoogleDevProfile(profileUrl) {
     return {
       status: 'error',
       items: [],
-      message: err.name === 'AbortError' ? 'g.dev request timed out.' : err.message,
+      message: err.name === 'AbortError' ? 'g.dev request timed out.' : String(err.message || 'g.dev fetch failed.'),
     }
-  } finally {
-    clearTimeout(timer)
   }
 }

@@ -1,4 +1,7 @@
-const FETCH_TIMEOUT_MS = 10000
+import { safeFetch, sanitizeHttpUrl } from '../../security.js'
+
+const MAX_HTML_SLICE = 512 * 1024
+const MAX_MATCHES = 100
 
 function stripTags(html) {
   return String(html || '')
@@ -16,16 +19,14 @@ export async function fetchCloudSkillsBoost(profileUrl) {
     return { status: 'skipped', items: [], message: 'No Google Cloud Skills Boost URL configured.' }
   }
 
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
-
   try {
-    const res = await fetch(cleanUrl, {
-      signal: controller.signal,
+    const res = await safeFetch(cleanUrl, 'gcp', {
       headers: {
         Accept: 'text/html,application/xhtml+xml',
         'User-Agent': 'Mozilla/5.0 (compatible; rawinference-cmd-sync/1.0)',
       },
+      timeoutMs: 10000,
+      maxBytes: 1024 * 1024,
     })
 
     if (!res.ok) {
@@ -36,41 +37,45 @@ export async function fetchCloudSkillsBoost(profileUrl) {
       }
     }
 
-    const html = await res.text()
+    // Cap HTML length before regex parsing to guard against ReDoS
+    const html = (res.text || '').slice(0, MAX_HTML_SLICE)
     const items = []
     const badgeRegex =
-      /<div[^>]*class="[^"]*profile-badge[^"]*"[^>]*>([\s\S]*?)<\/div>\s*<\/div>/gi
+      /<div[^>]{0,200}class="[^"]{0,120}profile-badge[^"]{0,120}"[^>]{0,200}>([\s\S]{0,1500}?)<\/div>\s*<\/div>/gi
     let match
 
-    while ((match = badgeRegex.exec(html)) !== null) {
+    while ((match = badgeRegex.exec(html)) !== null && items.length < MAX_MATCHES) {
       const chunk = match[1]
-      const titleMatch = chunk.match(/class="[^"]*ql-title-medium[^"]*"[^>]*>([\s\S]*?)<\//i)
+      const titleMatch = chunk.match(/class="[^"]{0,80}ql-title-medium[^"]{0,80}"[^>]{0,120}>([\s\S]{0,300}?)<\//i)
       const dateMatch = chunk.match(/Earned\s+([A-Za-z]+\s+\d{1,2},?\s+\d{4})/i)
-      const imgMatch = chunk.match(/<img[^>]*src="([^"]+)"/i)
-      const hrefMatch = chunk.match(/href="([^"]+)"/i)
+      const imgMatch = chunk.match(/<img[^>]{0,200}src="([^"]{1,500})"/i)
+      const hrefMatch = chunk.match(/href="([^"]{1,500})"/i)
 
-      const title = stripTags(titleMatch?.[1] || '')
+      const title = stripTags(titleMatch?.[1] || '').slice(0, 200)
       if (!title) continue
 
-      const verifyUrl = hrefMatch?.[1]
-        ? hrefMatch[1].startsWith('http')
-          ? hrefMatch[1]
-          : `https://www.cloudskillsboost.google${hrefMatch[1]}`
-        : cleanUrl
+      const rawHref = hrefMatch?.[1] || ''
+      const resolvedVerify = rawHref
+        ? sanitizeHttpUrl(
+            rawHref.startsWith('http')
+              ? rawHref
+              : `https://www.cloudskillsboost.google${rawHref.startsWith('/') ? '' : '/'}${rawHref}`
+          )
+        : sanitizeHttpUrl(cleanUrl)
 
       items.push({
         platform: 'gcp',
         itemType: 'certificate',
-        externalId: verifyUrl.split('/').pop() || title,
+        externalId: (resolvedVerify.split('/').pop() || title).slice(0, 120),
         title,
         issuer: 'Google Cloud Skills Boost',
         category: 'Cloud Badge',
         badgeText: 'GCP Badge',
-        issueDate: dateMatch?.[1] || '',
-        credentialId: verifyUrl.split('/').pop() || '',
-        verifyUrl,
-        imageUrl: imgMatch?.[1] || '',
-        summary: `Earned via Google Cloud Skills Boost public profile.`,
+        issueDate: String(dateMatch?.[1] || '').slice(0, 40),
+        credentialId: (resolvedVerify.split('/').pop() || '').slice(0, 120),
+        verifyUrl: resolvedVerify,
+        imageUrl: sanitizeHttpUrl(imgMatch?.[1] || ''),
+        summary: 'Earned via Google Cloud Skills Boost public profile.',
         highlights: ['Verified Google Cloud hands-on skill badge'],
       })
     }
@@ -87,9 +92,7 @@ export async function fetchCloudSkillsBoost(profileUrl) {
     return {
       status: 'error',
       items: [],
-      message: err.name === 'AbortError' ? 'GCP Skills Boost request timed out.' : err.message,
+      message: err.name === 'AbortError' ? 'GCP Skills Boost request timed out.' : String(err.message || 'GCP fetch failed.'),
     }
-  } finally {
-    clearTimeout(timer)
   }
 }

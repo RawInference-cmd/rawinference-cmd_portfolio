@@ -2,6 +2,13 @@ import express from 'express'
 import crypto from 'node:crypto'
 import { getDb, safeJsonParse } from '../db.js'
 import { requireAuth } from '../middleware/auth.js'
+import {
+  ALLOWED_SYNC_HOSTS,
+  clampString,
+  sanitizeHttpUrl,
+  sanitizeStringArray,
+  validateSyncUrl,
+} from '../security.js'
 import { buildFingerprint, isDuplicate, loadExistingFingerprints } from '../sync/dedupe.js'
 import { fetchCredlyBadges } from '../sync/adapters/credly.js'
 import { fetchCloudSkillsBoost } from '../sync/adapters/cloudSkillsBoost.js'
@@ -10,6 +17,66 @@ import { parseLinkedInPayload, probeLinkedInUrl } from '../sync/adapters/linkedi
 
 const router = express.Router()
 router.use(requireAuth)
+
+const SYNC_RATE_WINDOW_MS = 60 * 1000
+const SYNC_MAX_RUNS = 10
+const syncRate = new Map()
+
+function checkSyncRateLimit(req, res, next) {
+  const key = req.admin?.username || 'admin'
+  const now = Date.now()
+  const rec = syncRate.get(key)
+  if (!rec || now - rec.windowStart > SYNC_RATE_WINDOW_MS) {
+    syncRate.set(key, { windowStart: now, count: 1 })
+    next()
+    return
+  }
+  if (rec.count >= SYNC_MAX_RUNS) {
+    res.status(429).json({ error: 'Sync rate limit exceeded. Please wait a minute.' })
+    return
+  }
+  rec.count += 1
+  syncRate.set(key, rec)
+  next()
+}
+
+function sanitizeSuggestionPayload(itemType, raw) {
+  const p = raw || {}
+  if (itemType === 'experience') {
+    return {
+      role: clampString(p.role || p.title || 'Role', 150),
+      organization: clampString(p.organization || p.issuer || 'Organization', 150),
+      period: clampString(p.period || '', 80),
+      location: clampString(p.location || '', 120),
+      summary: clampString(p.summary || '', 600),
+      highlights: sanitizeStringArray(p.highlights, 12, 240),
+      stack: sanitizeStringArray(p.stack, 20, 60),
+    }
+  }
+  if (itemType === 'skill') {
+    return {
+      name: clampString(p.name || p.title || 'Skill', 80),
+      categoryId: ['frontend', 'backend-db', 'ai-agents', 'cloud-devops'].includes(p.categoryId)
+        ? p.categoryId
+        : 'backend-db',
+      level: ['Advanced', 'Proficient', 'Working'].includes(p.level) ? p.level : 'Proficient',
+      score: Math.min(100, Math.max(0, Number(p.score) || 75)),
+    }
+  }
+  return {
+    title: clampString(p.title || 'Untitled Credential', 200),
+    issuer: clampString(p.issuer || 'Verified Issuer', 150),
+    category: clampString(p.category || 'Verified Badge', 80),
+    badgeText: clampString(p.badgeText || '', 40),
+    issueDate: clampString(p.issueDate || '', 40),
+    credentialId: clampString(p.credentialId || '', 120),
+    verifyUrl: sanitizeHttpUrl(p.verifyUrl || ''),
+    imageUrl: sanitizeHttpUrl(p.imageUrl || ''),
+    externalId: clampString(p.externalId || '', 120),
+    summary: clampString(p.summary || '', 600),
+    highlights: sanitizeStringArray(p.highlights, 10, 200),
+  }
+}
 
 function stageItems(db, platform, items) {
   const existing = loadExistingFingerprints(db)
@@ -22,19 +89,27 @@ function stageItems(db, platform, items) {
     ) VALUES (?, ?, ?, ?, ?, ?, 'pending')
   `)
 
-  for (const item of items) {
-    if (isDuplicate(item, existing)) {
+  for (const rawItem of items.slice(0, 200)) {
+    const itemType = ['certificate', 'experience', 'skill'].includes(rawItem.itemType)
+      ? rawItem.itemType
+      : 'certificate'
+    const cleanPayload = {
+      ...sanitizeSuggestionPayload(itemType, rawItem),
+      platform,
+      itemType,
+    }
+    if (isDuplicate(cleanPayload, existing)) {
       dupCount += 1
       continue
     }
-    const fp = buildFingerprint(item)
+    const fp = buildFingerprint(cleanPayload)
     const info = insert.run(
       platform,
-      item.itemType || 'certificate',
+      itemType,
       fp,
-      item.externalId || '',
-      item.verifyUrl || '',
-      JSON.stringify(item)
+      clampString(cleanPayload.externalId || '', 120),
+      sanitizeHttpUrl(cleanPayload.verifyUrl || ''),
+      JSON.stringify(cleanPayload)
     )
     if (info.changes > 0) {
       newCount += 1
@@ -51,18 +126,19 @@ function logSync(db, platform, status, fetchedCount, newCount, dupCount, message
   db.prepare(`
     INSERT INTO sync_logs (platform, status, fetched_count, new_count, duplicate_count, message)
     VALUES (?, ?, ?, ?, ?, ?)
-  `).run(platform, status, fetchedCount, newCount, dupCount, message)
+  `).run(platform, status, fetchedCount, newCount, dupCount, clampString(message, 400))
 
   db.prepare(`
     UPDATE sync_sources
     SET last_synced_at = CURRENT_TIMESTAMP, last_status = ?, last_message = ?
     WHERE platform = ?
-  `).run(status, message, platform)
+  `).run(status, clampString(message, 400), platform)
 }
 
 function commitSuggestionToLiveDb(db, suggestionRow, overridePayload) {
-  const payload = overridePayload || safeJsonParse(suggestionRow.payload_json, {})
+  const rawPayload = overridePayload || safeJsonParse(suggestionRow.payload_json, {})
   const itemType = suggestionRow.item_type
+  const payload = sanitizeSuggestionPayload(itemType, rawPayload)
 
   if (itemType === 'experience') {
     const id = `exp-${crypto.randomBytes(3).toString('hex')}`
@@ -74,13 +150,13 @@ function commitSuggestionToLiveDb(db, suggestionRow, overridePayload) {
       ) VALUES (?, 'experience', ?, ?, ?, ?, 'Synced', ?, ?, ?, 1, ?)
     `).run(
       id,
-      payload.role || payload.title || 'Role',
-      payload.organization || payload.issuer || 'Organization',
-      payload.period || '',
-      payload.location || '',
-      payload.summary || '',
-      JSON.stringify(Array.isArray(payload.highlights) ? payload.highlights : []),
-      JSON.stringify(Array.isArray(payload.stack) ? payload.stack : []),
+      payload.role,
+      payload.organization,
+      payload.period,
+      payload.location,
+      payload.summary,
+      JSON.stringify(payload.highlights),
+      JSON.stringify(payload.stack),
       order
     )
     return
@@ -91,17 +167,10 @@ function commitSuggestionToLiveDb(db, suggestionRow, overridePayload) {
     db.prepare(`
       INSERT INTO skills (category_id, name, level, score, icon_key, is_visible, sort_order)
       VALUES (?, ?, ?, ?, 'code', 1, ?)
-    `).run(
-      payload.categoryId || 'backend-db',
-      payload.name || payload.title || 'Skill',
-      payload.level || 'Proficient',
-      Number(payload.score) || 75,
-      order
-    )
+    `).run(payload.categoryId, payload.name, payload.level, payload.score, order)
     return
   }
 
-  // Default: certificate / badge
   const id = `cert-${crypto.randomBytes(3).toString('hex')}`
   const order = db.prepare('SELECT COUNT(*) AS c FROM certificates').get().c
   db.prepare(`
@@ -112,24 +181,28 @@ function commitSuggestionToLiveDb(db, suggestionRow, overridePayload) {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
   `).run(
     id,
-    payload.title || 'Untitled Credential',
-    payload.issuer || suggestionRow.platform,
-    payload.category || 'Verified Badge',
+    payload.title,
+    payload.issuer,
+    payload.category,
     payload.badgeText || suggestionRow.platform.toUpperCase(),
-    payload.issueDate || '',
-    payload.credentialId || '',
-    payload.verifyUrl || '',
-    payload.imageUrl || '',
+    payload.issueDate,
+    payload.credentialId,
+    payload.verifyUrl,
+    payload.imageUrl,
     suggestionRow.platform,
     payload.externalId || id,
-    payload.summary || '',
-    JSON.stringify(Array.isArray(payload.highlights) ? payload.highlights : []),
+    payload.summary,
+    JSON.stringify(payload.highlights),
     JSON.stringify({}),
     order
   )
 }
 
-// ── Sources Configuration ──────────────────────────────────────
+function parsePositiveId(raw) {
+  const id = Number(raw)
+  return Number.isInteger(id) && id > 0 ? id : null
+}
+
 router.get('/sync/sources', (_req, res) => {
   const rows = getDb()
     .prepare('SELECT * FROM sync_sources ORDER BY platform ASC')
@@ -145,23 +218,48 @@ router.get('/sync/sources', (_req, res) => {
   res.json({ sources: rows })
 })
 
-router.put('/sync/sources', (req, res) => {
+router.put('/sync/sources', async (req, res) => {
   const db = getDb()
   const { sources } = req.body || {}
   if (!Array.isArray(sources)) {
     res.status(400).json({ error: 'sources array required.' })
     return
   }
+
+  // Validate every non-empty URL against platform allowlist before saving
+  const validated = []
+  for (const s of sources) {
+    if (!Object.hasOwn(ALLOWED_SYNC_HOSTS, s?.platform)) {
+      res.status(400).json({ error: `Unsupported platform: ${String(s?.platform || '')}` })
+      return
+    }
+    const rawUrl = String(s.profileUrl || '').trim()
+    let cleanUrl = ''
+    if (rawUrl) {
+      try {
+        cleanUrl = await validateSyncUrl(rawUrl, s.platform)
+      } catch (err) {
+        res.status(400).json({ error: `${s.platform}: ${err.message}` })
+        return
+      }
+    }
+    validated.push({ platform: s.platform, cleanUrl, enabled: s.enabled === false ? 0 : 1 })
+  }
+
   const stmt = db.prepare(
     'UPDATE sync_sources SET profile_url = ?, enabled = ? WHERE platform = ?'
   )
-  for (const s of sources) {
-    stmt.run(String(s.profileUrl || '').trim(), s.enabled === false ? 0 : 1, s.platform)
+  db.exec('BEGIN')
+  try {
+    for (const s of validated) stmt.run(s.cleanUrl, s.enabled, s.platform)
+    db.exec('COMMIT')
+    res.json({ ok: true })
+  } catch {
+    db.exec('ROLLBACK')
+    res.status(500).json({ error: 'Failed to save sync sources.' })
   }
-  res.json({ ok: true })
 })
 
-// ── Execute Sync ───────────────────────────────────────────────
 async function runPlatformAdapter(platform, url) {
   if (platform === 'credly') return fetchCredlyBadges(url)
   if (platform === 'gcp') return fetchCloudSkillsBoost(url)
@@ -170,7 +268,7 @@ async function runPlatformAdapter(platform, url) {
   return { status: 'error', items: [], message: `Unknown platform: ${platform}` }
 }
 
-router.post('/sync/run', async (req, res) => {
+router.post('/sync/run', checkSyncRateLimit, async (req, res) => {
   const db = getDb()
   const target = req.body?.platform || 'all'
   const sources = db.prepare('SELECT * FROM sync_sources').all()
@@ -205,8 +303,7 @@ router.post('/sync/run', async (req, res) => {
   res.json({ ok: true, summary })
 })
 
-// ── LinkedIn JSON / Text Import ────────────────────────────────
-router.post('/sync/import/linkedin', (req, res) => {
+router.post('/sync/import/linkedin', checkSyncRateLimit, (req, res) => {
   const db = getDb()
   const { content, format = 'auto' } = req.body || {}
   if (!content || typeof content !== 'string') {
@@ -214,7 +311,7 @@ router.post('/sync/import/linkedin', (req, res) => {
     return
   }
 
-  const parsed = parseLinkedInPayload(content, format)
+  const parsed = parseLinkedInPayload(content.slice(0, 900_000), format)
   const { newCount, dupCount } = stageItems(db, 'linkedin', parsed)
   const msg = `Imported ${parsed.length} item(s) from LinkedIn export (${newCount} new, ${dupCount} duplicates skipped).`
   logSync(db, 'linkedin', parsed.length > 0 ? 'ok' : 'partial', parsed.length, newCount, dupCount, msg)
@@ -228,7 +325,6 @@ router.post('/sync/import/linkedin', (req, res) => {
   })
 })
 
-// ── Sync Logs ──────────────────────────────────────────────────
 router.get('/sync/logs', (_req, res) => {
   const logs = getDb()
     .prepare('SELECT * FROM sync_logs ORDER BY id DESC LIMIT 25')
@@ -236,9 +332,9 @@ router.get('/sync/logs', (_req, res) => {
   res.json({ logs })
 })
 
-// ── Suggestion Queue ───────────────────────────────────────────
 router.get('/suggestions', (req, res) => {
-  const status = req.query.status || 'pending'
+  const allowed = ['pending', 'approved', 'dismissed']
+  const status = allowed.includes(req.query.status) ? req.query.status : 'pending'
   const rows = getDb()
     .prepare('SELECT * FROM suggestions WHERE status = ? ORDER BY id DESC')
     .all(status)
@@ -246,7 +342,7 @@ router.get('/suggestions', (req, res) => {
       id: r.id,
       platform: r.platform,
       itemType: r.item_type,
-      verifyUrl: r.verify_url,
+      verifyUrl: sanitizeHttpUrl(r.verify_url || ''),
       payload: safeJsonParse(r.payload_json, {}),
       status: r.status,
       createdAt: r.created_at,
@@ -255,55 +351,72 @@ router.get('/suggestions', (req, res) => {
 })
 
 router.post('/suggestions/:id/approve', (req, res) => {
-  const db = getDb()
-  const row = db
-    .prepare('SELECT * FROM suggestions WHERE id = ?')
-    .get(Number(req.params.id))
-  if (!row || row.status !== 'pending') {
-    res.status(404).json({ error: 'Pending suggestion not found.' })
+  const id = parsePositiveId(req.params.id)
+  if (!id) {
+    res.status(400).json({ error: 'Invalid suggestion id.' })
     return
   }
-
+  const db = getDb()
   db.exec('BEGIN')
   try {
+    const updateInfo = db
+      .prepare(
+        "UPDATE suggestions SET status = 'approved', resolved_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'pending'"
+      )
+      .run(id)
+    if (updateInfo.changes !== 1) {
+      db.exec('ROLLBACK')
+      res.status(404).json({ error: 'Pending suggestion not found.' })
+      return
+    }
+    const row = db.prepare('SELECT * FROM suggestions WHERE id = ?').get(id)
     commitSuggestionToLiveDb(db, row, req.body?.payload)
-    db.prepare(
-      "UPDATE suggestions SET status = 'approved', resolved_at = CURRENT_TIMESTAMP WHERE id = ?"
-    ).run(row.id)
     db.exec('COMMIT')
     res.json({ ok: true })
-  } catch (err) {
+  } catch {
     db.exec('ROLLBACK')
-    res.status(500).json({ error: err.message })
+    res.status(500).json({ error: 'Failed to approve suggestion.' })
   }
 })
 
 router.post('/suggestions/:id/dismiss', (req, res) => {
-  const db = getDb()
-  db.prepare(
-    "UPDATE suggestions SET status = 'dismissed', resolved_at = CURRENT_TIMESTAMP WHERE id = ?"
-  ).run(Number(req.params.id))
+  const id = parsePositiveId(req.params.id)
+  if (!id) {
+    res.status(400).json({ error: 'Invalid suggestion id.' })
+    return
+  }
+  getDb()
+    .prepare(
+      "UPDATE suggestions SET status = 'dismissed', resolved_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'pending'"
+    )
+    .run(id)
   res.json({ ok: true })
 })
 
 router.post('/suggestions/approve-all', (_req, res) => {
   const db = getDb()
-  const pending = db
-    .prepare("SELECT * FROM suggestions WHERE status = 'pending' AND item_type = 'certificate'")
-    .all()
   db.exec('BEGIN')
   try {
+    const pending = db
+      .prepare("SELECT * FROM suggestions WHERE status = 'pending' AND item_type = 'certificate'")
+      .all()
+    let approvedCount = 0
     for (const row of pending) {
-      commitSuggestionToLiveDb(db, row)
-      db.prepare(
-        "UPDATE suggestions SET status = 'approved', resolved_at = CURRENT_TIMESTAMP WHERE id = ?"
-      ).run(row.id)
+      const info = db
+        .prepare(
+          "UPDATE suggestions SET status = 'approved', resolved_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'pending'"
+        )
+        .run(row.id)
+      if (info.changes === 1) {
+        commitSuggestionToLiveDb(db, row)
+        approvedCount += 1
+      }
     }
     db.exec('COMMIT')
-    res.json({ ok: true, approvedCount: pending.length })
-  } catch (err) {
+    res.json({ ok: true, approvedCount })
+  } catch {
     db.exec('ROLLBACK')
-    res.status(500).json({ error: err.message })
+    res.status(500).json({ error: 'Failed to approve suggestions.' })
   }
 })
 

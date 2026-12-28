@@ -100,21 +100,25 @@ const REORDER_TABLES = {
 
 router.post('/reorder', (req, res) => {
   const { table, orderedIds } = req.body || {}
-  const sqlTable = REORDER_TABLES[table]
-  if (!sqlTable || !Array.isArray(orderedIds)) {
+  if (
+    typeof table !== 'string' ||
+    !Object.hasOwn(REORDER_TABLES, table) ||
+    !Array.isArray(orderedIds)
+  ) {
     res.status(400).json({ error: 'Invalid table or orderedIds array.' })
     return
   }
+  const sqlTable = REORDER_TABLES[table]
   const db = getDb()
   const stmt = db.prepare(`UPDATE ${sqlTable} SET sort_order = ? WHERE id = ?`)
   db.exec('BEGIN')
   try {
-    orderedIds.forEach((id, idx) => stmt.run(idx, id))
+    orderedIds.slice(0, 500).forEach((id, idx) => stmt.run(idx, id))
     db.exec('COMMIT')
     res.json({ ok: true })
-  } catch (err) {
+  } catch {
     db.exec('ROLLBACK')
-    res.status(500).json({ error: err.message })
+    res.status(500).json({ error: 'Reorder failed.' })
   }
 })
 
