@@ -394,13 +394,13 @@ export const projects = [
     title: 'Modern Developer Portfolio',
     category: 'Full-Stack SaaS',
     shortDescription:
-      'High-craft dark/light portfolio engineered with React, Tailwind CSS v4.3, Framer Motion, and Vite.',
+      'Interactive Material Terminal CV engineered with React, Tailwind CSS v4.3, Framer Motion, and Vite.',
     description:
-      'A responsive developer showcase featuring zero-FOUC theme persistence, smooth scroll animations, category-filtered project cards, credential lightboxes, and centralized data architecture.',
+      'A responsive developer showcase combining VS Code Material Lighter / Ocean Dark themes, JetBrains Mono typography, an interactive CLI shell prompt, project screenshot gallery, engineering notes, and print-ready A4 CV export.',
     highlights: [
-      'Tailwind CSS v4.3 class-based dark mode with Space Grotesk and Inter',
-      'Smooth AOS scroll reveals and Framer Motion micro-interactions',
-      'Centralized single-source-of-truth data layer with offline-first visuals',
+      'Material Theme Lighter & Ocean Dark with zero-FOUC theme persistence',
+      'Live CLI prompt bar with Tab autocomplete, history, and CLI motion suite',
+      'Single-source-of-truth data layer with A4 print CSS and analytics seam',
     ],
     techStack: ['React', 'Tailwind v4.3', 'Framer Motion', 'Vite'],
     liveUrl: '#summary',
