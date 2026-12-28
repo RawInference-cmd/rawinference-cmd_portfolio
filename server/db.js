@@ -105,6 +105,7 @@ export function initSchema(db) {
       tech_stack_json TEXT DEFAULT '[]',
       live_url TEXT,
       repo_url TEXT,
+      cover_image TEXT DEFAULT '',
       screenshots_json TEXT DEFAULT '[]',
       thumbnail_preset_json TEXT DEFAULT '{}',
       featured INTEGER DEFAULT 0,
@@ -140,6 +141,24 @@ export function initSchema(db) {
       tags_json TEXT DEFAULT '[]',
       summary TEXT,
       content_json TEXT DEFAULT '[]',
+      cover_image TEXT DEFAULT '',
+      is_visible INTEGER DEFAULT 1,
+      sort_order INTEGER DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS languages (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      level TEXT DEFAULT 'Fluent',
+      is_visible INTEGER DEFAULT 1,
+      sort_order INTEGER DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS stats (
+      id TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      label TEXT NOT NULL,
+      detail TEXT DEFAULT '',
       is_visible INTEGER DEFAULT 1,
       sort_order INTEGER DEFAULT 0
     );
@@ -194,6 +213,22 @@ export function initSchema(db) {
       value TEXT
     );
   `)
+
+  ensureColumn(db, 'projects', 'cover_image', "TEXT DEFAULT ''")
+  ensureColumn(db, 'notes', 'cover_image', "TEXT DEFAULT ''")
+}
+
+export function ensureColumn(db, table, column, definition) {
+  const allowedTables = new Set(['projects', 'notes'])
+  const allowedColumns = new Set(['cover_image'])
+  if (!allowedTables.has(table) || !allowedColumns.has(column)) {
+    throw new Error(`Disallowed migration target: ${table}.${column}`)
+  }
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all()
+  const exists = columns.some((col) => col.name === column)
+  if (!exists) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`)
+  }
 }
 
 export function safeJsonParse(raw, fallback) {

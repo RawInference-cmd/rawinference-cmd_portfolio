@@ -12,6 +12,7 @@ import {
   Upload,
 } from 'lucide-react'
 import { apiRequest } from '../../lib/api'
+import { notifyPortfolioUpdated } from '../../lib/liveSync'
 import { FONT_OPTIONS, RADIUS_MAP, THEME_PRESETS } from '../../lib/themeRuntime'
 
 const TOKEN_FIELDS = [
@@ -36,7 +37,7 @@ export function AppearanceStudio() {
         if (!cancelled) setDraft(res.draft)
       })
       .catch((err) => {
-        if (!cancelled) setStatus(`[ERR] ${err.message}`)
+        if (!cancelled) setStatus(err.message || 'Could not load theme settings.')
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -64,7 +65,7 @@ export function AppearanceStudio() {
       mode: preset.mode,
       tokens: { ...preset.tokens },
     }))
-    setStatus(`Applied preset: ${name} (unsaved draft)`)
+    setStatus(`Previewing "${name}". Click Publish Changes to make it live.`)
   }
 
   const updateToken = (key, value) => {
@@ -102,9 +103,9 @@ export function AppearanceStudio() {
     try {
       const res = await apiRequest('/api/admin/theme/draft', { method: 'PUT', body: draft })
       setDraft(res.draft)
-      setStatus('[ OK ] Draft saved.')
+      setStatus('Draft saved. Visitors will see it once you click Publish Changes.')
     } catch (err) {
-      setStatus(`[ERR] ${err.message}`)
+      setStatus(err.message || 'Could not save draft.')
     } finally {
       setSaving(false)
     }
@@ -116,9 +117,10 @@ export function AppearanceStudio() {
     try {
       await apiRequest('/api/admin/theme/draft', { method: 'PUT', body: draft })
       await apiRequest('/api/admin/theme/publish', { method: 'POST' })
-      setStatus('[ OK ] Published live to public portfolio!')
+      notifyPortfolioUpdated()
+      setStatus('Published! Your live portfolio now uses this theme.')
     } catch (err) {
-      setStatus(`[ERR] ${err.message}`)
+      setStatus(err.message || 'Could not publish changes.')
     } finally {
       setSaving(false)
     }
@@ -130,9 +132,10 @@ export function AppearanceStudio() {
     try {
       const res = await apiRequest('/api/admin/theme/reset', { method: 'POST' })
       setDraft(res.draft)
-      setStatus('[ OK ] Reset draft & live theme to Material Lighter default.')
+      notifyPortfolioUpdated()
+      setStatus('Theme reset to the default Material Ocean Dark look.')
     } catch (err) {
-      setStatus(`[ERR] ${err.message}`)
+      setStatus(err.message || 'Could not reset theme.')
     } finally {
       setSaving(false)
     }
@@ -206,6 +209,9 @@ export function AppearanceStudio() {
             <h2 className="text-xs font-bold uppercase tracking-wider text-[#607D8B] dark:text-[#8F93A2]">
               Theme Presets
             </h2>
+            <p className="mt-1 text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
+              Start with a ready-made color palette, then fine-tune below.
+            </p>
             <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {Object.values(THEME_PRESETS).map((preset) => {
                 const active = draft.presetName === preset.presetName
@@ -220,23 +226,34 @@ export function AppearanceStudio() {
                         : 'border-[#CFD8DC] hover:border-[#009688]/50 dark:border-white/10'
                     }`}
                   >
-                    <div className="mb-2 flex gap-1">
+                    <div className="mb-2 flex items-center justify-between gap-1">
+                      <div className="flex gap-1">
+                        <span
+                          className="h-3 w-3 rounded-full border border-black/10"
+                          style={{ backgroundColor: preset.tokens.background }}
+                        />
+                        <span
+                          className="h-3 w-3 rounded-full"
+                          style={{ backgroundColor: preset.tokens.primary }}
+                        />
+                        <span
+                          className="h-3 w-3 rounded-full"
+                          style={{ backgroundColor: preset.tokens.secondary }}
+                        />
+                        <span
+                          className="h-3 w-3 rounded-full"
+                          style={{ backgroundColor: preset.tokens.accent }}
+                        />
+                      </div>
                       <span
-                        className="h-3 w-3 rounded-full border border-black/10"
-                        style={{ backgroundColor: preset.tokens.background }}
-                      />
-                      <span
-                        className="h-3 w-3 rounded-full"
-                        style={{ backgroundColor: preset.tokens.primary }}
-                      />
-                      <span
-                        className="h-3 w-3 rounded-full"
-                        style={{ backgroundColor: preset.tokens.secondary }}
-                      />
-                      <span
-                        className="h-3 w-3 rounded-full"
-                        style={{ backgroundColor: preset.tokens.accent }}
-                      />
+                        className={`rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase ${
+                          preset.mode === 'dark'
+                            ? 'bg-slate-900 text-slate-100 dark:bg-white/15 dark:text-[#80CBC4]'
+                            : 'bg-amber-50 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-400/15 dark:text-amber-300'
+                        }`}
+                      >
+                        {preset.mode}
+                      </span>
                     </div>
                     <span className="font-semibold">{preset.presetName}</span>
                   </button>
@@ -247,9 +264,27 @@ export function AppearanceStudio() {
 
           {/* Color Tokens */}
           <section className="rounded-xl border border-[#CFD8DC] bg-white p-5 dark:border-[#82AAFF]/15 dark:bg-[#161925]">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#607D8B] dark:text-[#8F93A2]">
-              Color Tokens ({draft.presetName})
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#607D8B] dark:text-[#8F93A2]">
+                Color Tokens ({draft.presetName})
+              </h2>
+              <div className="inline-flex rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] p-0.5 text-[10px] font-semibold dark:border-white/10 dark:bg-[#0F111A]">
+                {['dark', 'light'].map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setDraft((prev) => ({ ...prev, mode: m }))}
+                    className={`cursor-pointer rounded-md px-2.5 py-1 uppercase transition ${
+                      draft.mode === m
+                        ? 'bg-[#009688] text-white dark:bg-[#80CBC4] dark:text-[#0F111A]'
+                        : 'text-[#607D8B] hover:text-[#37474F] dark:text-[#8F93A2] dark:hover:text-white'
+                    }`}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {TOKEN_FIELDS.map(({ key, label }) => (
                 <label key={key} className="block space-y-1 text-[11px]">
@@ -271,8 +306,11 @@ export function AppearanceStudio() {
           {/* Typography & UI Style */}
           <section className="rounded-xl border border-[#CFD8DC] bg-white p-5 dark:border-[#82AAFF]/15 dark:bg-[#161925]">
             <h2 className="text-xs font-bold uppercase tracking-wider text-[#607D8B] dark:text-[#8F93A2]">
-              Typography &amp; Layout Combination
+              Typography &amp; Layout Style
             </h2>
+            <p className="mt-1 text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
+              Choose fonts, corner roundness, card appearance, and page layout.
+            </p>
             <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="space-y-1 text-xs">
                 <span className="text-[#607D8B] dark:text-[#8F93A2]">Heading Font</span>
@@ -384,6 +422,9 @@ export function AppearanceStudio() {
             <h2 className="text-xs font-bold uppercase tracking-wider text-[#607D8B] dark:text-[#8F93A2]">
               Section Order &amp; Visibility
             </h2>
+            <p className="mt-1 text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
+              Reorder sections with the arrows or toggle the eye icon to show or hide them.
+            </p>
             <ul className="mt-3 space-y-2">
               {draft.sections.map((section, idx) => (
                 <li
