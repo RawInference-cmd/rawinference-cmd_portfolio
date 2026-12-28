@@ -9,10 +9,10 @@
 
 ## Current Position
 
-- **Current Phase:** `Milestone v2.1 — Phase 8 of 8` (Phase 7 Complete — Ready for `execute phase 8`)
+- **Current Phase:** `Milestone v2.1 — Complete` (`v2.1-content-notes-analytics`)
 - **Active Plan:** None
-- **Status:** Phase 7 merged to `main` (`feat/phase-7-notes-blog`)
-- **Progress:** `v2.0` complete (100%) · `v2.1` 2 / 3 phases complete (67%)
+- **Status:** All `v2.1` phases (6, 7, 8) merged to `main` and tagged `v2.1-content-notes-analytics`
+- **Progress:** `v2.0` complete (100%) · `v2.1` 3 / 3 phases complete (100%)
 
 ```
 Progress: [██████████] 100% (v2.0 shipped)
@@ -22,7 +22,7 @@ Progress: [██████████] 100% (v2.0 shipped)
 
 - **Repository State:** Local-only Git on `main`
 - **Active Branch:** `main`
-- **Latest Tag:** `v2.0-terminal-cli` (`v0.1-phase-1` .. `v1.0-portfolio-complete`, `v2.0-terminal-cli`)
+- **Latest Tag:** `v2.1-content-notes-analytics` (`v0.1-phase-1` .. `v2.0-terminal-cli`, `v2.1-content-notes-analytics`)
 - **Remote Policy:** Local-only Git (no remotes, no `git push`)
 
 ## Key Architectural Decisions
@@ -51,4 +51,4 @@ Progress: [██████████] 100% (v2.0 shipped)
 
 ## Next Action
 
-**Next Action:** Run `/gsd-discuss-phase 6` or share your real project URLs/screenshots to start **Phase 6: Real Project Links & Screenshot Gallery** (`feat/phase-6-project-gallery`). See [v2.1-ROADMAP.md](file:///c:/Users/vfxra/OneDrive/Desktop/Rana's%20Portfolio/.planning/milestones/v2.1-ROADMAP.md).
+**Next Action:** Milestone `v2.1` complete! Add real project URLs/screenshots and new notes anytime inside `src/data/portfolioData.js`, or set `VITE_ANALYTICS_PROVIDER` & `VITE_ANALYTICS_ID` in `.env` when deploying.
