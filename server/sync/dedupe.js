@@ -77,6 +77,70 @@ export function loadExistingFingerprints(db) {
   return set
 }
 
+export function loadSyncState(db) {
+  const liveCertMap = new Map()
+  const certs = db
+    .prepare('SELECT id, title, issuer, verify_url, external_id, source_platform FROM certificates')
+    .all()
+  for (const c of certs) {
+    const fp = buildFingerprint({
+      itemType: 'certificate',
+      platform: c.source_platform || 'manual',
+      externalId: c.external_id,
+      verifyUrl: c.verify_url,
+      title: c.title,
+      issuer: c.issuer,
+    })
+    if (fp && !liveCertMap.has(fp)) liveCertMap.set(fp, c.id)
+
+    const normUrl = normalizeUrl(c.verify_url)
+    if (normUrl && !liveCertMap.has(`url:${normUrl}`)) {
+      liveCertMap.set(`url:${normUrl}`, c.id)
+    }
+
+    const tiKey = `ti:certificate:${normalizeText(c.title)}:${normalizeText(c.issuer)}`
+    if (!liveCertMap.has(tiKey)) liveCertMap.set(tiKey, c.id)
+  }
+
+  const liveOtherSet = new Set()
+  const timeline = db.prepare('SELECT role, organization FROM timeline_items').all()
+  for (const t of timeline) {
+    liveOtherSet.add(`ti:experience:${normalizeText(t.role)}:${normalizeText(t.organization)}`)
+  }
+  const skills = db.prepare('SELECT name FROM skills').all()
+  for (const s of skills) {
+    liveOtherSet.add(`skill:${normalizeText(s.name)}`)
+  }
+
+  const pendingSet = new Set()
+  const approvedSet = new Set()
+  const dismissedSet = new Set()
+  const suggestions = db.prepare('SELECT fingerprint, status FROM suggestions').all()
+  for (const s of suggestions) {
+    if (s.status === 'pending') pendingSet.add(s.fingerprint)
+    else if (s.status === 'approved') approvedSet.add(s.fingerprint)
+    else if (s.status === 'dismissed') dismissedSet.add(s.fingerprint)
+  }
+
+  return { liveCertMap, liveOtherSet, pendingSet, approvedSet, dismissedSet }
+}
+
+export function findLiveCertId(item, liveCertMap) {
+  if (!liveCertMap || !item || item.itemType !== 'certificate') return null
+  const fp = buildFingerprint(item)
+  if (liveCertMap.has(fp)) return liveCertMap.get(fp)
+
+  const normUrl = normalizeUrl(item.verifyUrl)
+  if (normUrl && liveCertMap.has(`url:${normUrl}`)) return liveCertMap.get(`url:${normUrl}`)
+
+  const title = normalizeText(item.title || '')
+  const issuer = normalizeText(item.issuer || '')
+  const tiKey = `ti:certificate:${title}:${issuer}`
+  if (title && liveCertMap.has(tiKey)) return liveCertMap.get(tiKey)
+
+  return null
+}
+
 export function isDuplicate(item, existingSet) {
   const fp = buildFingerprint(item)
   if (existingSet.has(fp)) return true

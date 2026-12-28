@@ -7,10 +7,12 @@ import {
   CheckCircle2,
   ExternalLink,
   FileUp,
+  History,
   Info,
   Loader2,
   Pencil,
   RefreshCw,
+  RotateCcw,
   Save,
   Upload,
   X,
@@ -19,6 +21,7 @@ import {
 import { apiRequest } from '../../lib/api'
 import { notifyPortfolioUpdated } from '../../lib/liveSync'
 import { safeUrl } from '../../lib/url'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 
 const PLATFORM_LABELS = {
   credly: 'Credly',
@@ -84,6 +87,9 @@ export function SyncHub({ onChanged }) {
   const [suggestions, setSuggestions] = useState([])
   const [logs, setLogs] = useState([])
   const [syncing, setSyncing] = useState(false)
+  const [syncMode, setSyncMode] = useState('skip')
+  const [clearConfirmOpen, setClearConfirmOpen] = useState(false)
+  const [clearingHistory, setClearingHistory] = useState(false)
   const [bulkBusy, setBulkBusy] = useState(false)
   const [selectedIds, setSelectedIds] = useState(() => new Set())
   const [banner, setBanner] = useState(null)
@@ -146,20 +152,29 @@ export function SyncHub({ onChanged }) {
     }
   }
 
-  const handleSyncAll = async (platform = 'all') => {
+  const handleSyncAll = async (platform = 'all', modeOverride) => {
+    const modeToUse = modeOverride || syncMode
     setSyncing(true)
     setBanner(null)
     try {
       await apiRequest('/api/admin/sync/sources', { method: 'PUT', body: { sources } })
       const res = await apiRequest('/api/admin/sync/run', {
         method: 'POST',
-        body: { platform },
+        body: { platform, mode: modeToUse },
       })
       const summary = Array.isArray(res.summary) ? res.summary : []
       const newCount = summary.reduce((sum, s) => sum + (s.newCount || 0), 0)
+      const overwriteCount = summary.reduce((sum, s) => sum + (s.overwriteCount || 0), 0)
+      const reimportedCount = summary.reduce((sum, s) => sum + (s.reimportedCount || 0), 0)
       const duplicateCount = summary.reduce((sum, s) => sum + (s.duplicateCount || 0), 0)
       const failed = summary.filter((s) => s.status === 'error')
       const partial = summary.filter((s) => s.status === 'partial')
+
+      const countParts = [`${newCount} new`]
+      if (overwriteCount > 0) countParts.push(`${overwriteCount} overwrite`)
+      if (reimportedCount > 0) countParts.push(`${reimportedCount} re-staged deleted`)
+      countParts.push(`${duplicateCount} skipped`)
+      const countsLabel = countParts.join(', ')
 
       if (failed.length > 0 && failed.length === summary.length) {
         setBanner({
@@ -173,7 +188,7 @@ export function SyncHub({ onChanged }) {
         const issues = [...failed, ...partial]
         setBanner({
           type: 'warning',
-          title: `Sync finished with warnings — ${newCount} new suggestion(s) staged, ${duplicateCount} already synced.`,
+          title: `Sync finished with warnings (${countsLabel}).`,
           details: issues.map(
             (s) => `${PLATFORM_LABELS[s.platform] || s.platform}: ${s.message || s.status}`
           ),
@@ -181,7 +196,7 @@ export function SyncHub({ onChanged }) {
       } else {
         setBanner({
           type: 'success',
-          title: `Sync complete — ${newCount} new suggestion(s) staged, ${duplicateCount} already synced.`,
+          title: `Sync complete — ${countsLabel}.`,
           details: [],
         })
       }
@@ -192,6 +207,32 @@ export function SyncHub({ onChanged }) {
       setBanner({ type: 'error', title: err.message || 'Sync request failed.', details: [] })
     } finally {
       setSyncing(false)
+    }
+  }
+
+  const handleClearHistory = async () => {
+    setClearingHistory(true)
+    setBanner(null)
+    try {
+      const res = await apiRequest('/api/admin/sync/clear-history', { method: 'POST' })
+      const cleared = res?.cleared ?? 0
+      setClearConfirmOpen(false)
+      setBanner({
+        type: 'success',
+        title: `Cleared ${cleared} approved/dismissed history record(s). Live certificates and pending queue are untouched.`,
+        details: [],
+      })
+      await refresh()
+      onChanged?.()
+    } catch (err) {
+      setClearConfirmOpen(false)
+      setBanner({
+        type: 'error',
+        title: err.data?.error || err.message || 'Could not clear sync history.',
+        details: [],
+      })
+    } finally {
+      setClearingHistory(false)
     }
   }
 
@@ -379,6 +420,17 @@ export function SyncHub({ onChanged }) {
             {syncing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
             <span>Sync All Profiles Now</span>
           </button>
+          <select
+            aria-label="Sync mode"
+            value={syncMode}
+            onChange={(e) => setSyncMode(e.target.value)}
+            disabled={syncing}
+            className="rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] px-2.5 py-2 text-xs focus:border-[#009688] focus:outline-none disabled:opacity-60 dark:border-white/15 dark:bg-[#0F111A]"
+          >
+            <option value="skip">Skip already synced (default)</option>
+            <option value="reimport_deleted">Re-stage / Overwrite live &amp; deleted</option>
+            <option value="force_all">Force Overwrite all (incl. dismissed)</option>
+          </select>
           <button
             type="button"
             disabled={syncing}
@@ -387,6 +439,15 @@ export function SyncHub({ onChanged }) {
           >
             <Save className="h-3.5 w-3.5" />
             <span>Save URLs</span>
+          </button>
+          <button
+            type="button"
+            disabled={syncing || clearingHistory}
+            onClick={() => setClearConfirmOpen(true)}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#CFD8DC] px-3 py-2 text-xs text-[#607D8B] transition hover:border-amber-400 hover:text-amber-700 disabled:opacity-60 dark:border-white/15 dark:text-[#8F93A2] dark:hover:text-amber-300"
+          >
+            <History className="h-3.5 w-3.5" />
+            <span>Clear Sync History</span>
           </button>
         </div>
 
@@ -478,6 +539,16 @@ export function SyncHub({ onChanged }) {
                   className="cursor-pointer rounded-lg border border-[#CFD8DC] px-3 py-2 text-xs transition hover:border-[#009688] disabled:opacity-60 dark:border-white/15"
                 >
                   Sync
+                </button>
+                <button
+                  type="button"
+                  disabled={syncing}
+                  onClick={() => handleSyncAll(src.platform, 'force_all')}
+                  title="Force re-sync and stage updates/overwrite"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11px] font-medium text-amber-800 transition hover:bg-amber-100 disabled:opacity-60 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>Force Re-sync</span>
                 </button>
               </div>
               {src.lastMessage && (
@@ -638,6 +709,16 @@ export function SyncHub({ onChanged }) {
                         <span className="rounded border border-[#CFD8DC] px-1.5 py-0.5 text-[10px] uppercase dark:border-white/15">
                           {item.itemType}
                         </span>
+                        {item.payload?.syncAction === 'overwrite' && (
+                          <span className="rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200">
+                            Update / Overwrite
+                          </span>
+                        )}
+                        {item.payload?.syncAction === 'reimport_deleted' && (
+                          <span className="rounded border border-blue-300 bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-800 dark:border-blue-500/40 dark:bg-blue-500/15 dark:text-blue-200">
+                            Deleted earlier
+                          </span>
+                        )}
                         <span className="font-semibold text-[#37474F] dark:text-white">
                           {displayTitle}
                         </span>
@@ -669,7 +750,7 @@ export function SyncHub({ onChanged }) {
                       className="inline-flex cursor-pointer items-center gap-1 rounded bg-[#009688] px-2.5 py-1.5 text-[11px] font-semibold text-white dark:bg-[#80CBC4] dark:text-[#0F111A]"
                     >
                       <Check className="h-3 w-3" />
-                      <span>Approve</span>
+                      <span>{item.payload?.syncAction === 'overwrite' ? 'Update' : 'Approve'}</span>
                     </button>
                     <button
                       type="button"
@@ -908,6 +989,18 @@ export function SyncHub({ onChanged }) {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={clearConfirmOpen}
+        title="Clear Sync History?"
+        description="This removes approved and dismissed sync history records so previously synced items can be re-imported cleanly. Your live certificates and pending suggestions will stay untouched."
+        confirmLabel="Clear History"
+        cancelLabel="Cancel"
+        danger={false}
+        loading={clearingHistory}
+        onConfirm={handleClearHistory}
+        onCancel={() => setClearConfirmOpen(false)}
+      />
 
       {/* Sync Logs */}
       {logs.length > 0 && (
