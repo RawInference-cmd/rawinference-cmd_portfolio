@@ -59,6 +59,15 @@ const INITIAL_FORM = {
   body: '',
 }
 
+const DEFAULT_SECTION_ORDER = [
+  'experience',
+  'skills',
+  'projects',
+  'certificates',
+  'notes',
+  'contact',
+]
+
 const EMAIL_ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT || ''
 
 function ProjectGallery({ project }) {
@@ -314,7 +323,28 @@ export function TerminalBlocks() {
     certificates,
     notes,
     socialLinks,
+    theme,
   } = usePortfolio()
+
+  const sectionOrder = useMemo(() => {
+    const configured = Array.isArray(theme?.sections) ? theme.sections : []
+    if (configured.length === 0) return DEFAULT_SECTION_ORDER
+    const orderMap = new Map()
+    configured.forEach((sec, idx) => {
+      if (sec?.id) orderMap.set(sec.id, Number.isFinite(sec.order) ? sec.order : idx)
+    })
+    return [...DEFAULT_SECTION_ORDER].sort((a, b) => {
+      const oa = orderMap.has(a) ? orderMap.get(a) : DEFAULT_SECTION_ORDER.indexOf(a) + 100
+      const ob = orderMap.has(b) ? orderMap.get(b) : DEFAULT_SECTION_ORDER.indexOf(b) + 100
+      return oa - ob
+    })
+  }, [theme])
+
+  const isSectionVisible = (id) => {
+    const configured = Array.isArray(theme?.sections) ? theme.sections : []
+    const found = configured.find((sec) => sec?.id === id)
+    return found ? found.visible !== false : true
+  }
 
   const [activeCategory, setActiveCategory] = useState('All')
   const [selectedProject, setSelectedProject] = useState(null)
@@ -436,11 +466,13 @@ export function TerminalBlocks() {
   }
 
   return (
-    <div className="space-y-6 font-mono">
+    <div className="flex flex-col gap-6 font-mono">
       {/* 1. EXPERIENCE — $ git log --oneline --graph ./experience */}
+      {isSectionVisible('experience') && (
       <section
         id="experience"
         aria-labelledby="cmd-experience"
+        style={{ order: sectionOrder.indexOf('experience') }}
         className="tui-block print-avoid-break scroll-mt-16 overflow-hidden rounded-lg border border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#0B0F14]"
       >
         <CommandHeader
@@ -588,11 +620,14 @@ export function TerminalBlocks() {
           )}
         </div>
       </section>
+      )}
 
       {/* 2. SKILLS — $ cat ./skills.json */}
+      {isSectionVisible('skills') && (
       <section
         id="skills"
         aria-labelledby="cmd-skills"
+        style={{ order: sectionOrder.indexOf('skills') }}
         className="tui-block print-avoid-break scroll-mt-16 overflow-hidden rounded-lg border border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#0B0F14]"
       >
         <CommandHeader
@@ -684,11 +719,14 @@ export function TerminalBlocks() {
           )}
         </div>
       </section>
+      )}
 
       {/* 3. PROJECTS — $ ls -la ./projects --filter=... */}
+      {isSectionVisible('projects') && (
       <section
         id="projects"
         aria-labelledby="cmd-projects"
+        style={{ order: sectionOrder.indexOf('projects') }}
         className="tui-block scroll-mt-16 overflow-hidden rounded-lg border border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#0B0F14]"
       >
         <CommandHeader
@@ -845,11 +883,14 @@ export function TerminalBlocks() {
           </AnimatePresence>
         </div>
       </section>
+      )}
 
       {/* 4. CERTIFICATES — $ gpg --verify ./certs */}
+      {isSectionVisible('certificates') && (
       <section
         id="certificates"
         aria-labelledby="cmd-certificates"
+        style={{ order: sectionOrder.indexOf('certificates') }}
         className="tui-block print-avoid-break scroll-mt-16 overflow-hidden rounded-lg border border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#0B0F14]"
       >
         <CommandHeader
@@ -918,11 +959,14 @@ export function TerminalBlocks() {
           })}
         </div>
       </section>
+      )}
 
       {/* 5. NOTES / BLOG — $ ls -la ./notes */}
+      {isSectionVisible('notes') && (
       <section
         id="notes"
         aria-labelledby="cmd-notes"
+        style={{ order: sectionOrder.indexOf('notes') }}
         className="tui-block print-avoid-break scroll-mt-16 overflow-hidden rounded-lg border border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#0B0F14]"
       >
         <CommandHeader
@@ -1016,6 +1060,7 @@ export function TerminalBlocks() {
           })}
         </div>
       </section>
+      )}
 
       {/* Note Reader Modal */}
       <ModalShell
@@ -1060,9 +1105,11 @@ export function TerminalBlocks() {
       </ModalShell>
 
       {/* 6. CONTACT — $ send-mail --to rawinference-cmd */}
+      {isSectionVisible('contact') && (
       <section
         id="contact"
         aria-labelledby="cmd-contact"
+        style={{ order: sectionOrder.indexOf('contact') }}
         className="tui-block print-avoid-break scroll-mt-16 overflow-hidden rounded-lg border border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#0B0F14]"
       >
         <CommandHeader
@@ -1320,6 +1367,7 @@ export function TerminalBlocks() {
           </a>
         </footer>
       </section>
+      )}
 
       {/* Project Terminal Inspector Modal */}
       <ModalShell

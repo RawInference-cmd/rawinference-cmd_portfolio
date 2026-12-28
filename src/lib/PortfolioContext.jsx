@@ -13,6 +13,7 @@ import {
 } from '../data/portfolioData'
 import { subscribePortfolioUpdated } from './liveSync'
 import { applyRuntimeTheme } from './themeRuntime'
+import { safeUrl } from './url'
 
 const DEFAULT_VALUE = {
   profile: defaultProfile,
@@ -113,15 +114,37 @@ function mergeProfile(apiProfile) {
   }
 }
 
-function updateMetaDescription(description) {
-  if (typeof document === 'undefined' || !description) return
-  let meta = document.querySelector('meta[name="description"]')
+function upsertMeta(selector, attr, key, value) {
+  if (typeof document === 'undefined' || !value) return
+  let meta = document.querySelector(selector)
   if (!meta) {
     meta = document.createElement('meta')
-    meta.setAttribute('name', 'description')
+    meta.setAttribute(attr, key)
     document.head.appendChild(meta)
   }
-  meta.setAttribute('content', description)
+  meta.setAttribute('content', value)
+}
+
+function syncSeoMeta(seo) {
+  if (!seo || typeof seo !== 'object' || typeof document === 'undefined') return
+  const title = typeof seo.title === 'string' ? seo.title.trim() : ''
+  const description = typeof seo.description === 'string' ? seo.description.trim() : ''
+  const ogImage = safeUrl(seo.ogImage)
+
+  if (title) {
+    document.title = title
+    upsertMeta('meta[property="og:title"]', 'property', 'og:title', title)
+    upsertMeta('meta[name="twitter:title"]', 'name', 'twitter:title', title)
+  }
+  if (description) {
+    upsertMeta('meta[name="description"]', 'name', 'description', description)
+    upsertMeta('meta[property="og:description"]', 'property', 'og:description', description)
+    upsertMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description)
+  }
+  if (ogImage) {
+    upsertMeta('meta[property="og:image"]', 'property', 'og:image', ogImage)
+    upsertMeta('meta[name="twitter:image"]', 'name', 'twitter:image', ogImage)
+  }
 }
 
 export function PortfolioProvider({ children }) {
@@ -172,12 +195,7 @@ export function PortfolioProvider({ children }) {
         if (payload.theme) {
           applyRuntimeTheme(payload.theme)
         }
-        if (mergedProfile.seo?.title) {
-          document.title = mergedProfile.seo.title
-        }
-        if (mergedProfile.seo?.description) {
-          updateMetaDescription(mergedProfile.seo.description)
-        }
+        syncSeoMeta(mergedProfile.seo)
       })
       .catch(() => {
         // Offline / static fallback: keep current state / bundled defaults silently

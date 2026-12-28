@@ -33,7 +33,7 @@ app.use((_req, res, next) => {
   if (process.env.NODE_ENV === 'production') {
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self';"
+      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; object-src 'self'; frame-src 'self'; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self';"
     )
   }
   next()
@@ -111,6 +111,33 @@ app.use((err, _req, res, _next) => {
 })
 
 const PORT = Number(process.env.PORT) || 3001
-app.listen(PORT, '127.0.0.1', () => {
-  console.log(`[server] rawinference-cmd API running at http://127.0.0.1:${PORT}`)
+const HOST = process.env.HOST || '127.0.0.1'
+const server = app.listen(PORT, HOST, () => {
+  console.log(`[server] rawinference-cmd API running at http://${HOST}:${PORT}`)
 })
+
+let shuttingDown = false
+function shutdown(signal) {
+  if (shuttingDown) return
+  shuttingDown = true
+  console.log(`[server] Received ${signal}, shutting down gracefully...`)
+
+  const forceTimer = setTimeout(() => {
+    console.error('[server] Forced exit after shutdown timeout.')
+    process.exit(1)
+  }, 5000)
+  forceTimer.unref()
+
+  server.close(() => {
+    try {
+      getDb().close()
+    } catch (err) {
+      console.error('[server] Error closing SQLite:', err?.message || err)
+    }
+    clearTimeout(forceTimer)
+    process.exit(0)
+  })
+}
+
+process.on('SIGTERM', () => shutdown('SIGTERM'))
+process.on('SIGINT', () => shutdown('SIGINT'))
