@@ -6,6 +6,7 @@ import { TerminalCursor } from './components/TerminalCursor'
 import { TerminalHero } from './components/TerminalHero'
 import { TerminalPromptBar } from './components/TerminalPromptBar'
 import { useTheme } from './hooks/useTheme'
+import { trackEvent } from './utils/analytics'
 
 const SECTION_TABS = [
   'summary',
@@ -120,7 +121,10 @@ function App() {
           <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
-              onClick={toggleTheme}
+              onClick={() => {
+                trackEvent('theme_toggle', { next: isDark ? 'light' : 'dark' })
+                toggleTheme()
+              }}
               className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-slate-300 bg-white text-slate-600 transition-colors hover:border-emerald-500/40 hover:text-emerald-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:border-emerald-400/40 dark:hover:text-emerald-400"
               aria-label={isDark ? 'Switch to Warp-Light theme' : 'Switch to Phosphor Dark theme'}
               title={isDark ? 'Switch to Warp-Light theme' : 'Switch to Phosphor Dark theme'}
@@ -130,7 +134,10 @@ function App() {
 
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={() => {
+                trackEvent('print_cv', { source: 'header' })
+                window.print()
+              }}
               className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-slate-300 bg-white text-slate-600 transition-colors hover:border-emerald-500/40 hover:text-emerald-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:border-emerald-400/40 dark:hover:text-emerald-400"
               aria-label="Print CV as A4 PDF"
               title="Print CV (A4)"

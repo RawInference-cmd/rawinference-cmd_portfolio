@@ -9,6 +9,7 @@ import {
   skillCategories,
 } from '../data/portfolioData'
 import { AsciiProgressBar, CliSpinner, usePrefersReducedMotion } from './CliMotion'
+import { trackEvent } from '../utils/analytics'
 
 const QUICK_CHIPS = [
   'help',
@@ -344,6 +345,7 @@ export function TerminalPromptBar({
       }
 
       if (lower === 'sudo hire-me') {
+        trackEvent('sudo_hire_me')
         appendEntry(
           trimmed,
           [
