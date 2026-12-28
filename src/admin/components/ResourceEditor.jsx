@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { apiRequest } from '../../lib/api'
 import { notifyPortfolioUpdated } from '../../lib/liveSync'
+import { safeUrl } from '../../lib/url'
 import { ConfirmDialog } from './ConfirmDialog'
 import { MediaUploadField } from './MediaUploadField'
 import { ScreenshotsEditor } from './ScreenshotsEditor'
@@ -546,7 +547,7 @@ export function ResourceEditor({
           </div>
 
           {visibleItems.map((item, idx) => {
-            const thumb = getItemThumbnail(item)
+            const thumb = safeUrl(getItemThumbnail(item))
             const showThumb = thumb && !brokenThumbs[item.id]
             const isDragging = dragIndex === idx
             const isSelected = selectedIds.has(item.id)

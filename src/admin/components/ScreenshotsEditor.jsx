@@ -7,6 +7,7 @@ import {
   Loader2,
   Trash2,
 } from 'lucide-react'
+import { safeUrl } from '../../lib/url'
 
 const IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif'
 
@@ -232,11 +233,17 @@ export function ScreenshotsEditor({
                 } ${isDragging ? 'opacity-50' : ''}`}
               >
                 <div className="relative aspect-video bg-[#ECEFF1] dark:bg-[#161925]">
-                  <img
-                    src={item.src}
-                    alt={item.alt || item.caption || `Screenshot ${idx + 1}`}
-                    className="h-full w-full object-cover"
-                  />
+                  {safeUrl(item.src) ? (
+                    <img
+                      src={safeUrl(item.src)}
+                      alt={item.alt || item.caption || `Screenshot ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                      Invalid image URL
+                    </div>
+                  )}
                   <div className="absolute top-1.5 left-1.5 flex cursor-grab items-center gap-0.5 rounded bg-slate-950/65 px-1.5 py-0.5 text-[10px] font-medium text-white active:cursor-grabbing">
                     <GripVertical className="h-3 w-3" />
                     <span>{idx + 1}</span>

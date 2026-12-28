@@ -1,3 +1,4 @@
+import crypto from 'node:crypto'
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -51,7 +52,7 @@ async function renderWithHeadlessBrowser(validatedUrl) {
   const binary = findBrowserBinary()
   if (!binary) return null
 
-  const tmpOut = path.join(os.tmpdir(), `gdev-dom-${Date.now()}-${Math.random().toString(16).slice(2)}.html`)
+  const tmpOut = path.join(os.tmpdir(), `gdev-dom-${crypto.randomUUID()}.html`)
   let outFd = null
 
   try {
@@ -109,8 +110,17 @@ async function renderWithHeadlessBrowser(validatedUrl) {
     outFd = null
 
     if (!fs.existsSync(tmpOut)) return null
-    const html = fs.readFileSync(tmpOut, 'utf8')
-    return html.length > 0 ? html.slice(0, MAX_RENDERED_HTML) : null
+    const stat = fs.statSync(tmpOut)
+    if (stat.size <= 0) return null
+    const readLen = Math.min(stat.size, MAX_RENDERED_HTML)
+    const buf = Buffer.allocUnsafe(readLen)
+    const readFd = fs.openSync(tmpOut, 'r')
+    try {
+      const bytesRead = fs.readSync(readFd, buf, 0, readLen, 0)
+      return bytesRead > 0 ? buf.toString('utf8', 0, bytesRead) : null
+    } finally {
+      fs.closeSync(readFd)
+    }
   } finally {
     if (outFd !== null) {
       try {

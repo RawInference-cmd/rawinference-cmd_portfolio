@@ -289,6 +289,8 @@ export function SyncHub({ onChanged }) {
   }
 
   const handleApprove = async (item, payload) => {
+    if (bulkBusy) return
+    setBulkBusy(true)
     try {
       await apiRequest(`/api/admin/suggestions/${item.id}/approve`, {
         method: 'POST',
@@ -304,20 +306,28 @@ export function SyncHub({ onChanged }) {
         title: err.data?.error || err.message || 'Could not approve suggestion.',
         details: [],
       })
+    } finally {
+      setBulkBusy(false)
     }
   }
 
   const handleDismiss = async (id) => {
+    if (bulkBusy) return
+    setBulkBusy(true)
     try {
       await apiRequest(`/api/admin/suggestions/${id}/dismiss`, { method: 'POST' })
       await refresh()
       onChanged?.()
     } catch (err) {
       setBanner({ type: 'error', title: err.message || 'Could not dismiss suggestion.', details: [] })
+    } finally {
+      setBulkBusy(false)
     }
   }
 
   const handleApproveAll = async () => {
+    if (bulkBusy) return
+    setBulkBusy(true)
     try {
       const res = await apiRequest('/api/admin/suggestions/approve-all', { method: 'POST' })
       notifyPortfolioUpdated()
@@ -334,6 +344,8 @@ export function SyncHub({ onChanged }) {
         title: err.data?.error || err.message || 'Could not approve badges.',
         details: [],
       })
+    } finally {
+      setBulkBusy(false)
     }
   }
 
@@ -454,8 +466,9 @@ export function SyncHub({ onChanged }) {
         {suggestions.some((s) => s.itemType === 'certificate') && (
           <button
             type="button"
+            disabled={syncing || bulkBusy}
             onClick={handleApproveAll}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#A5D6A7] bg-[#E8F5E9] px-3 py-2 text-xs font-semibold text-[#2E7D32] dark:border-[#C3E88D]/30 dark:bg-[#C3E88D]/15 dark:text-[#C3E88D]"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#A5D6A7] bg-[#E8F5E9] px-3 py-2 text-xs font-semibold text-[#2E7D32] disabled:opacity-60 dark:border-[#C3E88D]/30 dark:bg-[#C3E88D]/15 dark:text-[#C3E88D]"
           >
             <CheckCheck className="h-3.5 w-3.5" />
             <span>Approve All New Badges</span>
@@ -746,25 +759,28 @@ export function SyncHub({ onChanged }) {
                   <div className="flex shrink-0 items-center gap-1.5">
                     <button
                       type="button"
+                      disabled={bulkBusy || syncing}
                       onClick={() => handleApprove(item)}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded bg-[#009688] px-2.5 py-1.5 text-[11px] font-semibold text-white dark:bg-[#80CBC4] dark:text-[#0F111A]"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded bg-[#009688] px-2.5 py-1.5 text-[11px] font-semibold text-white disabled:opacity-50 dark:bg-[#80CBC4] dark:text-[#0F111A]"
                     >
                       <Check className="h-3 w-3" />
                       <span>{item.payload?.syncAction === 'overwrite' ? 'Update' : 'Approve'}</span>
                     </button>
                     <button
                       type="button"
+                      disabled={bulkBusy || syncing}
                       aria-label="Edit before approving"
                       onClick={() => setEditing({ item, payload: { ...item.payload } })}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#CFD8DC] px-2 py-1.5 text-[11px] hover:border-[#1E88E5] hover:text-[#1E88E5] dark:border-white/15"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#CFD8DC] px-2 py-1.5 text-[11px] hover:border-[#1E88E5] hover:text-[#1E88E5] disabled:opacity-50 dark:border-white/15"
                     >
                       <Pencil className="h-3 w-3" />
                     </button>
                     <button
                       type="button"
+                      disabled={bulkBusy || syncing}
                       aria-label="Dismiss suggestion"
                       onClick={() => handleDismiss(item.id)}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded border border-rose-200 px-2 py-1.5 text-[11px] text-rose-600 hover:bg-rose-50 dark:border-rose-500/30 dark:text-rose-400"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded border border-rose-200 px-2 py-1.5 text-[11px] text-rose-600 hover:bg-rose-50 disabled:opacity-50 dark:border-rose-500/30 dark:text-rose-400"
                     >
                       <X className="h-3 w-3" />
                     </button>

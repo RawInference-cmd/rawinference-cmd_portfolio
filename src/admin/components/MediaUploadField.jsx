@@ -7,6 +7,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react'
+import { safeUrl } from '../../lib/url'
 
 function getFileLabel(url) {
   if (!url) return ''
@@ -33,6 +34,7 @@ export function MediaUploadField({
   const [error, setError] = useState('')
   const [showUrlInput, setShowUrlInput] = useState(false)
 
+  const safeValueUrl = safeUrl(value)
   const isPdf =
     kind === 'pdf' ||
     accept === 'application/pdf' ||
@@ -145,24 +147,36 @@ export function MediaUploadField({
                 <p className="truncate text-xs font-medium text-[#37474F] dark:text-white">
                   {getFileLabel(value)}
                 </p>
-                <a
-                  href={value}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] text-[#00897B] hover:underline dark:text-[#80CBC4]"
-                >
-                  <span>Open PDF</span>
-                  <ExternalLink className="h-2.5 w-2.5" />
-                </a>
+                {safeValueUrl ? (
+                  <a
+                    href={safeValueUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] text-[#00897B] hover:underline dark:text-[#80CBC4]"
+                  >
+                    <span>Open PDF</span>
+                    <ExternalLink className="h-2.5 w-2.5" />
+                  </a>
+                ) : (
+                  <span className="text-[11px] text-rose-600 dark:text-rose-400">
+                    Invalid URL protocol
+                  </span>
+                )}
               </div>
             </div>
           ) : (
             <div className="flex min-w-0 flex-1 items-center gap-3">
-              <img
-                src={value}
-                alt={label || 'Uploaded preview'}
-                className="h-14 w-20 shrink-0 rounded-md border border-[#CFD8DC] bg-white object-cover dark:border-white/10 dark:bg-[#161925]"
-              />
+              {safeValueUrl ? (
+                <img
+                  src={safeValueUrl}
+                  alt={label || 'Uploaded preview'}
+                  className="h-14 w-20 shrink-0 rounded-md border border-[#CFD8DC] bg-white object-cover dark:border-white/10 dark:bg-[#161925]"
+                />
+              ) : (
+                <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-md border border-rose-200 bg-rose-50 text-[10px] font-medium text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400">
+                  Invalid
+                </div>
+              )}
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-medium text-[#37474F] dark:text-white">
                   {getFileLabel(value)}
