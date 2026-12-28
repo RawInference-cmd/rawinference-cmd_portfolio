@@ -277,9 +277,27 @@ router.post('/sync/run', checkSyncRateLimit, async (req, res) => {
       ? sources.filter((s) => Boolean(s.enabled))
       : sources.filter((s) => s.platform === target)
 
+  // Run selected platforms in parallel so a slow profile never blocks the others
+  const settled = await Promise.all(
+    selected.map(async (src) => {
+      try {
+        const result = await runPlatformAdapter(src.platform, src.profile_url)
+        return { src, result }
+      } catch (err) {
+        return {
+          src,
+          result: {
+            status: 'error',
+            items: [],
+            message: String(err?.message || `${src.platform} sync failed.`),
+          },
+        }
+      }
+    })
+  )
+
   const summary = []
-  for (const src of selected) {
-    const result = await runPlatformAdapter(src.platform, src.profile_url)
+  for (const { src, result } of settled) {
     const { newCount, dupCount } = stageItems(db, src.platform, result.items || [])
     logSync(
       db,
@@ -300,7 +318,16 @@ router.post('/sync/run', checkSyncRateLimit, async (req, res) => {
     })
   }
 
-  res.json({ ok: true, summary })
+  const errorCount = summary.filter((s) => s.status === 'error').length
+  const partialCount = summary.filter((s) => s.status === 'partial').length
+  const overallStatus =
+    summary.length > 0 && errorCount === summary.length
+      ? 'error'
+      : errorCount > 0 || partialCount > 0
+        ? 'partial'
+        : 'ok'
+
+  res.json({ ok: true, status: overallStatus, summary })
 })
 
 router.post('/sync/import/linkedin', checkSyncRateLimit, (req, res) => {

@@ -155,11 +155,24 @@ export async function readBodyWithLimit(response, maxBytes = 1024 * 1024) {
   return Buffer.concat(chunks.map((c) => Buffer.from(c))).toString('utf8')
 }
 
-export async function safeFetch(
-  rawUrl,
-  platform,
-  { method = 'GET', headers = {}, timeoutMs = 10000, maxBytes = 1024 * 1024, maxRedirects = 2 } = {}
-) {
+const RETRY_BACKOFF_MS = 800
+
+function isRetryableFetchError(err) {
+  if (!err) return false
+  if (err.name === 'AbortError' || err.name === 'TimeoutError') return true
+  if (err.name === 'TypeError') return true // Node fetch network failure
+  const code = err.code || err.cause?.code
+  if (typeof code === 'string' && /^(ECONNRESET|ETIMEDOUT|EAI_AGAIN|ECONNREFUSED|UND_ERR_)/.test(code)) {
+    return true
+  }
+  return false
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+async function safeFetchOnce(rawUrl, platform, { method, headers, timeoutMs, maxBytes, maxRedirects }) {
   let currentUrl = await validateSyncUrl(rawUrl, platform)
   let redirectsLeft = maxRedirects
 
@@ -195,4 +208,46 @@ export async function safeFetch(
       clearTimeout(timer)
     }
   }
+}
+
+export async function safeFetch(
+  rawUrl,
+  platform,
+  {
+    method = 'GET',
+    headers = {},
+    timeoutMs = 35000,
+    maxBytes = 1024 * 1024,
+    maxRedirects = 2,
+    retries = 1,
+  } = {}
+) {
+  const maxAttempts = Math.max(1, 1 + Math.max(0, Number(retries) || 0))
+  let lastResult = null
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const result = await safeFetchOnce(rawUrl, platform, {
+        method,
+        headers,
+        timeoutMs,
+        maxBytes,
+        maxRedirects,
+      })
+      if (result.status >= 500 && attempt < maxAttempts) {
+        lastResult = result
+        await sleep(RETRY_BACKOFF_MS)
+        continue
+      }
+      return result
+    } catch (err) {
+      if (attempt < maxAttempts && isRetryableFetchError(err)) {
+        await sleep(RETRY_BACKOFF_MS)
+        continue
+      }
+      throw err
+    }
+  }
+
+  return lastResult
 }

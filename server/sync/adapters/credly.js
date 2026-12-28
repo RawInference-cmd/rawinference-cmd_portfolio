@@ -1,11 +1,28 @@
 import { safeFetch, sanitizeHttpUrl } from '../../security.js'
 
+const REALISTIC_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+
 function toCredlyJsonUrl(profileUrl) {
-  const clean = String(profileUrl || '').trim().replace(/\/+$/, '')
-  if (!clean) return ''
-  if (clean.endsWith('/badges.json')) return clean
-  if (clean.endsWith('/badges')) return `${clean}.json`
-  return `${clean}/badges.json`
+  const raw = String(profileUrl || '').trim()
+  if (!raw) return ''
+  try {
+    const parsed = new URL(raw)
+    const pathname = parsed.pathname.replace(/\/+$/, '')
+    const userMatch = pathname.match(/^\/users\/([^/]+)(?:\/badges(?:\.json)?)?$/i)
+    if (userMatch) {
+      return `${parsed.origin}/users/${userMatch[1]}/badges.json`
+    }
+    const clean = `${parsed.origin}${pathname}`
+    if (clean.endsWith('/badges.json')) return clean
+    if (clean.endsWith('/badges')) return `${clean}.json`
+    return `${clean}/badges.json`
+  } catch {
+    const clean = raw.split('?')[0].split('#')[0].replace(/\/+$/, '')
+    if (clean.endsWith('/badges.json')) return clean
+    if (clean.endsWith('/badges')) return `${clean}.json`
+    return `${clean}/badges.json`
+  }
 }
 
 export async function fetchCredlyBadges(profileUrl) {
@@ -18,10 +35,11 @@ export async function fetchCredlyBadges(profileUrl) {
     const res = await safeFetch(url, 'credly', {
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'rawinference-cmd-portfolio-sync/1.0',
+        'User-Agent': REALISTIC_UA,
       },
-      timeoutMs: 10000,
-      maxBytes: 1024 * 1024,
+      timeoutMs: 35000,
+      maxBytes: 3 * 1024 * 1024,
+      retries: 1,
     })
 
     if (!res.ok) {
@@ -33,7 +51,7 @@ export async function fetchCredlyBadges(profileUrl) {
     }
 
     const json = JSON.parse(res.text || '{}')
-    const badges = Array.isArray(json?.data) ? json.data.slice(0, 100) : []
+    const badges = Array.isArray(json?.data) ? json.data.slice(0, 150) : []
 
     const items = badges.map((badge) => {
       const tpl = badge.badge_template || {}

@@ -1,14 +1,20 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
+  AlertTriangle,
+  Award,
   Check,
   CheckCheck,
+  CheckCircle2,
   ExternalLink,
+  FileUp,
+  Info,
   Loader2,
   Pencil,
   RefreshCw,
   Save,
   Upload,
   X,
+  XCircle,
 } from 'lucide-react'
 import { apiRequest } from '../../lib/api'
 import { safeUrl } from '../../lib/url'
@@ -20,14 +26,68 @@ const PLATFORM_LABELS = {
   linkedin: 'LinkedIn',
 }
 
+const INPUT_CLASS =
+  'w-full rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] px-3 py-2 text-xs focus:border-[#009688] focus:outline-none dark:border-white/15 dark:bg-[#0F111A]'
+
+function SuggestionThumb({ src, alt }) {
+  const [failed, setFailed] = useState(false)
+  const validSrc = safeUrl(src)
+
+  if (!validSrc || failed) {
+    return (
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-[#CFD8DC] bg-white text-[#90A4AE] dark:border-white/10 dark:bg-[#161925] dark:text-[#8F93A2]">
+        <Award className="h-5 w-5" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#CFD8DC] bg-white p-1 dark:border-white/10 dark:bg-[#161925]">
+      <img
+        src={validSrc}
+        alt={alt || 'Badge preview'}
+        loading="lazy"
+        onError={() => setFailed(true)}
+        className="h-full w-full object-contain"
+      />
+    </div>
+  )
+}
+
+function sourceMessageClass(status) {
+  if (status === 'ok') return 'text-[#00897B] dark:text-[#80CBC4]'
+  if (status === 'partial') return 'text-amber-700 dark:text-amber-300'
+  if (status === 'error') return 'text-rose-600 dark:text-rose-400'
+  return 'text-[#607D8B] dark:text-[#8F93A2]'
+}
+
+function extractReadablePdfText(buffer) {
+  const bytes = new Uint8Array(buffer)
+  const decoder = new TextDecoder('latin1')
+  const raw = decoder.decode(bytes)
+  const chunks = []
+  const parenRegex = /\(([^()\\]{4,})\)/g
+  let match = parenRegex.exec(raw)
+  while (match !== null && chunks.length < 250) {
+    const cleaned = match[1].replace(/[^\x20-\x7E]/g, ' ').replace(/\s+/g, ' ').trim()
+    if (cleaned.length >= 4 && /[A-Za-z]{2,}/.test(cleaned)) {
+      chunks.push(cleaned)
+    }
+    match = parenRegex.exec(raw)
+  }
+  return chunks.join('\n')
+}
+
 export function SyncHub({ onChanged }) {
   const [sources, setSources] = useState([])
   const [suggestions, setSuggestions] = useState([])
   const [logs, setLogs] = useState([])
   const [syncing, setSyncing] = useState(false)
-  const [statusMsg, setStatusMsg] = useState('')
+  const [banner, setBanner] = useState(null)
   const [importText, setImportText] = useState('')
+  const [importHint, setImportHint] = useState('')
   const [editing, setEditing] = useState(null)
+  const fileInputRef = useRef(null)
 
   const refresh = useCallback(async () => {
     const [srcRes, sugRes, logRes] = await Promise.all([
@@ -54,7 +114,9 @@ export function SyncHub({ onChanged }) {
         setLogs(logRes.logs || [])
       })
       .catch((err) => {
-        if (active) setStatusMsg(`[ERR] ${err.message}`)
+        if (active) {
+          setBanner({ type: 'error', title: err.message || 'Could not load sync data.', details: [] })
+        }
       })
     return () => {
       active = false
@@ -62,83 +124,174 @@ export function SyncHub({ onChanged }) {
   }, [])
 
   const handleSaveSources = async () => {
-    setStatusMsg('')
+    setBanner(null)
     try {
       await apiRequest('/api/admin/sync/sources', { method: 'PUT', body: { sources } })
-      setStatusMsg('[ OK ] Source URLs saved.')
+      setBanner({ type: 'success', title: 'Source URLs saved.', details: [] })
     } catch (err) {
-      setStatusMsg(`[ERR] ${err.message}`)
+      setBanner({ type: 'error', title: err.message || 'Could not save source URLs.', details: [] })
     }
   }
 
   const handleSyncAll = async (platform = 'all') => {
     setSyncing(true)
-    setStatusMsg('')
+    setBanner(null)
     try {
       await apiRequest('/api/admin/sync/sources', { method: 'PUT', body: { sources } })
       const res = await apiRequest('/api/admin/sync/run', {
         method: 'POST',
         body: { platform },
       })
-      const added = (res.summary || []).reduce((sum, s) => sum + (s.newCount || 0), 0)
-      setStatusMsg(`[ OK ] Sync finished — ${added} new suggestion(s) staged.`)
+      const summary = Array.isArray(res.summary) ? res.summary : []
+      const newCount = summary.reduce((sum, s) => sum + (s.newCount || 0), 0)
+      const duplicateCount = summary.reduce((sum, s) => sum + (s.duplicateCount || 0), 0)
+      const failed = summary.filter((s) => s.status === 'error')
+      const partial = summary.filter((s) => s.status === 'partial')
+
+      if (failed.length > 0 && failed.length === summary.length) {
+        setBanner({
+          type: 'error',
+          title: `Sync failed for ${failed.length} platform${failed.length === 1 ? '' : 's'}.`,
+          details: failed.map(
+            (s) => `${PLATFORM_LABELS[s.platform] || s.platform}: ${s.message || 'Unknown error'}`
+          ),
+        })
+      } else if (failed.length > 0 || partial.length > 0) {
+        const issues = [...failed, ...partial]
+        setBanner({
+          type: 'warning',
+          title: `Sync finished with warnings — ${newCount} new suggestion(s) staged, ${duplicateCount} already synced.`,
+          details: issues.map(
+            (s) => `${PLATFORM_LABELS[s.platform] || s.platform}: ${s.message || s.status}`
+          ),
+        })
+      } else {
+        setBanner({
+          type: 'success',
+          title: `Sync complete — ${newCount} new suggestion(s) staged, ${duplicateCount} already synced.`,
+          details: [],
+        })
+      }
+
       await refresh()
       onChanged?.()
     } catch (err) {
-      setStatusMsg(`[ERR] ${err.message}`)
+      setBanner({ type: 'error', title: err.message || 'Sync request failed.', details: [] })
     } finally {
       setSyncing(false)
+    }
+  }
+
+  const handleFilePicked = async (event) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setImportHint('')
+
+    const lowerName = file.name.toLowerCase()
+    const isPdf = file.type === 'application/pdf' || lowerName.endsWith('.pdf')
+
+    try {
+      if (isPdf) {
+        const buffer = await file.arrayBuffer()
+        const extracted = extractReadablePdfText(buffer)
+        if (extracted.length >= 20) {
+          setImportText(extracted)
+          setImportHint(`Extracted readable text from "${file.name}". Review it before importing.`)
+        } else {
+          setImportHint(
+            `"${file.name}" appears compressed or binary. Open the PDF, copy the text, and paste it below.`
+          )
+        }
+      } else {
+        const text = await file.text()
+        setImportText(text)
+        setImportHint(`Loaded "${file.name}". Click "Extract into Suggestion Queue" to import.`)
+      }
+    } catch {
+      setImportHint(`Could not read "${file.name}". Please copy and paste its text below.`)
     }
   }
 
   const handleImportLinkedIn = async () => {
     if (!importText.trim()) return
     setSyncing(true)
-    setStatusMsg('')
+    setBanner(null)
     try {
       const res = await apiRequest('/api/admin/sync/import/linkedin', {
         method: 'POST',
         body: { content: importText, format: 'auto' },
       })
-      setStatusMsg(`[ OK ] ${res.message}`)
+      setBanner({ type: 'success', title: res.message || 'LinkedIn data imported.', details: [] })
       setImportText('')
+      setImportHint('')
       await refresh()
       onChanged?.()
     } catch (err) {
-      setStatusMsg(`[ERR] ${err.message}`)
+      setBanner({ type: 'error', title: err.message || 'Import failed.', details: [] })
     } finally {
       setSyncing(false)
     }
   }
 
   const handleApprove = async (item, payload) => {
-    await apiRequest(`/api/admin/suggestions/${item.id}/approve`, {
-      method: 'POST',
-      body: payload ? { payload } : {},
-    })
-    setEditing(null)
-    await refresh()
-    onChanged?.()
+    try {
+      await apiRequest(`/api/admin/suggestions/${item.id}/approve`, {
+        method: 'POST',
+        body: payload ? { payload } : {},
+      })
+      setEditing(null)
+      await refresh()
+      onChanged?.()
+    } catch (err) {
+      setBanner({ type: 'error', title: err.message || 'Could not approve suggestion.', details: [] })
+    }
   }
 
   const handleDismiss = async (id) => {
-    await apiRequest(`/api/admin/suggestions/${id}/dismiss`, { method: 'POST' })
-    await refresh()
-    onChanged?.()
+    try {
+      await apiRequest(`/api/admin/suggestions/${id}/dismiss`, { method: 'POST' })
+      await refresh()
+      onChanged?.()
+    } catch (err) {
+      setBanner({ type: 'error', title: err.message || 'Could not dismiss suggestion.', details: [] })
+    }
   }
 
   const handleApproveAll = async () => {
-    const res = await apiRequest('/api/admin/suggestions/approve-all', { method: 'POST' })
-    setStatusMsg(`[ OK ] Approved ${res.approvedCount} new badge(s).`)
-    await refresh()
-    onChanged?.()
+    try {
+      const res = await apiRequest('/api/admin/suggestions/approve-all', { method: 'POST' })
+      setBanner({
+        type: 'success',
+        title: `Approved ${res.approvedCount} new badge(s).`,
+        details: [],
+      })
+      await refresh()
+      onChanged?.()
+    } catch (err) {
+      setBanner({ type: 'error', title: err.message || 'Could not approve badges.', details: [] })
+    }
   }
+
+  const updateEditingField = (key, value) => {
+    setEditing((prev) => ({
+      ...prev,
+      payload: { ...prev.payload, [key]: value },
+    }))
+  }
+
+  const bannerStyles =
+    banner?.type === 'error'
+      ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'
+      : banner?.type === 'warning'
+        ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200'
+        : 'border-[#A5D6A7] bg-[#E8F5E9] text-[#2E7D32] dark:border-[#C3E88D]/30 dark:bg-[#C3E88D]/10 dark:text-[#C3E88D]'
 
   return (
     <div className="space-y-6">
       {/* Action Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#CFD8DC] bg-white p-4 dark:border-[#82AAFF]/15 dark:bg-[#161925]">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={syncing}
@@ -150,8 +303,9 @@ export function SyncHub({ onChanged }) {
           </button>
           <button
             type="button"
+            disabled={syncing}
             onClick={handleSaveSources}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#CFD8DC] px-3 py-2 text-xs dark:border-white/15"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#CFD8DC] px-3 py-2 text-xs transition hover:border-[#009688] disabled:opacity-60 dark:border-white/15"
           >
             <Save className="h-3.5 w-3.5" />
             <span>Save URLs</span>
@@ -170,10 +324,45 @@ export function SyncHub({ onChanged }) {
         )}
       </div>
 
-      {statusMsg && (
-        <p className="rounded-lg border border-[#CFD8DC] bg-white px-3 py-2 text-xs dark:border-white/10 dark:bg-[#161925]">
-          {statusMsg}
-        </p>
+      {/* Syncing Progress Hint */}
+      {syncing && (
+        <div className="flex items-center gap-2 rounded-lg border border-[#80CBC4]/50 bg-[#E0F2F1] px-3.5 py-2.5 text-xs text-[#00695C] dark:border-[#80CBC4]/30 dark:bg-[#80CBC4]/10 dark:text-[#80CBC4]">
+          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
+          <span>Syncing profiles… (Credly &amp; Google Skills can take up to 35 seconds)</span>
+        </div>
+      )}
+
+      {/* Accurate Sync Status Banner */}
+      {banner && (
+        <div className={`space-y-1.5 rounded-lg border px-3.5 py-2.5 text-xs ${bannerStyles}`}>
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-start gap-2">
+              {banner.type === 'error' ? (
+                <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              ) : banner.type === 'warning' ? (
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              ) : (
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+              )}
+              <span className="font-semibold">{banner.title}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setBanner(null)}
+              aria-label="Dismiss message"
+              className="cursor-pointer rounded p-0.5 opacity-70 hover:opacity-100"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          {banner.details?.length > 0 && (
+            <ul className="ml-6 list-disc space-y-0.5 text-[11px] opacity-90">
+              {banner.details.map((line, i) => (
+                <li key={i}>{line}</li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
 
       {/* Source URLs */}
@@ -208,13 +397,13 @@ export function SyncHub({ onChanged }) {
                   type="button"
                   disabled={syncing}
                   onClick={() => handleSyncAll(src.platform)}
-                  className="cursor-pointer rounded-lg border border-[#CFD8DC] px-3 py-2 text-xs hover:border-[#009688] dark:border-white/15"
+                  className="cursor-pointer rounded-lg border border-[#CFD8DC] px-3 py-2 text-xs transition hover:border-[#009688] disabled:opacity-60 dark:border-white/15"
                 >
                   Sync
                 </button>
               </div>
               {src.lastMessage && (
-                <p className="text-[10px] text-[#607D8B] dark:text-[#8F93A2]">
+                <p className={`text-[10px] ${sourceMessageClass(src.lastStatus)}`}>
                   {src.lastMessage}
                 </p>
               )}
@@ -225,18 +414,47 @@ export function SyncHub({ onChanged }) {
 
       {/* LinkedIn Hybrid Importer */}
       <section className="rounded-xl border border-[#CFD8DC] bg-white p-5 dark:border-[#82AAFF]/15 dark:bg-[#161925]">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-[#607D8B] dark:text-[#8F93A2]">
-          LinkedIn Export Importer (JSON / PDF Text Fallback)
-        </h2>
-        <p className="mt-1 font-sans text-xs text-[#607D8B] dark:text-[#8F93A2]">
-          Paste exported LinkedIn JSON (certifications, positions, skills) or copied profile PDF text to stage suggestions safely.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#607D8B] dark:text-[#8F93A2]">
+              LinkedIn Export Importer (JSON / TXT / PDF)
+            </h2>
+            <p className="mt-1 font-sans text-xs text-[#607D8B] dark:text-[#8F93A2]">
+              Upload an exported file or paste LinkedIn JSON / copied PDF text to stage suggestions safely.
+            </p>
+          </div>
+          <div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,.txt,.pdf,application/json,text/plain,application/pdf"
+              onChange={handleFilePicked}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] px-3 py-2 text-xs font-medium transition hover:border-[#1E88E5] hover:text-[#1E88E5] dark:border-white/15 dark:bg-[#0F111A] dark:hover:text-[#82AAFF]"
+            >
+              <FileUp className="h-3.5 w-3.5" />
+              <span>Upload JSON / TXT / PDF file</span>
+            </button>
+          </div>
+        </div>
+
+        {importHint && (
+          <p className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] text-[#1E88E5] dark:text-[#82AAFF]">
+            <Info className="h-3.5 w-3.5 shrink-0" />
+            <span>{importHint}</span>
+          </p>
+        )}
+
         <textarea
           rows={4}
           value={importText}
           onChange={(e) => setImportText(e.target.value)}
           placeholder='{"certifications": [{"name": "AWS Cloud Practitioner", "authority": "AWS"}]}'
-          className="mt-3 w-full rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] px-3 py-2 text-xs dark:border-white/15 dark:bg-[#0F111A]"
+          className="mt-3 w-full rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] px-3 py-2 text-xs focus:border-[#009688] focus:outline-none dark:border-white/15 dark:bg-[#0F111A]"
         />
         <button
           type="button"
@@ -260,107 +478,289 @@ export function SyncHub({ onChanged }) {
           </p>
         ) : (
           <div className="mt-3 space-y-2.5">
-            {suggestions.map((item) => (
-              <div
-                key={item.id}
-                className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] p-3.5 text-xs dark:border-white/10 dark:bg-[#0F111A]"
-              >
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded border border-[#80CBC4]/50 bg-[#E0F2F1] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#00695C] dark:bg-[#80CBC4]/15 dark:text-[#80CBC4]">
-                      {item.platform}
-                    </span>
-                    <span className="rounded border border-[#CFD8DC] px-1.5 py-0.5 text-[10px] uppercase dark:border-white/15">
-                      {item.itemType}
-                    </span>
-                    <span className="font-semibold text-[#37474F] dark:text-white">
-                      {item.payload?.title || item.payload?.role || item.payload?.name}
-                    </span>
+            {suggestions.map((item) => {
+              const displayTitle =
+                item.payload?.title || item.payload?.role || item.payload?.name
+              return (
+                <div
+                  key={item.id}
+                  className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] p-3.5 text-xs dark:border-white/10 dark:bg-[#0F111A]"
+                >
+                  <div className="flex min-w-0 flex-1 items-start gap-3">
+                    {item.itemType === 'certificate' && (
+                      <SuggestionThumb src={item.payload?.imageUrl} alt={displayTitle} />
+                    )}
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded border border-[#80CBC4]/50 bg-[#E0F2F1] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#00695C] dark:bg-[#80CBC4]/15 dark:text-[#80CBC4]">
+                          {item.platform}
+                        </span>
+                        <span className="rounded border border-[#CFD8DC] px-1.5 py-0.5 text-[10px] uppercase dark:border-white/15">
+                          {item.itemType}
+                        </span>
+                        <span className="font-semibold text-[#37474F] dark:text-white">
+                          {displayTitle}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
+                        {item.payload?.issuer ||
+                          item.payload?.organization ||
+                          item.payload?.categoryId}
+                        {item.payload?.issueDate ? ` · ${item.payload.issueDate}` : ''}
+                      </p>
+                      {safeUrl(item.verifyUrl) && (
+                        <a
+                          href={safeUrl(item.verifyUrl)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[10px] text-[#1E88E5] hover:underline dark:text-[#82AAFF]"
+                        >
+                          <span>Verify Link</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      )}
+                    </div>
                   </div>
-                  <p className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
-                    {item.payload?.issuer || item.payload?.organization || item.payload?.categoryId}
-                    {item.payload?.issueDate ? ` · ${item.payload.issueDate}` : ''}
-                  </p>
-                  {safeUrl(item.verifyUrl) && (
-                    <a
-                      href={safeUrl(item.verifyUrl)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[10px] text-[#1E88E5] hover:underline dark:text-[#82AAFF]"
-                    >
-                      <span>Verify Link</span>
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
-                </div>
 
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => handleApprove(item)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded bg-[#009688] px-2.5 py-1.5 text-[11px] font-semibold text-white dark:bg-[#80CBC4] dark:text-[#0F111A]"
-                  >
-                    <Check className="h-3 w-3" />
-                    <span>Approve</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditing({ item, payload: { ...item.payload } })}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#CFD8DC] px-2 py-1.5 text-[11px] dark:border-white/15"
-                  >
-                    <Pencil className="h-3 w-3" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDismiss(item.id)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded border border-rose-200 px-2 py-1.5 text-[11px] text-rose-600 dark:border-rose-500/30 dark:text-rose-400"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleApprove(item)}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded bg-[#009688] px-2.5 py-1.5 text-[11px] font-semibold text-white dark:bg-[#80CBC4] dark:text-[#0F111A]"
+                    >
+                      <Check className="h-3 w-3" />
+                      <span>Approve</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Edit before approving"
+                      onClick={() => setEditing({ item, payload: { ...item.payload } })}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#CFD8DC] px-2 py-1.5 text-[11px] hover:border-[#1E88E5] hover:text-[#1E88E5] dark:border-white/15"
+                    >
+                      <Pencil className="h-3 w-3" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Dismiss suggestion"
+                      onClick={() => handleDismiss(item.id)}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded border border-rose-200 px-2 py-1.5 text-[11px] text-rose-600 hover:bg-rose-50 dark:border-rose-500/30 dark:text-rose-400"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         )}
       </section>
 
-      {/* Edit Before Approve Modal */}
+      {/* Full Edit Before Approve Modal */}
       {editing && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
           onClick={() => setEditing(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md space-y-3 rounded-xl border border-[#CFD8DC] bg-white p-5 dark:border-[#82AAFF]/25 dark:bg-[#161925]"
+            className="flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-[#CFD8DC] bg-white shadow-2xl dark:border-[#82AAFF]/25 dark:bg-[#161925]"
           >
-            <h3 className="text-xs font-bold uppercase">Edit Before Adding</h3>
-            <input
-              type="text"
-              value={editing.payload.title || editing.payload.role || editing.payload.name || ''}
-              onChange={(e) => {
-                const key =
-                  editing.item.itemType === 'experience'
-                    ? 'role'
-                    : editing.item.itemType === 'skill'
-                      ? 'name'
-                      : 'title'
-                setEditing((p) => ({ ...p, payload: { ...p.payload, [key]: e.target.value } }))
-              }}
-              className="w-full rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] px-3 py-2 text-xs dark:border-white/15 dark:bg-[#0F111A]"
-            />
-            <div className="flex justify-end gap-2">
+            <div className="flex items-center justify-between border-b border-[#CFD8DC] px-5 py-3.5 dark:border-white/10">
+              <h3 className="text-xs font-bold uppercase tracking-wider">
+                Edit {editing.item.itemType} Before Adding
+              </h3>
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="cursor-pointer rounded-lg border border-[#CFD8DC] px-3 py-1.5 text-xs"
+                aria-label="Close modal"
+                className="cursor-pointer rounded p-1 hover:bg-slate-100 dark:hover:bg-white/10"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 overflow-y-auto p-5 text-xs">
+              {editing.item.itemType === 'experience' ? (
+                <>
+                  <label className="block space-y-1">
+                    <span className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">Role</span>
+                    <input
+                      type="text"
+                      value={editing.payload.role || ''}
+                      onChange={(e) => updateEditingField('role', e.target.value)}
+                      className={INPUT_CLASS}
+                    />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">Organization</span>
+                    <input
+                      type="text"
+                      value={editing.payload.organization || ''}
+                      onChange={(e) => updateEditingField('organization', e.target.value)}
+                      className={INPUT_CLASS}
+                    />
+                  </label>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <label className="block space-y-1">
+                      <span className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">Period</span>
+                      <input
+                        type="text"
+                        value={editing.payload.period || ''}
+                        onChange={(e) => updateEditingField('period', e.target.value)}
+                        className={INPUT_CLASS}
+                      />
+                    </label>
+                    <label className="block space-y-1">
+                      <span className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">Location</span>
+                      <input
+                        type="text"
+                        value={editing.payload.location || ''}
+                        onChange={(e) => updateEditingField('location', e.target.value)}
+                        className={INPUT_CLASS}
+                      />
+                    </label>
+                  </div>
+                  <label className="block space-y-1">
+                    <span className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">Summary</span>
+                    <textarea
+                      rows={3}
+                      value={editing.payload.summary || ''}
+                      onChange={(e) => updateEditingField('summary', e.target.value)}
+                      className={INPUT_CLASS}
+                    />
+                  </label>
+                </>
+              ) : editing.item.itemType === 'skill' ? (
+                <>
+                  <label className="block space-y-1">
+                    <span className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">Skill Name</span>
+                    <input
+                      type="text"
+                      value={editing.payload.name || ''}
+                      onChange={(e) => updateEditingField('name', e.target.value)}
+                      className={INPUT_CLASS}
+                    />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">Category</span>
+                    <select
+                      value={editing.payload.categoryId || 'frontend'}
+                      onChange={(e) => updateEditingField('categoryId', e.target.value)}
+                      className={INPUT_CLASS}
+                    >
+                      <option value="frontend">Frontend &amp; UI</option>
+                      <option value="backend-db">Backend &amp; Databases</option>
+                      <option value="ai-agents">AI &amp; Agentic Workflows</option>
+                      <option value="cloud-devops">Cloud &amp; DevOps</option>
+                    </select>
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">Proficiency Level</span>
+                    <select
+                      value={editing.payload.level || 'Proficient'}
+                      onChange={(e) => updateEditingField('level', e.target.value)}
+                      className={INPUT_CLASS}
+                    >
+                      <option value="Advanced">Advanced</option>
+                      <option value="Proficient">Proficient</option>
+                      <option value="Working">Working Knowledge</option>
+                    </select>
+                  </label>
+                </>
+              ) : (
+                <>
+                  <label className="block space-y-1">
+                    <span className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">Title</span>
+                    <input
+                      type="text"
+                      value={editing.payload.title || ''}
+                      onChange={(e) => updateEditingField('title', e.target.value)}
+                      className={INPUT_CLASS}
+                    />
+                  </label>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <label className="block space-y-1">
+                      <span className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">Issuer</span>
+                      <input
+                        type="text"
+                        value={editing.payload.issuer || ''}
+                        onChange={(e) => updateEditingField('issuer', e.target.value)}
+                        className={INPUT_CLASS}
+                      />
+                    </label>
+                    <label className="block space-y-1">
+                      <span className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">Category</span>
+                      <input
+                        type="text"
+                        value={editing.payload.category || ''}
+                        onChange={(e) => updateEditingField('category', e.target.value)}
+                        className={INPUT_CLASS}
+                      />
+                    </label>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <label className="block space-y-1">
+                      <span className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">Badge Label</span>
+                      <input
+                        type="text"
+                        value={editing.payload.badgeText || ''}
+                        onChange={(e) => updateEditingField('badgeText', e.target.value)}
+                        className={INPUT_CLASS}
+                      />
+                    </label>
+                    <label className="block space-y-1">
+                      <span className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">Issue Date</span>
+                      <input
+                        type="text"
+                        value={editing.payload.issueDate || ''}
+                        onChange={(e) => updateEditingField('issueDate', e.target.value)}
+                        className={INPUT_CLASS}
+                      />
+                    </label>
+                  </div>
+                  <label className="block space-y-1">
+                    <span className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">Verification URL</span>
+                    <input
+                      type="url"
+                      value={editing.payload.verifyUrl || ''}
+                      onChange={(e) => updateEditingField('verifyUrl', e.target.value)}
+                      className={INPUT_CLASS}
+                    />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">Badge Image URL</span>
+                    <input
+                      type="url"
+                      value={editing.payload.imageUrl || ''}
+                      onChange={(e) => updateEditingField('imageUrl', e.target.value)}
+                      className={INPUT_CLASS}
+                    />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">Summary</span>
+                    <textarea
+                      rows={3}
+                      value={editing.payload.summary || ''}
+                      onChange={(e) => updateEditingField('summary', e.target.value)}
+                      className={INPUT_CLASS}
+                    />
+                  </label>
+                </>
+              )}
+            </div>
+
+            <div className="flex justify-end gap-2 border-t border-[#CFD8DC] px-5 py-3 dark:border-white/10">
+              <button
+                type="button"
+                onClick={() => setEditing(null)}
+                className="cursor-pointer rounded-lg border border-[#CFD8DC] px-3.5 py-2 text-xs dark:border-white/15"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => handleApprove(editing.item, editing.payload)}
-                className="cursor-pointer rounded-lg bg-[#009688] px-3 py-1.5 text-xs font-semibold text-white"
+                className="cursor-pointer rounded-lg bg-[#009688] px-3.5 py-2 text-xs font-semibold text-white dark:bg-[#80CBC4] dark:text-[#0F111A]"
               >
                 Approve &amp; Add
               </button>
@@ -381,7 +781,7 @@ export function SyncHub({ onChanged }) {
                 key={log.id}
                 className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEFF1] pb-1.5 dark:border-white/5"
               >
-                <span>
+                <span className={sourceMessageClass(log.status)}>
                   <strong className="uppercase">{log.platform}</strong> [{log.status}] —{' '}
                   {log.message}
                 </span>

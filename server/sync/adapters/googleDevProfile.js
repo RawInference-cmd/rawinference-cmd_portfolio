@@ -1,12 +1,16 @@
 import { safeFetch, sanitizeHttpUrl } from '../../security.js'
 
-const MAX_HTML_SLICE = 512 * 1024
-const MAX_MATCHES = 100
+const MAX_HTML_SLICE = 1024 * 1024
+const MAX_MATCHES = 150
+const REALISTIC_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 
 function stripTags(html) {
   return String(html || '')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&#x27;/g, "'")
     .replace(/\s+/g, ' ')
     .trim()
 }
@@ -21,10 +25,11 @@ export async function fetchGoogleDevProfile(profileUrl) {
     const res = await safeFetch(cleanUrl, 'gdev', {
       headers: {
         Accept: 'text/html,application/xhtml+xml',
-        'User-Agent': 'Mozilla/5.0 (compatible; rawinference-cmd-sync/1.0)',
+        'User-Agent': REALISTIC_UA,
       },
-      timeoutMs: 10000,
-      maxBytes: 1024 * 1024,
+      timeoutMs: 35000,
+      maxBytes: 3 * 1024 * 1024,
+      retries: 1,
     })
 
     if (!res.ok) {
@@ -40,7 +45,7 @@ export async function fetchGoogleDevProfile(profileUrl) {
     const items = []
 
     const ldJsonRegex =
-      /<script[^>]{0,160}type="application\/ld\+json"[^>]{0,160}>([\s\S]{0,65536}?)<\/script>/gi
+      /<script[^>]{0,160}type=['"]application\/ld\+json['"][^>]{0,160}>([\s\S]{0,65536}?)<\/script>/gi
     let ldMatch
     while ((ldMatch = ldJsonRegex.exec(html)) !== null && items.length < MAX_MATCHES) {
       try {
@@ -71,7 +76,7 @@ export async function fetchGoogleDevProfile(profileUrl) {
     }
 
     if (items.length === 0) {
-      const cardRegex = /class="[^"]{0,80}badge-title[^"]{0,80}"[^>]{0,120}>([\s\S]{0,200}?)<\//gi
+      const cardRegex = /class=['"][^'"]{0,80}badge-title[^'"]{0,80}['"][^>]{0,120}>([\s\S]{0,200}?)<\//gi
       let cardMatch
       while ((cardMatch = cardRegex.exec(html)) !== null && items.length < MAX_MATCHES) {
         const title = stripTags(cardMatch[1]).slice(0, 200)
