@@ -877,7 +877,7 @@ export function TerminalBlocks() {
                   ))}
                 </div>
                 <span className="no-print text-[#00897B] dark:text-[#80CBC4]">
-                  cat README -&gt;
+                  read note -&gt;
                 </span>
               </div>
             </button>
@@ -1165,8 +1165,16 @@ export function TerminalBlocks() {
         </div>
 
         {/* Footer signature */}
-        <footer className="border-t border-slate-200/80 bg-slate-50/70 px-4 py-3 text-center text-[11px] text-slate-500 dark:border-white/10 dark:bg-[#05070A]/60 dark:text-slate-400 sm:px-6">
-          rawinference-cmd // © 2026 Rana Sen — built with React, Tailwind v4 &amp; Framer Motion
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 bg-slate-50/70 px-4 py-3 text-[11px] text-slate-500 dark:border-white/10 dark:bg-[#0F111A]/60 dark:text-slate-400 sm:px-6">
+          <span>
+            rawinference-cmd // © 2026 Rana Sen — built with React, Tailwind v4 &amp; Framer Motion
+          </span>
+          <a
+            href="#top"
+            className="no-print rounded border border-slate-300/80 px-2 py-0.5 font-mono text-[10px] font-medium text-[#00897B] transition hover:border-[#00897B] hover:bg-[#E0F2F1] dark:border-[#80CBC4]/30 dark:text-[#80CBC4] dark:hover:bg-[#80CBC4]/15"
+          >
+            cd ~ (top)
+          </a>
         </footer>
       </section>
 

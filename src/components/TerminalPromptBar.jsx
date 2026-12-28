@@ -7,6 +7,7 @@ import {
   profile,
   projects,
   skillCategories,
+  socialLinks,
 } from '../data/portfolioData'
 import { AsciiProgressBar, CliSpinner, usePrefersReducedMotion } from './CliMotion'
 import { trackEvent } from '../utils/analytics'
@@ -17,6 +18,7 @@ const QUICK_CHIPS = [
   'projects',
   'skills',
   'certs',
+  'notes',
   'contact',
   'print',
   'theme',
@@ -35,10 +37,15 @@ const AUTOCOMPLETE_COMMANDS = [
   'certificates',
   'notes',
   'contact',
+  'social',
+  'email',
+  'date',
+  'history',
   'cat summary.md',
   'cat skills.json',
   'cat experience.log',
   'cat contact.md',
+  ...notes.map((n) => `cat notes/${n.slug}.md`),
   'theme',
   'fx',
   'print',
@@ -214,9 +221,14 @@ export function TerminalPromptBar({
           '  skills            Jump to #skills',
           '  projects / ls     List shipped projects & jump to #projects',
           '  certs             List 5 verified credentials & jump to #certificates',
+          '  notes             List engineering notes & jump to #notes',
           '  contact           Print email & jump to #contact',
-          '  cat <file>        Read summary.md, skills.json, experience.log, contact.md',
-          '  theme             Toggle Dark / Warp-Light mode',
+          '  social            List GitHub, LinkedIn, X & Email links',
+          '  email             Show & copy direct email address',
+          '  date              Print current local date & time',
+          '  history           Print recent commands from this session',
+          '  cat <file>        Read summary.md, skills.json, experience.log, contact.md, notes/<slug>.md',
+          '  theme             Toggle Material Lighter / Material Ocean Dark',
           '  fx                Toggle CRT scanlines overlay on/off',
           '  print             Open clean A4 print CV dialog',
           '  clear             Clear command output drawer',
@@ -301,12 +313,44 @@ export function TerminalPromptBar({
         return
       }
 
+      if (lower === 'social') {
+        appendEntry(
+          trimmed,
+          socialLinks.map((s) => `${s.label.padEnd(11, ' ')} ${s.url}`),
+          'accent'
+        )
+        return
+      }
+
+      if (lower === 'email') {
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(profile.email).catch(() => {})
+        }
+        appendEntry(trimmed, [`Email: ${profile.email}`, '[ OK ] Copied to clipboard (if permitted)'], 'accent')
+        return
+      }
+
+      if (lower === 'date') {
+        appendEntry(trimmed, [new Date().toString()])
+        return
+      }
+
+      if (lower === 'history') {
+        appendEntry(
+          trimmed,
+          history.length > 0
+            ? history.map((cmd, idx) => `${String(idx + 1).padStart(2, ' ')}  ${cmd}`)
+            : ['(no command history yet)']
+        )
+        return
+      }
+
       if (lower === 'cat') {
         appendEntry(
           trimmed,
           [
             'usage: cat <file>',
-            `files: ${CAT_FILES.join('  ')}`,
+            `files: ${CAT_FILES.join('  ')}  ${notes.map((n) => `notes/${n.slug}.md`).join('  ')}`,
           ],
           'warn'
         )
@@ -321,7 +365,9 @@ export function TerminalPromptBar({
       }
 
       if (lower === 'theme') {
-        const nextThemeLabel = isDark ? 'Warp-Light (#F8FAFC)' : 'Phosphor Dark (#05070A)'
+        const nextThemeLabel = isDark
+          ? 'Material Lighter (#FAFAFA)'
+          : 'Material Ocean Dark (#0F111A)'
         toggleTheme?.()
         appendEntry(trimmed, [`Theme switched → ${nextThemeLabel}`], 'accent')
         return
@@ -370,7 +416,7 @@ export function TerminalPromptBar({
         'error'
       )
     },
-    [appendEntry, fxEnabled, isDark, scrollTo, toggleFx, toggleTheme]
+    [appendEntry, fxEnabled, history, isDark, scrollTo, toggleFx, toggleTheme]
   )
 
   const executeCommand = useCallback(

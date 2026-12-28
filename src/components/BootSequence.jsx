@@ -6,7 +6,7 @@ const BOOT_LINES = [
   {
     id: 'kernel',
     type: 'header',
-    text: 'booting rawinference-cmd shell v2.4.0 (x86_64-cloud-ai)',
+    text: 'booting rawinference-cmd shell v2.1.0 (x86_64-cloud-ai)',
     delay: 0,
   },
   {
@@ -30,7 +30,7 @@ const BOOT_LINES = [
   {
     id: 'index',
     type: 'ok',
-    text: 'Indexed 4 projects & 5 credentials',
+    text: 'Indexed 4 projects, 5 credentials & 1 note',
     delay: 1100,
   },
   {

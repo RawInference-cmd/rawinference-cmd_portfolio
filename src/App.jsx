@@ -6,7 +6,7 @@ import { TerminalCursor } from './components/TerminalCursor'
 import { TerminalHero } from './components/TerminalHero'
 import { TerminalPromptBar } from './components/TerminalPromptBar'
 import { useTheme } from './hooks/useTheme'
-import { trackEvent } from './utils/analytics'
+import { trackEvent, trackPageView } from './utils/analytics'
 
 const SECTION_TABS = [
   'summary',
@@ -14,6 +14,7 @@ const SECTION_TABS = [
   'skills',
   'projects',
   'certificates',
+  'notes',
   'contact',
 ]
 
@@ -33,6 +34,11 @@ function App() {
   const [activeSection, setActiveSection] = useState('summary')
   const [pendingCommand, setPendingCommand] = useState(null)
   const [clock, setClock] = useState(formatClock)
+
+  // Track initial page view via zero-network local analytics seam
+  useEffect(() => {
+    trackPageView()
+  }, [])
 
   // Live HH:MM:SS status bar clock
   useEffect(() => {
@@ -126,8 +132,8 @@ function App() {
                 toggleTheme()
               }}
               className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-slate-300 bg-white text-slate-600 transition-colors hover:border-emerald-500/40 hover:text-emerald-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:border-emerald-400/40 dark:hover:text-emerald-400"
-              aria-label={isDark ? 'Switch to Warp-Light theme' : 'Switch to Phosphor Dark theme'}
-              title={isDark ? 'Switch to Warp-Light theme' : 'Switch to Phosphor Dark theme'}
+              aria-label={isDark ? 'Switch to Material Lighter theme' : 'Switch to Material Ocean Dark theme'}
+              title={isDark ? 'Switch to Material Lighter theme' : 'Switch to Material Ocean Dark theme'}
             >
               {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             </button>
@@ -150,7 +156,7 @@ function App() {
 
       {/* Main Scrollable Terminal Blocks */}
       <main className="mx-auto max-w-5xl space-y-6 px-3 pt-6 pb-44 sm:px-6 sm:pb-40">
-        <TerminalHero onRunCommand={(cmd) => setPendingCommand(cmd)} isDark={isDark} />
+        <TerminalHero isDark={isDark} />
         <TerminalBlocks />
       </main>
 
