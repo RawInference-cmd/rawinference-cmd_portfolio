@@ -1,16 +1,25 @@
-# React + Vite
+# `rawinference-cmd` — Terminal Portfolio & CV
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Interactive **Material Lighter / Material Ocean Dark** Terminal CV for **Rana Sen** (`@rawinference-cmd`), Full-Stack & AI Agentic Developer from West Bengal, India.
 
-Currently, two official plugins are available:
+## Features
+- **Material Theme Lighter (Default) & Ocean Dark Toggle** — persisted in `localStorage` (`portfolio-material-theme`) with zero-FOUC bootstrap and VS Code Material Icon Theme file badges.
+- **Interactive Shell Prompt Bar** — supports `help`, `whoami`, `experience`, `skills`, `projects`/`ls`, `certs`, `notes`, `contact`, `social`, `email`, `date`, `history`, `cat <file>`, `theme`, `fx`, `print`, `clear`, and `sudo hire-me` with `Tab` autocomplete and `↑`/`↓` history.
+- **CLI Motion Suite** — boot sequence, looping `rawinference-cmd` typewriter, scroll-triggered command headers, Braille spinners, live ASCII skill progress bars, scramble decode FX, 60fps `HeroPulseCanvas`, and Material minimal trailing pointer.
+- **Project Screenshot Gallery & Engineering Notes** — configurable `screenshots[]` gallery inside Project Inspector Modal (`←`/`→` keyboard nav + offline fallback) and `#notes` (`$ ls -la ./notes`) reader modal.
+- **Print-Ready A4 CV** — click the header printer button or run `print` for a clean white A4 export.
+- **Zero-Network Local Analytics Seam** — configure optional `VITE_ANALYTICS_PROVIDER` and `VITE_ANALYTICS_ID` in `.env` (see `.env.example`).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Development
+```bash
+npm install
+npm run dev      # Start local Vite dev server
+npx oxlint src   # Lint source files
+npm run build    # Production build to dist/
+```
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Customization
+Edit a single file — `src/data/portfolioData.js` — to update:
+- Real `liveUrl`, `repoUrl`, and `screenshots[]` per project
+- Email, LinkedIn, X/Twitter, and certificate `verifyUrl` links
+- Engineering notes inside `notes[]`
