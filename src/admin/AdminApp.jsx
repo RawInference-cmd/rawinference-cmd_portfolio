@@ -1,17 +1,23 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
+  ArrowRight,
   Award,
+  BarChart3,
   BookOpen,
   Briefcase,
-  Database,
+  CheckCircle2,
   ExternalLink,
   FolderGit2,
+  GraduationCap,
+  Languages,
+  Layers,
   LayoutDashboard,
   Loader2,
   LogOut,
   Palette,
   RefreshCw,
   Settings,
+  Upload,
   User,
   Wrench,
 } from 'lucide-react'
@@ -25,16 +31,20 @@ import { SyncHub } from './pages/SyncHub'
 import { CMS_RESOURCES } from './pages/cmsConfig'
 
 const NAV_ITEMS = [
-  { id: 'overview', label: 'Overview', icon: LayoutDashboard, phase: 'Active' },
-  { id: 'appearance', label: 'Appearance Studio', icon: Palette, phase: 'Active' },
-  { id: 'profile', label: 'Profile & Hero', icon: User, phase: 'Active' },
-  { id: 'skills', label: 'Skills', icon: Wrench, phase: 'Active' },
-  { id: 'timeline', label: 'Experience & Edu', icon: Briefcase, phase: 'Active' },
-  { id: 'projects', label: 'Projects', icon: FolderGit2, phase: 'Active' },
-  { id: 'certificates', label: 'Certs & Badges', icon: Award, phase: 'Active' },
-  { id: 'notes', label: 'Notes / Blog', icon: BookOpen, phase: 'Active' },
-  { id: 'sync', label: 'Auto-Sync Hub', icon: RefreshCw, phase: 'Active' },
-  { id: 'settings', label: 'Contact & SEO', icon: Settings, phase: 'Active' },
+  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { id: 'profile', label: 'Profile & Hero', icon: User },
+  { id: 'stats', label: 'Stats & KPIs', icon: BarChart3 },
+  { id: 'experience', label: 'Experience', icon: Briefcase },
+  { id: 'education', label: 'Education', icon: GraduationCap },
+  { id: 'skills', label: 'Skills', icon: Wrench },
+  { id: 'skillCategories', label: 'Skill Categories', icon: Layers },
+  { id: 'projects', label: 'Projects', icon: FolderGit2 },
+  { id: 'certificates', label: 'Certs & Badges', icon: Award },
+  { id: 'notes', label: 'Notes / Blog', icon: BookOpen },
+  { id: 'languages', label: 'Languages', icon: Languages },
+  { id: 'appearance', label: 'Appearance Studio', icon: Palette },
+  { id: 'sync', label: 'Auto-Sync Hub', icon: RefreshCw },
+  { id: 'settings', label: 'Contact & SEO', icon: Settings },
 ]
 
 export function AdminApp() {
@@ -91,7 +101,7 @@ export function AdminApp() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#FAFAFA] font-mono text-xs text-[#607D8B] dark:bg-[#0F111A] dark:text-[#8F93A2]">
         <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#009688]" />
-        Connecting to Admin API...
+        Loading Admin Studio...
       </div>
     )
   }
@@ -101,12 +111,51 @@ export function AdminApp() {
   }
 
   const statCards = [
-    { label: 'Projects', value: counts?.projects ?? '—', color: 'text-[#00897B] dark:text-[#80CBC4]' },
-    { label: 'Certificates', value: counts?.certificates ?? '—', color: 'text-[#2E7D32] dark:text-[#C3E88D]' },
-    { label: 'Skills', value: counts?.skills ?? '—', color: 'text-[#E65100] dark:text-[#FFCB6B]' },
-    { label: 'Experience', value: counts?.experience ?? '—', color: 'text-[#8E24AA] dark:text-[#C792EA]' },
-    { label: 'Notes', value: counts?.notes ?? '—', color: 'text-[#1E88E5] dark:text-[#82AAFF]' },
-    { label: 'Pending Suggestions', value: counts?.pendingSuggestions ?? 0, color: 'text-[#D84315] dark:text-[#F78C6C]' },
+    { label: 'Projects', value: counts?.projects ?? '—', tab: 'projects', color: 'text-[#00897B] dark:text-[#80CBC4]' },
+    { label: 'Certificates', value: counts?.certificates ?? '—', tab: 'certificates', color: 'text-[#2E7D32] dark:text-[#C3E88D]' },
+    { label: 'Skills', value: counts?.skills ?? '—', tab: 'skills', color: 'text-[#E65100] dark:text-[#FFCB6B]' },
+    { label: 'Experience', value: counts?.experience ?? '—', tab: 'experience', color: 'text-[#8E24AA] dark:text-[#C792EA]' },
+    { label: 'Notes', value: counts?.notes ?? '—', tab: 'notes', color: 'text-[#1E88E5] dark:text-[#82AAFF]' },
+    { label: 'Pending Suggestions', value: counts?.pendingSuggestions ?? 0, tab: 'sync', color: 'text-[#D84315] dark:text-[#F78C6C]' },
+  ]
+
+  const quickActions = [
+    {
+      title: 'Add Project',
+      description: 'Publish a new build with cover image and screenshots.',
+      icon: FolderGit2,
+      tab: 'projects',
+    },
+    {
+      title: 'Upload Avatar / Resume',
+      description: 'Update your profile photo or latest PDF resume.',
+      icon: Upload,
+      tab: 'profile',
+    },
+    {
+      title: 'Add Certificate',
+      description: 'Showcase a new credential or verified badge.',
+      icon: Award,
+      tab: 'certificates',
+    },
+    {
+      title: 'Customize Theme',
+      description: 'Adjust colors, fonts, layout, and section order.',
+      icon: Palette,
+      tab: 'appearance',
+    },
+    {
+      title: 'Sync Badges',
+      description: 'Pull in new credentials from connected platforms.',
+      icon: RefreshCw,
+      tab: 'sync',
+    },
+    {
+      title: 'Open Live Site',
+      description: 'Preview how your portfolio looks to visitors.',
+      icon: ExternalLink,
+      to: '/',
+    },
   ]
 
   return (
@@ -126,28 +175,21 @@ export function AdminApp() {
           </div>
 
           <nav className="flex flex-wrap gap-1 p-3 md:flex-col">
-            {NAV_ITEMS.map(({ id, label, icon: Icon, phase }) => {
+            {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
               const isActive = activeTab === id
               return (
                 <button
                   key={id}
                   type="button"
                   onClick={() => setActiveTab(id)}
-                  className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs transition ${
+                  className={`flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-xs transition ${
                     isActive
                       ? 'bg-[#E0F2F1] font-semibold text-[#00695C] dark:bg-[#80CBC4]/15 dark:text-[#80CBC4]'
                       : 'text-[#607D8B] hover:bg-slate-100 hover:text-[#37474F] dark:text-[#8F93A2] dark:hover:bg-white/[0.04] dark:hover:text-white'
                   }`}
                 >
-                  <span className="inline-flex items-center gap-2">
-                    <Icon className="h-3.5 w-3.5" />
-                    <span>{label}</span>
-                  </span>
-                  {phase !== 'Active' && (
-                    <span className="hidden rounded border border-[#CFD8DC] px-1.5 py-0.5 text-[9px] text-[#78909C] md:inline dark:border-white/10 dark:text-[#8F93A2]">
-                      {phase}
-                    </span>
-                  )}
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{label}</span>
                 </button>
               )
             })}
@@ -183,30 +225,80 @@ export function AdminApp() {
                     : NAV_ITEMS.find((i) => i.id === activeTab)?.label}
                 </h1>
                 <p className="mt-0.5 text-xs text-[#607D8B] dark:text-[#8F93A2]">
-                  SQLite (`node:sqlite`) seeded &amp; protected session active
+                  Manage your portfolio content, media, and theme in one place.
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A5D6A7] bg-[#E8F5E9] px-3 py-1 text-[11px] font-semibold text-[#2E7D32] dark:border-[#C3E88D]/30 dark:bg-[#C3E88D]/15 dark:text-[#C3E88D]">
-                <Database className="h-3.5 w-3.5" />
-                <span>DB Connected</span>
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                <span>Saved &amp; Ready</span>
               </span>
             </header>
 
             {activeTab === 'overview' ? (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                {statCards.map((card) => (
-                  <div
-                    key={card.label}
-                    className="rounded-xl border border-[#CFD8DC] bg-white p-5 shadow-xs dark:border-[#82AAFF]/15 dark:bg-[#161925]"
-                  >
-                    <p className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
-                      {card.label}
-                    </p>
-                    <p className={`mt-2 text-3xl font-bold ${card.color}`}>
-                      {card.value}
-                    </p>
+              <div className="space-y-6">
+                <section className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                  {statCards.map((card) => (
+                    <button
+                      key={card.label}
+                      type="button"
+                      onClick={() => setActiveTab(card.tab)}
+                      className="cursor-pointer rounded-xl border border-[#CFD8DC] bg-white p-5 text-left shadow-xs transition hover:border-[#009688]/60 dark:border-[#82AAFF]/15 dark:bg-[#161925] dark:hover:border-[#80CBC4]/40"
+                    >
+                      <p className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
+                        {card.label}
+                      </p>
+                      <p className={`mt-2 text-3xl font-bold ${card.color}`}>
+                        {card.value}
+                      </p>
+                    </button>
+                  ))}
+                </section>
+
+                <section className="space-y-3">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-[#607D8B] dark:text-[#8F93A2]">
+                    Quick Actions
+                  </h2>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {quickActions.map((action) => {
+                      const Icon = action.icon
+                      const cardClass =
+                        'group flex cursor-pointer flex-col justify-between rounded-xl border border-[#CFD8DC] bg-white p-4 text-left transition hover:border-[#009688] hover:shadow-xs dark:border-[#82AAFF]/15 dark:bg-[#161925] dark:hover:border-[#80CBC4]/50'
+                      const content = (
+                        <>
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#E0F2F1] text-[#00897B] dark:bg-[#80CBC4]/15 dark:text-[#80CBC4]">
+                              <Icon className="h-4 w-4" />
+                            </span>
+                            <ArrowRight className="h-3.5 w-3.5 text-[#90A4AE] transition group-hover:translate-x-0.5 group-hover:text-[#009688] dark:group-hover:text-[#80CBC4]" />
+                          </div>
+                          <div className="mt-3">
+                            <p className="text-xs font-semibold text-[#37474F] dark:text-white">
+                              {action.title}
+                            </p>
+                            <p className="mt-1 text-[11px] leading-relaxed text-[#607D8B] dark:text-[#8F93A2]">
+                              {action.description}
+                            </p>
+                          </div>
+                        </>
+                      )
+
+                      return action.to ? (
+                        <Link key={action.title} to={action.to} className={cardClass}>
+                          {content}
+                        </Link>
+                      ) : (
+                        <button
+                          key={action.title}
+                          type="button"
+                          onClick={() => setActiveTab(action.tab)}
+                          className={cardClass}
+                        >
+                          {content}
+                        </button>
+                      )
+                    })}
                   </div>
-                ))}
+                </section>
               </div>
             ) : activeTab === 'appearance' ? (
               <AppearanceStudio />
@@ -230,17 +322,7 @@ export function AdminApp() {
                 {...CMS_RESOURCES[activeTab]}
                 onChanged={loadOverview}
               />
-            ) : (
-              <div className="rounded-xl border border-[#CFD8DC] bg-white p-6 text-xs text-[#607D8B] dark:border-[#82AAFF]/15 dark:bg-[#161925] dark:text-[#8F93A2]">
-                <p className="font-semibold text-[#37474F] dark:text-white">
-                  Queued for {NAV_ITEMS.find((i) => i.id === activeTab)?.phase}
-                </p>
-                <p className="mt-2 font-sans text-sm leading-relaxed">
-                  Phase 1 database schema, auto-seeding, HTTP-only cookie authentication, and
-                  protected routing are live. Approve the next phase to unlock this module.
-                </p>
-              </div>
-            )}
+            ) : null}
           </div>
         </main>
       </div>

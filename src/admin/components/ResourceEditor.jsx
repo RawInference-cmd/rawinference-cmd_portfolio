@@ -1,19 +1,51 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   ArrowDown,
   ArrowUp,
   Eye,
   EyeOff,
+  GripVertical,
   Loader2,
   Pencil,
   Plus,
   Save,
+  Search,
   Trash2,
   X,
 } from 'lucide-react'
 import { apiRequest } from '../../lib/api'
+import { ConfirmDialog } from './ConfirmDialog'
+import { MediaUploadField } from './MediaUploadField'
+import { ScreenshotsEditor } from './ScreenshotsEditor'
+import { ToastBar } from './ToastBar'
 
-function toFormValues(item, fields) {
+function normalizeOption(opt) {
+  if (opt && typeof opt === 'object') {
+    return { value: opt.value, label: opt.label ?? String(opt.value) }
+  }
+  return { value: opt, label: String(opt) }
+}
+
+function getOptionLabel(fields, fieldName, rawValue) {
+  const field = fields.find((f) => f.name === fieldName)
+  if (!field || !Array.isArray(field.options)) return rawValue
+  const match = field.options
+    .map(normalizeOption)
+    .find((opt) => opt.value === rawValue)
+  return match ? match.label : rawValue
+}
+
+function getItemThumbnail(item) {
+  if (!item) return ''
+  if (item.coverImage) return item.coverImage
+  if (item.imageUrl) return item.imageUrl
+  if (Array.isArray(item.screenshots) && item.screenshots[0]?.src) {
+    return item.screenshots[0].src
+  }
+  return ''
+}
+
+function toFormValues(item, fields, fixedFilter) {
   const values = { isVisible: item?.isVisible !== false }
   for (const field of fields) {
     const raw = item?.[field.name]
@@ -21,6 +53,8 @@ function toFormValues(item, fields) {
       values[field.name] = Array.isArray(raw) ? raw.join(', ') : ''
     } else if (field.type === 'lines') {
       values[field.name] = Array.isArray(raw) ? raw.join('\n') : ''
+    } else if (field.type === 'screenshots') {
+      values[field.name] = Array.isArray(raw) ? raw : []
     } else if (field.type === 'checkbox') {
       values[field.name] = Boolean(raw)
     } else if (field.type === 'number') {
@@ -29,10 +63,13 @@ function toFormValues(item, fields) {
       values[field.name] = raw ?? field.defaultValue ?? ''
     }
   }
+  if (fixedFilter?.field) {
+    values[fixedFilter.field] = fixedFilter.value
+  }
   return values
 }
 
-function fromFormValues(values, fields) {
+function fromFormValues(values, fields, fixedFilter) {
   const payload = { isVisible: values.isVisible !== false }
   for (const field of fields) {
     const raw = values[field.name]
@@ -46,6 +83,8 @@ function fromFormValues(values, fields) {
         .split('\n')
         .map((s) => s.trim())
         .filter(Boolean)
+    } else if (field.type === 'screenshots') {
+      payload[field.name] = Array.isArray(raw) ? raw : []
     } else if (field.type === 'checkbox') {
       payload[field.name] = Boolean(raw)
     } else if (field.type === 'number') {
@@ -53,6 +92,9 @@ function fromFormValues(values, fields) {
     } else {
       payload[field.name] = raw
     }
+  }
+  if (fixedFilter?.field) {
+    payload[fixedFilter.field] = fixedFilter.value
   }
   return payload
 }
@@ -64,13 +106,26 @@ export function ResourceEditor({
   titleKey = 'title',
   subtitleKey,
   badgeKey,
+  filterField,
+  fixedFilter,
   onChanged,
 }) {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState(null) // null | { id: null | string, values }
   const [saving, setSaving] = useState(false)
-  const [status, setStatus] = useState('')
+  const [toast, setToast] = useState(null)
+  const [query, setQuery] = useState('')
+  const [activeFilter, setActiveFilter] = useState('all')
+  const [confirmItem, setConfirmItem] = useState(null)
+  const [deleting, setDeleting] = useState(false)
+  const [dragIndex, setDragIndex] = useState(null)
+  const [dropIndex, setDropIndex] = useState(null)
+  const [brokenThumbs, setBrokenThumbs] = useState({})
+
+  const notify = useCallback((type, message) => {
+    setToast({ type, message, id: Date.now() })
+  }, [])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -78,20 +133,24 @@ export function ResourceEditor({
       const res = await apiRequest(`/api/admin/${resource}`)
       setItems(res.items || [])
     } catch (err) {
-      setStatus(`[ERR] ${err.message}`)
+      notify('error', err.message || 'Could not load items.')
     } finally {
       setLoading(false)
     }
-  }, [resource])
+  }, [resource, notify])
 
   useEffect(() => {
     let active = true
     apiRequest(`/api/admin/${resource}`)
       .then((res) => {
-        if (active) setItems(res.items || [])
+        if (!active) return
+        setItems(res.items || [])
+        setQuery('')
+        setActiveFilter('all')
+        setBrokenThumbs({})
       })
       .catch((err) => {
-        if (active) setStatus(`[ERR] ${err.message}`)
+        if (active) notify('error', err.message || 'Could not load items.')
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -99,87 +158,233 @@ export function ResourceEditor({
     return () => {
       active = false
     }
-  }, [resource])
+  }, [resource, fixedFilter?.field, fixedFilter?.value, notify])
+
+  const scopedItems = useMemo(() => {
+    if (!fixedFilter?.field) return items
+    return items.filter((item) => item[fixedFilter.field] === fixedFilter.value)
+  }, [items, fixedFilter])
+
+  const filterOptions = useMemo(() => {
+    if (!filterField) return []
+    const fieldDef = fields.find((f) => f.name === filterField)
+    if (fieldDef && Array.isArray(fieldDef.options)) {
+      return fieldDef.options.map(normalizeOption)
+    }
+    const unique = Array.from(
+      new Set(scopedItems.map((i) => i[filterField]).filter(Boolean)),
+    )
+    return unique.map((v) => ({ value: v, label: String(v) }))
+  }, [filterField, fields, scopedItems])
+
+  const isFiltered = query.trim().length > 0 || activeFilter !== 'all'
+
+  const visibleItems = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return scopedItems.filter((item) => {
+      if (filterField && activeFilter !== 'all' && item[filterField] !== activeFilter) {
+        return false
+      }
+      if (!q) return true
+      const haystack = [
+        item[titleKey],
+        subtitleKey ? item[subtitleKey] : '',
+        badgeKey ? item[badgeKey] : '',
+        badgeKey ? getOptionLabel(fields, badgeKey, item[badgeKey]) : '',
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+      return haystack.includes(q)
+    })
+  }, [scopedItems, filterField, activeFilter, query, titleKey, subtitleKey, badgeKey, fields])
 
   const openCreate = () => {
-    setEditing({ id: null, values: toFormValues({}, fields) })
+    setEditing({ id: null, values: toFormValues({}, fields, fixedFilter) })
   }
 
   const openEdit = (item) => {
-    setEditing({ id: item.id, values: toFormValues(item, fields) })
+    setEditing({ id: item.id, values: toFormValues(item, fields, fixedFilter) })
   }
 
   const handleSave = async (event) => {
     event.preventDefault()
     if (!editing) return
     setSaving(true)
-    setStatus('')
     try {
-      const body = fromFormValues(editing.values, fields)
+      const body = fromFormValues(editing.values, fields, fixedFilter)
       if (editing.id === null) {
         await apiRequest(`/api/admin/${resource}`, { method: 'POST', body })
-        setStatus(`[ OK ] Created new ${title.toLowerCase()} item.`)
+        notify('success', `Added new ${title.toLowerCase()}.`)
       } else {
         await apiRequest(`/api/admin/${resource}/${editing.id}`, { method: 'PUT', body })
-        setStatus('[ OK ] Saved changes.')
+        notify('success', 'Changes saved.')
       }
       setEditing(null)
       await load()
       onChanged?.()
     } catch (err) {
-      setStatus(`[ERR] ${err.message}`)
+      notify('error', err.message || 'Could not save changes.')
     } finally {
       setSaving(false)
     }
   }
 
-  const handleDelete = async (id) => {
+  const handleConfirmDelete = async () => {
+    if (!confirmItem) return
+    setDeleting(true)
     try {
-      await apiRequest(`/api/admin/${resource}/${id}`, { method: 'DELETE' })
-      setStatus('[ OK ] Deleted item.')
+      await apiRequest(`/api/admin/${resource}/${confirmItem.id}`, {
+        method: 'DELETE',
+      })
+      notify('success', `Deleted "${confirmItem[titleKey] || title}".`)
+      setConfirmItem(null)
       await load()
       onChanged?.()
     } catch (err) {
-      setStatus(`[ERR] ${err.message}`)
+      notify('error', err.message || 'Could not delete item.')
+    } finally {
+      setDeleting(false)
     }
   }
 
   const handleToggleVisible = async (item) => {
     try {
-      const body = { ...item, isVisible: !item.isVisible }
+      const nextVisible = !item.isVisible
+      const body = { ...item, isVisible: nextVisible }
       await apiRequest(`/api/admin/${resource}/${item.id}`, { method: 'PUT', body })
+      notify('success', nextVisible ? 'Item is now visible.' : 'Item hidden from site.')
       await load()
       onChanged?.()
     } catch (err) {
-      setStatus(`[ERR] ${err.message}`)
+      notify('error', err.message || 'Could not update visibility.')
+    }
+  }
+
+  const persistReorder = async (nextScoped) => {
+    const previousItems = items
+    let nextAll = nextScoped
+    if (fixedFilter?.field) {
+      const others = items.filter((item) => item[fixedFilter.field] !== fixedFilter.value)
+      nextAll = [...nextScoped, ...others]
+    }
+    setItems(nextAll)
+    try {
+      await apiRequest('/api/admin/reorder', {
+        method: 'POST',
+        body: { table: resource, orderedIds: nextAll.map((i) => i.id) },
+      })
+      onChanged?.()
+    } catch (err) {
+      setItems(previousItems)
+      notify('error', err.message || 'Could not save new order.')
     }
   }
 
   const handleMove = async (index, direction) => {
+    if (isFiltered) return
     const target = index + direction
-    if (target < 0 || target >= items.length) return
-    const next = [...items]
+    if (target < 0 || target >= scopedItems.length) return
+    const next = [...scopedItems]
     const [moved] = next.splice(index, 1)
     next.splice(target, 0, moved)
-    setItems(next)
-    try {
-      await apiRequest('/api/admin/reorder', {
-        method: 'POST',
-        body: { table: resource, orderedIds: next.map((i) => i.id) },
-      })
-      onChanged?.()
-    } catch (err) {
-      setStatus(`[ERR] ${err.message}`)
-      load()
+    await persistReorder(next)
+  }
+
+  const handleDragStart = (event, index) => {
+    if (isFiltered) {
+      event.preventDefault()
+      return
+    }
+    setDragIndex(index)
+    event.dataTransfer.effectAllowed = 'move'
+    event.dataTransfer.setData('text/plain', String(index))
+  }
+
+  const handleDragOver = (event, index) => {
+    if (isFiltered || dragIndex === null) return
+    event.preventDefault()
+    event.dataTransfer.dropEffect = 'move'
+    if (dropIndex !== index) {
+      setDropIndex(index)
     }
   }
 
+  const handleDropRow = async (event, index) => {
+    event.preventDefault()
+    if (isFiltered) return
+    const from = dragIndex ?? Number(event.dataTransfer.getData('text/plain'))
+    setDragIndex(null)
+    setDropIndex(null)
+    if (!Number.isInteger(from) || from === index || from < 0 || from >= scopedItems.length) {
+      return
+    }
+    const next = [...scopedItems]
+    const [moved] = next.splice(from, 1)
+    next.splice(index, 0, moved)
+    await persistReorder(next)
+  }
+
+  const handleDragEnd = () => {
+    setDragIndex(null)
+    setDropIndex(null)
+  }
+
+  const editableFields = useMemo(() => {
+    if (!fixedFilter?.field) return fields
+    return fields.filter((f) => f.name !== fixedFilter.field)
+  }, [fields, fixedFilter])
+
   return (
     <div className="space-y-4">
+      {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-[#607D8B] dark:text-[#8F93A2]">
-          {items.length} records in SQLite
-        </p>
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <div className="relative min-w-[180px] flex-1 sm:max-w-xs">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#607D8B] dark:text-[#8F93A2]" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={`Search ${title.toLowerCase()}...`}
+              aria-label={`Search ${title}`}
+              className="w-full rounded-lg border border-[#CFD8DC] bg-white py-1.5 pr-7 pl-8 text-xs text-[#37474F] focus:border-[#009688] focus:outline-none dark:border-white/15 dark:bg-[#161925] dark:text-[#EEFFFF] dark:focus:border-[#80CBC4]"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="Clear search"
+                className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer text-[#607D8B] hover:text-[#37474F] dark:text-[#8F93A2] dark:hover:text-white"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+
+          {filterField && filterOptions.length > 0 && (
+            <select
+              value={activeFilter}
+              onChange={(e) => setActiveFilter(e.target.value)}
+              aria-label={`Filter ${title}`}
+              className="rounded-lg border border-[#CFD8DC] bg-white px-2.5 py-1.5 text-xs text-[#37474F] focus:border-[#009688] focus:outline-none dark:border-white/15 dark:bg-[#161925] dark:text-[#EEFFFF] dark:focus:border-[#80CBC4]"
+            >
+              <option value="all">All categories</option>
+              {filterOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          )}
+
+          <p className="text-xs text-[#607D8B] dark:text-[#8F93A2]">
+            {isFiltered
+              ? `${visibleItems.length} of ${scopedItems.length} items`
+              : `${scopedItems.length} ${scopedItems.length === 1 ? 'item' : 'items'}`}
+          </p>
+        </div>
+
         <button
           type="button"
           onClick={openCreate}
@@ -190,94 +395,153 @@ export function ResourceEditor({
         </button>
       </div>
 
-      {status && (
-        <p className="rounded-lg border border-[#CFD8DC] bg-white px-3 py-2 text-xs text-[#37474F] dark:border-white/10 dark:bg-[#161925] dark:text-[#EEFFFF]">
-          {status}
+      {isFiltered && scopedItems.length > 1 && (
+        <p className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
+          Clear the search or filter to drag and reorder items.
         </p>
       )}
 
+      {/* List */}
       {loading ? (
         <div className="flex items-center gap-2 rounded-xl border border-[#CFD8DC] bg-white p-6 text-xs text-[#607D8B] dark:border-[#82AAFF]/15 dark:bg-[#161925]">
           <Loader2 className="h-4 w-4 animate-spin text-[#009688]" />
           Loading {title}...
         </div>
+      ) : visibleItems.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-[#CFD8DC] bg-white p-8 text-center text-xs text-[#607D8B] dark:border-white/15 dark:bg-[#161925] dark:text-[#8F93A2]">
+          {isFiltered
+            ? 'No matching items found.'
+            : `No ${title.toLowerCase()} items yet. Click "Add New" to create your first one.`}
+        </div>
       ) : (
         <div className="space-y-2">
-          {items.map((item, idx) => (
-            <div
-              key={item.id}
-              className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#CFD8DC] bg-white px-4 py-3 text-xs transition dark:border-[#82AAFF]/15 dark:bg-[#161925] ${
-                item.isVisible ? '' : 'opacity-55'
-              }`}
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate font-semibold text-[#37474F] dark:text-white">
-                    {item[titleKey]}
-                  </span>
-                  {badgeKey && item[badgeKey] && (
-                    <span className="rounded border border-[#CFD8DC] bg-[#FAFAFA] px-1.5 py-0.5 text-[10px] text-[#00897B] dark:border-white/10 dark:bg-[#0F111A] dark:text-[#80CBC4]">
-                      {item[badgeKey]}
+          {visibleItems.map((item, idx) => {
+            const thumb = getItemThumbnail(item)
+            const showThumb = thumb && !brokenThumbs[item.id]
+            const isDragging = dragIndex === idx
+            const isDropTarget =
+              dropIndex === idx && dragIndex !== null && dragIndex !== idx
+            const badgeText =
+              badgeKey && item[badgeKey]
+                ? getOptionLabel(fields, badgeKey, item[badgeKey])
+                : ''
+
+            return (
+              <div
+                key={item.id}
+                draggable={!isFiltered}
+                onDragStart={(e) => handleDragStart(e, idx)}
+                onDragOver={(e) => handleDragOver(e, idx)}
+                onDragLeave={() => {
+                  if (dropIndex === idx) setDropIndex(null)
+                }}
+                onDrop={(e) => handleDropRow(e, idx)}
+                onDragEnd={handleDragEnd}
+                className={`relative flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white px-3.5 py-3 text-xs transition dark:bg-[#161925] ${
+                  isDropTarget
+                    ? 'border-[#009688] ring-2 ring-[#009688]/25 dark:border-[#80CBC4] dark:ring-[#80CBC4]/25'
+                    : 'border-[#CFD8DC] dark:border-[#82AAFF]/15'
+                } ${item.isVisible ? '' : 'opacity-55'} ${
+                  isDragging ? 'opacity-40' : ''
+                }`}
+              >
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  {!isFiltered && (
+                    <span
+                      title="Drag to reorder"
+                      className="hidden cursor-grab text-[#90A4AE] active:cursor-grabbing sm:inline-flex dark:text-[#676E95]"
+                    >
+                      <GripVertical className="h-4 w-4" />
                     </span>
                   )}
-                </div>
-                {subtitleKey && item[subtitleKey] && (
-                  <p className="mt-0.5 truncate text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
-                    {item[subtitleKey]}
-                  </p>
-                )}
-              </div>
 
-              <div className="flex shrink-0 items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => handleMove(idx, -1)}
-                  disabled={idx === 0}
-                  aria-label="Move up"
-                  className="cursor-pointer rounded border border-[#CFD8DC] p-1.5 disabled:opacity-30 dark:border-white/10"
-                >
-                  <ArrowUp className="h-3 w-3" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleMove(idx, 1)}
-                  disabled={idx === items.length - 1}
-                  aria-label="Move down"
-                  className="cursor-pointer rounded border border-[#CFD8DC] p-1.5 disabled:opacity-30 dark:border-white/10"
-                >
-                  <ArrowDown className="h-3 w-3" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleToggleVisible(item)}
-                  aria-label="Toggle visibility"
-                  className="cursor-pointer rounded border border-[#CFD8DC] p-1.5 dark:border-white/10"
-                >
-                  {item.isVisible ? (
-                    <Eye className="h-3 w-3 text-[#00897B]" />
-                  ) : (
-                    <EyeOff className="h-3 w-3" />
+                  {showThumb && (
+                    <img
+                      src={thumb}
+                      alt={item[titleKey] || 'Preview'}
+                      onError={() =>
+                        setBrokenThumbs((prev) => ({ ...prev, [item.id]: true }))
+                      }
+                      className="h-10 w-10 shrink-0 rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] object-cover dark:border-white/10 dark:bg-[#0F111A]"
+                    />
                   )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openEdit(item)}
-                  aria-label="Edit"
-                  className="cursor-pointer rounded border border-[#CFD8DC] p-1.5 hover:border-[#1E88E5] hover:text-[#1E88E5] dark:border-white/10"
-                >
-                  <Pencil className="h-3 w-3" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(item.id)}
-                  aria-label="Delete"
-                  className="cursor-pointer rounded border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50 dark:border-rose-500/30 dark:text-rose-400"
-                >
-                  <Trash2 className="h-3 w-3" />
-                </button>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="truncate font-semibold text-[#37474F] dark:text-white">
+                        {item[titleKey]}
+                      </span>
+                      {badgeText && (
+                        <span className="rounded border border-[#CFD8DC] bg-[#FAFAFA] px-1.5 py-0.5 text-[10px] text-[#00897B] dark:border-white/10 dark:bg-[#0F111A] dark:text-[#80CBC4]">
+                          {badgeText}
+                        </span>
+                      )}
+                      {item.featured && (
+                        <span className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+                          Featured
+                        </span>
+                      )}
+                    </div>
+                    {subtitleKey && item[subtitleKey] && (
+                      <p className="mt-0.5 truncate text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
+                        {item[subtitleKey]}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => handleMove(idx, -1)}
+                    disabled={isFiltered || idx === 0}
+                    aria-label="Move up"
+                    className="cursor-pointer rounded border border-[#CFD8DC] p-1.5 disabled:opacity-30 dark:border-white/10"
+                  >
+                    <ArrowUp className="h-3 w-3" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleMove(idx, 1)}
+                    disabled={isFiltered || idx === visibleItems.length - 1}
+                    aria-label="Move down"
+                    className="cursor-pointer rounded border border-[#CFD8DC] p-1.5 disabled:opacity-30 dark:border-white/10"
+                  >
+                    <ArrowDown className="h-3 w-3" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleVisible(item)}
+                    aria-label={item.isVisible ? 'Hide item' : 'Show item'}
+                    title={item.isVisible ? 'Visible on site' : 'Hidden from site'}
+                    className="cursor-pointer rounded border border-[#CFD8DC] p-1.5 dark:border-white/10"
+                  >
+                    {item.isVisible ? (
+                      <Eye className="h-3 w-3 text-[#00897B]" />
+                    ) : (
+                      <EyeOff className="h-3 w-3" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEdit(item)}
+                    aria-label="Edit"
+                    className="cursor-pointer rounded border border-[#CFD8DC] p-1.5 hover:border-[#1E88E5] hover:text-[#1E88E5] dark:border-white/10"
+                  >
+                    <Pencil className="h-3 w-3" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmItem(item)}
+                    aria-label="Delete"
+                    className="cursor-pointer rounded border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50 dark:border-rose-500/30 dark:text-rose-400"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
 
@@ -293,20 +557,21 @@ export function ResourceEditor({
             className="flex max-h-[88dvh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-[#CFD8DC] bg-white shadow-2xl dark:border-[#82AAFF]/25 dark:bg-[#161925]"
           >
             <div className="flex items-center justify-between border-b border-[#CFD8DC] px-5 py-3.5 dark:border-white/10">
-              <h3 className="text-xs font-bold uppercase tracking-wider">
+              <h3 className="text-xs font-bold tracking-wider uppercase">
                 {editing.id === null ? `New ${title}` : `Edit ${title}`}
               </h3>
               <button
                 type="button"
                 onClick={() => setEditing(null)}
+                aria-label="Close modal"
                 className="cursor-pointer rounded p-1 hover:bg-slate-100 dark:hover:bg-white/10"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="space-y-3 overflow-y-auto p-5">
-              {fields.map((field) => {
+            <div className="space-y-3.5 overflow-y-auto p-5">
+              {editableFields.map((field) => {
                 const value = editing.values[field.name]
                 const setVal = (v) =>
                   setEditing((prev) => ({
@@ -325,6 +590,32 @@ export function ResourceEditor({
                       />
                       <span>{field.label}</span>
                     </label>
+                  )
+                }
+
+                if (field.type === 'media') {
+                  return (
+                    <MediaUploadField
+                      key={field.name}
+                      label={field.label}
+                      value={value}
+                      onChange={setVal}
+                      accept={field.accept}
+                      kind={field.kind || 'image'}
+                      helperText={field.helperText}
+                    />
+                  )
+                }
+
+                if (field.type === 'screenshots') {
+                  return (
+                    <ScreenshotsEditor
+                      key={field.name}
+                      label={field.label}
+                      value={value}
+                      onChange={setVal}
+                      helperText={field.helperText}
+                    />
                   )
                 }
 
@@ -347,11 +638,14 @@ export function ResourceEditor({
                         onChange={(e) => setVal(e.target.value)}
                         className="w-full rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] px-3 py-2 text-xs focus:border-[#009688] focus:outline-none dark:border-white/15 dark:bg-[#0F111A]"
                       >
-                        {field.options.map((opt) => (
-                          <option key={opt} value={opt}>
-                            {opt}
-                          </option>
-                        ))}
+                        {(field.options || []).map((rawOpt) => {
+                          const opt = normalizeOption(rawOpt)
+                          return (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          )
+                        })}
                       </select>
                     ) : (
                       <input
@@ -362,6 +656,11 @@ export function ResourceEditor({
                         required={field.required}
                         className="w-full rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] px-3 py-2 text-xs focus:border-[#009688] focus:outline-none dark:border-white/15 dark:bg-[#0F111A]"
                       />
+                    )}
+                    {field.helperText && (
+                      <p className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
+                        {field.helperText}
+                      </p>
                     )}
                   </label>
                 )
@@ -379,7 +678,7 @@ export function ResourceEditor({
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#009688] px-4 py-2 text-xs font-semibold text-white dark:bg-[#80CBC4] dark:text-[#0F111A]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#009688] px-4 py-2 text-xs font-semibold text-white disabled:opacity-60 dark:bg-[#80CBC4] dark:text-[#0F111A]"
               >
                 <Save className="h-3.5 w-3.5" />
                 <span>{saving ? 'Saving...' : 'Save'}</span>
@@ -388,6 +687,22 @@ export function ResourceEditor({
           </form>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(confirmItem)}
+        title={`Delete ${title.toLowerCase()}?`}
+        description={
+          confirmItem
+            ? `"${confirmItem[titleKey] || 'This item'}" will be permanently removed.`
+            : 'This action cannot be undone.'
+        }
+        confirmLabel="Delete"
+        loading={deleting}
+        onCancel={() => setConfirmItem(null)}
+        onConfirm={handleConfirmDelete}
+      />
+
+      <ToastBar toast={toast} onDismiss={() => setToast(null)} />
     </div>
   )
 }

@@ -12,12 +12,14 @@ import publicRouter from './routes/public.js'
 import themeRouter from './routes/theme.js'
 import adminRouter from './routes/admin.js'
 import syncRouter from './routes/sync.js'
+import uploadRouter, { UPLOADS_DIR } from './routes/upload.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT_DIR = path.join(__dirname, '..')
 const DIST_DIR = path.join(ROOT_DIR, 'dist')
 
 seedDatabase()
+fs.mkdirSync(UPLOADS_DIR, { recursive: true })
 
 const app = express()
 app.disable('x-powered-by')
@@ -38,6 +40,17 @@ app.use((_req, res, next) => {
 })
 
 app.use(cookieParser())
+// Serve uploaded media safely with nosniff
+app.use(
+  '/uploads',
+  (_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    next()
+  },
+  express.static(UPLOADS_DIR, { index: false, dotfiles: 'ignore' })
+)
+// Mount upload router BEFORE global 100kb express.json() so binary uploads up to 5MB succeed
+app.use('/api/admin', requireSameOrigin, uploadRouter)
 // Tight global body limit; raise only on the authenticated LinkedIn import route
 app.use('/api/admin/sync/import/linkedin', express.json({ limit: '1mb' }))
 app.use(express.json({ limit: '100kb' }))
@@ -55,6 +68,7 @@ app.get('/api/admin/overview', requireAuth, (req, res) => {
     projects: db.prepare('SELECT COUNT(*) AS c FROM projects').get().c,
     certificates: db.prepare('SELECT COUNT(*) AS c FROM certificates').get().c,
     skills: db.prepare('SELECT COUNT(*) AS c FROM skills').get().c,
+    skillCategories: db.prepare('SELECT COUNT(*) AS c FROM skill_categories').get().c,
     experience: db
       .prepare("SELECT COUNT(*) AS c FROM timeline_items WHERE kind = 'experience'")
       .get().c,
@@ -62,6 +76,8 @@ app.get('/api/admin/overview', requireAuth, (req, res) => {
       .prepare("SELECT COUNT(*) AS c FROM timeline_items WHERE kind = 'education'")
       .get().c,
     notes: db.prepare('SELECT COUNT(*) AS c FROM notes').get().c,
+    languages: db.prepare('SELECT COUNT(*) AS c FROM languages').get().c,
+    stats: db.prepare('SELECT COUNT(*) AS c FROM stats').get().c,
     pendingSuggestions: db
       .prepare("SELECT COUNT(*) AS c FROM suggestions WHERE status = 'pending'")
       .get().c,
@@ -72,7 +88,7 @@ app.get('/api/admin/overview', requireAuth, (req, res) => {
 if (fs.existsSync(DIST_DIR)) {
   app.use(express.static(DIST_DIR))
   app.get('/{*splat}', (req, res, next) => {
-    if (req.path.startsWith('/api')) {
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
       next()
       return
     }

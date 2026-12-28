@@ -91,11 +91,14 @@ router.put('/profile', (req, res) => {
 const REORDER_TABLES = {
   socials: 'social_links',
   'skill-categories': 'skill_categories',
+  skill_categories: 'skill_categories',
   skills: 'skills',
   timeline: 'timeline_items',
   projects: 'projects',
   certificates: 'certificates',
   notes: 'notes',
+  languages: 'languages',
+  stats: 'stats',
 }
 
 router.post('/reorder', (req, res) => {
@@ -165,7 +168,7 @@ router.delete('/socials/:id', (req, res) => {
 })
 
 // ── Skill Categories & Skills ──────────────────────────────────
-router.get('/skill-categories', (_req, res) => {
+router.get(['/skill-categories', '/skill_categories'], (_req, res) => {
   const rows = getDb()
     .prepare('SELECT * FROM skill_categories ORDER BY sort_order ASC')
     .all()
@@ -173,10 +176,52 @@ router.get('/skill-categories', (_req, res) => {
       id: r.id,
       title: r.title,
       description: r.description,
+      accentGradient: r.accent_gradient || '',
+      iconKey: r.icon_key || 'layers',
       isVisible: Boolean(r.is_visible),
       sortOrder: r.sort_order,
     }))
   res.json({ items: rows })
+})
+
+router.post(['/skill-categories', '/skill_categories'], (req, res) => {
+  const db = getDb()
+  const b = req.body || {}
+  const id = b.id || makeId('cat', b.title)
+  const order = db.prepare('SELECT COUNT(*) AS c FROM skill_categories').get().c
+  db.prepare(
+    'INSERT INTO skill_categories (id, title, description, accent_gradient, icon_key, is_visible, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)'
+  ).run(
+    id,
+    b.title || '',
+    b.description || '',
+    b.accentGradient || '',
+    b.iconKey || 'layers',
+    b.isVisible === false ? 0 : 1,
+    order
+  )
+  res.status(201).json({ ok: true, id })
+})
+
+router.put(['/skill-categories/:id', '/skill_categories/:id'], (req, res) => {
+  const db = getDb()
+  const b = req.body || {}
+  db.prepare(
+    'UPDATE skill_categories SET title = ?, description = ?, accent_gradient = ?, icon_key = ?, is_visible = ? WHERE id = ?'
+  ).run(
+    b.title || '',
+    b.description || '',
+    b.accentGradient || '',
+    b.iconKey || 'layers',
+    b.isVisible === false ? 0 : 1,
+    req.params.id
+  )
+  res.json({ ok: true })
+})
+
+router.delete(['/skill-categories/:id', '/skill_categories/:id'], (req, res) => {
+  getDb().prepare('DELETE FROM skill_categories WHERE id = ?').run(req.params.id)
+  res.json({ ok: true })
 })
 
 router.get('/skills', (_req, res) => {
@@ -332,6 +377,7 @@ router.get('/projects', (_req, res) => {
       techStack: safeJsonParse(r.tech_stack_json, []),
       liveUrl: r.live_url,
       repoUrl: r.repo_url,
+      coverImage: r.cover_image || '',
       screenshots: safeJsonParse(r.screenshots_json, []),
       featured: Boolean(r.featured),
       isVisible: Boolean(r.is_visible),
@@ -348,9 +394,9 @@ router.post('/projects', (req, res) => {
   db.prepare(`
     INSERT INTO projects (
       id, slug, title, category, short_description, description,
-      highlights_json, tech_stack_json, live_url, repo_url,
+      highlights_json, tech_stack_json, live_url, repo_url, cover_image,
       screenshots_json, thumbnail_preset_json, featured, is_visible, sort_order
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     id,
     slugify(b.slug || b.title || id),
@@ -362,6 +408,7 @@ router.post('/projects', (req, res) => {
     JSON.stringify(Array.isArray(b.techStack) ? b.techStack : []),
     b.liveUrl || '',
     b.repoUrl || '',
+    String(b.coverImage || ''),
     JSON.stringify(Array.isArray(b.screenshots) ? b.screenshots : []),
     JSON.stringify(
       b.thumbnailPreset || {
@@ -383,7 +430,7 @@ router.put('/projects/:id', (req, res) => {
     UPDATE projects SET
       title = ?, category = ?, short_description = ?, description = ?,
       highlights_json = ?, tech_stack_json = ?, live_url = ?, repo_url = ?,
-      featured = ?, is_visible = ?
+      cover_image = ?, featured = ?, is_visible = ?
     WHERE id = ?
   `).run(
     b.title || '',
@@ -394,6 +441,7 @@ router.put('/projects/:id', (req, res) => {
     JSON.stringify(Array.isArray(b.techStack) ? b.techStack : []),
     b.liveUrl || '',
     b.repoUrl || '',
+    String(b.coverImage || ''),
     b.featured ? 1 : 0,
     b.isVisible === false ? 0 : 1,
     req.params.id
@@ -508,6 +556,7 @@ router.get('/notes', (_req, res) => {
       tags: safeJsonParse(r.tags_json, []),
       summary: r.summary,
       content: safeJsonParse(r.content_json, []),
+      coverImage: r.cover_image || '',
       isVisible: Boolean(r.is_visible),
       sortOrder: r.sort_order,
     }))
@@ -522,8 +571,8 @@ router.post('/notes', (req, res) => {
   const order = db.prepare('SELECT COUNT(*) AS c FROM notes').get().c
   db.prepare(`
     INSERT INTO notes (
-      id, slug, title, date, read_time, tags_json, summary, content_json, is_visible, sort_order
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      id, slug, title, date, read_time, tags_json, summary, content_json, cover_image, is_visible, sort_order
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     id,
     slug,
@@ -533,6 +582,7 @@ router.post('/notes', (req, res) => {
     JSON.stringify(Array.isArray(b.tags) ? b.tags : []),
     b.summary || '',
     JSON.stringify(Array.isArray(b.content) ? b.content : []),
+    String(b.coverImage || ''),
     b.isVisible === false ? 0 : 1,
     order
   )
@@ -545,7 +595,7 @@ router.put('/notes/:id', (req, res) => {
   db.prepare(`
     UPDATE notes SET
       slug = ?, title = ?, date = ?, read_time = ?, tags_json = ?,
-      summary = ?, content_json = ?, is_visible = ?
+      summary = ?, content_json = ?, cover_image = ?, is_visible = ?
     WHERE id = ?
   `).run(
     slugify(b.slug || b.title || req.params.id),
@@ -555,6 +605,7 @@ router.put('/notes/:id', (req, res) => {
     JSON.stringify(Array.isArray(b.tags) ? b.tags : []),
     b.summary || '',
     JSON.stringify(Array.isArray(b.content) ? b.content : []),
+    String(b.coverImage || ''),
     b.isVisible === false ? 0 : 1,
     req.params.id
   )
@@ -563,6 +614,87 @@ router.put('/notes/:id', (req, res) => {
 
 router.delete('/notes/:id', (req, res) => {
   getDb().prepare('DELETE FROM notes WHERE id = ?').run(req.params.id)
+  res.json({ ok: true })
+})
+
+// ── Languages ──────────────────────────────────────────────────
+router.get('/languages', (_req, res) => {
+  const rows = getDb()
+    .prepare('SELECT * FROM languages ORDER BY sort_order ASC')
+    .all()
+    .map((r) => ({
+      id: r.id,
+      name: r.name,
+      level: r.level,
+      isVisible: Boolean(r.is_visible),
+      sortOrder: r.sort_order,
+    }))
+  res.json({ items: rows })
+})
+
+router.post('/languages', (req, res) => {
+  const db = getDb()
+  const b = req.body || {}
+  const id = b.id || makeId('lang', b.name)
+  const order = db.prepare('SELECT COUNT(*) AS c FROM languages').get().c
+  db.prepare(
+    'INSERT INTO languages (id, name, level, is_visible, sort_order) VALUES (?, ?, ?, ?, ?)'
+  ).run(id, b.name || '', b.level || 'Fluent', b.isVisible === false ? 0 : 1, order)
+  res.status(201).json({ ok: true, id })
+})
+
+router.put('/languages/:id', (req, res) => {
+  const db = getDb()
+  const b = req.body || {}
+  db.prepare(
+    'UPDATE languages SET name = ?, level = ?, is_visible = ? WHERE id = ?'
+  ).run(b.name || '', b.level || 'Fluent', b.isVisible === false ? 0 : 1, req.params.id)
+  res.json({ ok: true })
+})
+
+router.delete('/languages/:id', (req, res) => {
+  getDb().prepare('DELETE FROM languages WHERE id = ?').run(req.params.id)
+  res.json({ ok: true })
+})
+
+// ── Stats ──────────────────────────────────────────────────────
+router.get('/stats', (_req, res) => {
+  const rows = getDb()
+    .prepare('SELECT * FROM stats ORDER BY sort_order ASC')
+    .all()
+    .map((r) => ({
+      id: r.id,
+      value: r.value,
+      label: r.label,
+      detail: r.detail || '',
+      isVisible: Boolean(r.is_visible),
+      sortOrder: r.sort_order,
+    }))
+  res.json({ items: rows })
+})
+
+router.post('/stats', (req, res) => {
+  const db = getDb()
+  const b = req.body || {}
+  const id = b.id || makeId('stat', b.label || b.value)
+  const order = db.prepare('SELECT COUNT(*) AS c FROM stats').get().c
+  db.prepare(
+    'INSERT INTO stats (id, value, label, detail, is_visible, sort_order) VALUES (?, ?, ?, ?, ?, ?)'
+  ).run(id, b.value || '', b.label || '', b.detail || '', b.isVisible === false ? 0 : 1, order)
+  res.status(201).json({ ok: true, id })
+})
+
+router.put('/stats/:id', (req, res) => {
+  const db = getDb()
+  const b = req.body || {}
+  db.prepare(
+    'UPDATE stats SET value = ?, label = ?, detail = ?, is_visible = ? WHERE id = ?'
+  ).run(b.value || '', b.label || '', b.detail || '', b.isVisible === false ? 0 : 1, req.params.id)
+  res.json({ ok: true })
+})
+
+router.delete('/stats/:id', (req, res) => {
+  getDb().prepare('DELETE FROM stats WHERE id = ?').run(req.params.id)
   res.json({ ok: true })
 })
 

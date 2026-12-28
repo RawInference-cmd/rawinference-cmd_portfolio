@@ -1,14 +1,6 @@
 import heroAvatar from '../assets/hero-avatar.webp'
-import {
-  certificates as defaultCertificates,
-  experience as defaultExperience,
-  languages as defaultLanguages,
-  profile as defaultProfile,
-  projects as defaultProjects,
-  skillCategories as defaultSkillCategories,
-  socialLinks as defaultSocialLinks,
-  stats as defaultStats,
-} from '../data/portfolioData'
+import { usePortfolio } from '../lib/PortfolioContext'
+import { safeUrl } from '../lib/url'
 
 function formatShortUrl(url) {
   if (!url || typeof url !== 'string') return ''
@@ -52,15 +44,18 @@ function SectionHeading({ index, title }) {
 }
 
 export function PrintableCv() {
-  const profile = defaultProfile
-  const stats = defaultStats
-  const experience = defaultExperience
-  const projects = defaultProjects
-  const skillCategories = defaultSkillCategories
-  const certificates = defaultCertificates
-  const languages = defaultLanguages
-  const socialLinks = defaultSocialLinks
+  const {
+    profile,
+    stats,
+    experience,
+    projects,
+    skillCategories,
+    certificates,
+    languages,
+    socialLinks,
+  } = usePortfolio()
 
+  const avatarSrc = safeUrl(profile.avatarUrl) || heroAvatar
   const githubDisplay = formatShortUrl(profile.github)
 
   return (
@@ -75,7 +70,7 @@ export function PrintableCv() {
           <header className="flex items-center justify-between gap-4 border-b-2 border-[#00796B] pb-3.5">
             <div className="flex min-w-0 items-center gap-3.5">
               <img
-                src={heroAvatar}
+                src={avatarSrc}
                 alt={`${profile.name} portrait`}
                 className="h-[68px] w-[68px] shrink-0 rounded-xl border border-slate-300 object-cover object-top"
               />
@@ -106,7 +101,7 @@ export function PrintableCv() {
                 <a href={`mailto:${profile.email}`}>{profile.email}</a>
               </div>
               <div>
-                <a href={profile.github}>{githubDisplay}</a>
+                <a href={safeUrl(profile.github) || '#'}>{githubDisplay}</a>
               </div>
               <div className="text-slate-500">
                 Brand: {profile.brand} ({profile.legacyHandle})

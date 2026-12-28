@@ -119,6 +119,7 @@ router.get('/portfolio', (_req, res) => {
       techStack: safeJsonParse(p.tech_stack_json, []),
       liveUrl: p.live_url,
       repoUrl: p.repo_url,
+      coverImage: p.cover_image || '',
       screenshots: safeJsonParse(p.screenshots_json, []),
       thumbnailPreset: safeJsonParse(p.thumbnail_preset_json, {}),
       featured: Boolean(p.featured),
@@ -155,6 +156,26 @@ router.get('/portfolio', (_req, res) => {
       tags: safeJsonParse(n.tags_json, []),
       summary: n.summary,
       content: safeJsonParse(n.content_json, []),
+      coverImage: n.cover_image || '',
+    }))
+
+  const languages = db
+    .prepare('SELECT * FROM languages WHERE is_visible = 1 ORDER BY sort_order ASC')
+    .all()
+    .map((l) => ({
+      id: l.id,
+      name: l.name,
+      level: l.level,
+    }))
+
+  const stats = db
+    .prepare('SELECT * FROM stats WHERE is_visible = 1 ORDER BY sort_order ASC')
+    .all()
+    .map((s) => ({
+      id: s.id,
+      value: s.value,
+      label: s.label,
+      detail: s.detail || '',
     }))
 
   const themeRow = db
@@ -181,6 +202,8 @@ router.get('/portfolio', (_req, res) => {
     projects,
     certificates,
     notes,
+    languages,
+    stats,
     theme,
   })
 })

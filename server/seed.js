@@ -2,11 +2,13 @@ import { getDb } from './db.js'
 import {
   certificates,
   experience,
+  languages,
   notes,
   profile,
   projects,
   skillCategories,
   socialLinks,
+  stats,
 } from '../src/data/portfolioData.js'
 
 export const DEFAULT_THEME_CONFIG = {
@@ -48,6 +50,50 @@ const DEFAULT_SYNC_SOURCES = [
   { platform: 'linkedin', profile_url: '' },
 ]
 
+function seedLanguagesAndStatsIfEmpty(db) {
+  let seededExtras = false
+
+  const langCount = db.prepare('SELECT COUNT(*) AS c FROM languages').get().c
+  if (langCount === 0 && Array.isArray(languages) && languages.length > 0) {
+    const insertLang = db.prepare(`
+      INSERT OR REPLACE INTO languages (id, name, level, is_visible, sort_order)
+      VALUES (?, ?, ?, 1, ?)
+    `)
+    languages.forEach((l, idx) => {
+      const id =
+        l.id ||
+        String(l.name || `lang-${idx}`)
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+      insertLang.run(id, l.name, l.level || 'Fluent', idx)
+    })
+    seededExtras = true
+  }
+
+  const statCount = db.prepare('SELECT COUNT(*) AS c FROM stats').get().c
+  if (statCount === 0 && Array.isArray(stats) && stats.length > 0) {
+    const insertStat = db.prepare(`
+      INSERT OR REPLACE INTO stats (id, value, label, detail, is_visible, sort_order)
+      VALUES (?, ?, ?, ?, 1, ?)
+    `)
+    stats.forEach((s, idx) => {
+      const id =
+        s.id ||
+        String(s.label || `stat-${idx}`)
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+      insertStat.run(id, s.value, s.label, s.detail || '', idx)
+    })
+    seededExtras = true
+  }
+
+  return seededExtras
+}
+
 export function seedDatabase() {
   const db = getDb()
   const alreadySeeded = db
@@ -55,7 +101,8 @@ export function seedDatabase() {
     .get('seeded_v1')
 
   if (alreadySeeded) {
-    return { seeded: false }
+    const seededExtras = seedLanguagesAndStatsIfEmpty(db)
+    return { seeded: false, seededExtras }
   }
 
   db.exec('BEGIN')
@@ -250,6 +297,7 @@ export function seedDatabase() {
       'seeded_v1',
       new Date().toISOString()
     )
+    seedLanguagesAndStatsIfEmpty(db)
     db.exec('COMMIT')
     return { seeded: true }
   } catch (err) {

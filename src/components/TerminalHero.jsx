@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
+import { FileDown } from 'lucide-react'
 import heroAvatar from '../assets/hero-avatar.webp'
-import { profile, stats, languages } from '../data/portfolioData'
+import { usePortfolio } from '../lib/PortfolioContext'
+import { safeUrl } from '../lib/url'
 import {
   CliCommandHeader,
   ScrambleText,
@@ -116,9 +118,12 @@ const PALETTE_SWATCHES = [
 ]
 
 export function TerminalHero({ isDark = true }) {
+  const { profile, stats, languages } = usePortfolio()
   const prefersReducedMotion = usePrefersReducedMotion()
   const experienceStat = stats.find((item) => item.id === 'experience')
   const badgeStat = stats.find((item) => item.id === 'badges')
+  const avatarSrc = safeUrl(profile.avatarUrl) || heroAvatar
+  const resumeUrl = safeUrl(profile.resumeUrl)
 
   const neofetchSpecs = [
     { key: 'user', value: profile.name },
@@ -282,7 +287,7 @@ export function TerminalHero({ isDark = true }) {
               <div className="relative z-10 overflow-hidden rounded-md border border-slate-300/90 bg-white/95 p-1.5 dark:border-emerald-500/25 dark:bg-[#0B0F15]/95">
                 <div className="aspect-square w-full overflow-hidden rounded-sm bg-slate-200 dark:bg-slate-900">
                   <img
-                    src={heroAvatar}
+                    src={avatarSrc}
                     alt={`${profile.name} (${profile.handle})`}
                     className="h-full w-full object-cover object-center"
                   />
@@ -396,6 +401,19 @@ export function TerminalHero({ isDark = true }) {
             <p className="max-w-3xl border-l-2 border-emerald-500/50 pl-4 font-sans text-sm leading-relaxed text-slate-700 sm:text-[15px] dark:text-slate-300">
               {profile.summary}
             </p>
+            {resumeUrl && (
+              <div className="no-print pt-2">
+                <a
+                  href={resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded border border-emerald-500/50 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-500/20 dark:border-emerald-400/45 dark:bg-emerald-400/10 dark:text-emerald-300 dark:hover:bg-emerald-400/20"
+                >
+                  <FileDown className="h-3.5 w-3.5" />
+                  <span>download ./resume.pdf</span>
+                </a>
+              </div>
+            )}
           </div>
         </div>
       </motion.div>

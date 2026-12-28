@@ -26,17 +26,9 @@ import {
   TypewriterText,
 } from './CliMotion'
 import { MaterialFileIcon } from './MaterialFileIcon'
+import { usePortfolio } from '../lib/PortfolioContext'
+import { safeUrl } from '../lib/url'
 import { trackEvent } from '../utils/analytics'
-import {
-  profile,
-  experience,
-  skillCategories,
-  projectCategories,
-  projects,
-  certificates,
-  notes,
-  socialLinks,
-} from '../data/portfolioData'
 
 const COMMIT_HASHES = ['f3a9c1b', '8d2e74a', '3b6f10c', 'e41c88d', '7a0b52f']
 
@@ -70,7 +62,12 @@ const INITIAL_FORM = {
 const EMAIL_ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT || ''
 
 function ProjectGallery({ project }) {
-  const shots = Array.isArray(project.screenshots) ? project.screenshots : []
+  const shots = Array.isArray(project.screenshots)
+    ? project.screenshots
+        .map((shot) => ({ ...shot, safeSrc: safeUrl(shot?.src) }))
+        .filter((shot) => shot.safeSrc)
+    : []
+  const coverSrc = safeUrl(project.coverImage)
   const [index, setIndex] = useState(0)
   const total = shots.length
   const current = total > 0 ? shots[index % total] : null
@@ -89,6 +86,18 @@ function ProjectGallery({ project }) {
   }, [total])
 
   if (total === 0) {
+    if (coverSrc) {
+      return (
+        <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-[#CFD8DC] bg-slate-100 dark:border-[#82AAFF]/25 dark:bg-[#0F111A]">
+          <img
+            src={coverSrc}
+            alt={`${project.title} cover`}
+            className="h-full w-full object-cover"
+          />
+        </div>
+      )
+    }
+
     const preset = project.thumbnailPreset || {
       gradient: 'from-[#00897B] via-[#1E88E5] to-[#37474F]',
       label: 'PROJECT PREVIEW',
@@ -115,7 +124,7 @@ function ProjectGallery({ project }) {
               {project.title}
             </p>
             <p className="mt-1 font-sans text-xs text-white/85">
-              Drop screenshots into <code>portfolioData.js</code> to enable interactive gallery slides.
+              Upload a cover image or screenshots in Admin Panel to enable interactive gallery slides.
             </p>
           </div>
         </div>
@@ -127,7 +136,7 @@ function ProjectGallery({ project }) {
     <div className="space-y-2">
       <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-[#CFD8DC] bg-slate-100 dark:border-[#82AAFF]/25 dark:bg-[#0F111A]">
         <img
-          src={current.src}
+          src={current.safeSrc}
           alt={current.alt || `${project.title} screenshot ${index + 1}`}
           className="h-full w-full object-cover"
         />
@@ -295,6 +304,18 @@ function ModalShell({ open, onClose, title, subtitle, children }) {
 }
 
 export function TerminalBlocks() {
+  const {
+    profile,
+    experience,
+    education,
+    skillCategories,
+    projectCategories,
+    projects,
+    certificates,
+    notes,
+    socialLinks,
+  } = usePortfolio()
+
   const [activeCategory, setActiveCategory] = useState('All')
   const [selectedProject, setSelectedProject] = useState(null)
   const [selectedCert, setSelectedCert] = useState(null)
@@ -308,12 +329,12 @@ export function TerminalBlocks() {
       for (const tag of note.tags || []) tags.add(tag)
     }
     return Array.from(tags)
-  }, [])
+  }, [notes])
 
   const filteredNotes = useMemo(() => {
     if (activeNoteTag === 'All') return notes
     return notes.filter((note) => note.tags?.includes(activeNoteTag))
-  }, [activeNoteTag])
+  }, [activeNoteTag, notes])
 
   const [formData, setFormData] = useState(INITIAL_FORM)
   const [formErrors, setFormErrors] = useState({})
@@ -325,7 +346,7 @@ export function TerminalBlocks() {
   const filteredProjects = useMemo(() => {
     if (activeCategory === 'All') return projects
     return projects.filter((project) => project.category === activeCategory)
-  }, [activeCategory])
+  }, [activeCategory, projects])
 
   const handleCopyEmail = async () => {
     try {
@@ -521,6 +542,42 @@ export function TerminalBlocks() {
               )
             })}
           </ol>
+
+          {education.length > 0 && (
+            <div className="mt-6 border-t border-dashed border-slate-200 pt-5 dark:border-white/10">
+              <div className="mb-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                <span className="font-semibold text-sky-700 dark:text-sky-400">
+                  ## education
+                </span>
+                <span>{education.length} {education.length === 1 ? 'entry' : 'entries'}</span>
+              </div>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {education.map((item) => (
+                  <div
+                    key={item.id}
+                    className="print-avoid-break rounded-md border border-slate-200/80 bg-slate-50/60 p-3.5 dark:border-white/10 dark:bg-[#05070A]/70"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2 text-[11px]">
+                      <span className="font-semibold text-slate-900 dark:text-slate-50">
+                        {item.role}
+                      </span>
+                      <span className="text-slate-500 dark:text-slate-400">
+                        {item.period}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-sky-700 dark:text-sky-400">
+                      @ {item.organization}
+                    </p>
+                    {item.summary && (
+                      <p className="mt-1.5 font-sans text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                        {item.summary}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -662,7 +719,11 @@ export function TerminalBlocks() {
         {/* Directory / Card Grid */}
         <div className="grid grid-cols-1 gap-4 p-4 sm:p-6 md:grid-cols-2">
           <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project) => (
+            {filteredProjects.map((project) => {
+              const coverSrc = safeUrl(project.coverImage)
+              const liveHref = safeUrl(project.liveUrl)
+              const repoHref = safeUrl(project.repoUrl)
+              return (
               <motion.article
                 key={project.id}
                 layout
@@ -673,6 +734,16 @@ export function TerminalBlocks() {
                 className="print-avoid-break group flex flex-col justify-between rounded-md border border-slate-200/85 bg-slate-50/60 p-4 transition-colors hover:border-emerald-500/50 dark:border-white/10 dark:bg-[#05070A]/70 dark:hover:border-emerald-400/45"
               >
                 <div>
+                  {coverSrc && (
+                    <div className="mb-3 aspect-video w-full overflow-hidden rounded border border-slate-200/80 bg-slate-100 dark:border-white/10 dark:bg-[#0F111A]">
+                      <img
+                        src={coverSrc}
+                        alt={`${project.title} cover`}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                      />
+                    </div>
+                  )}
+
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                     <span className="text-emerald-700 dark:text-emerald-400">
                       drwxr-xr-x
@@ -698,7 +769,7 @@ export function TerminalBlocks() {
                   </p>
 
                   <div className="mt-3 flex flex-wrap gap-1.5">
-                    {project.techStack.map((tech) => (
+                    {(project.techStack || []).map((tech) => (
                       <span
                         key={tech}
                         className="rounded border border-slate-200 bg-white px-2 py-0.5 text-[10px] text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300"
@@ -723,28 +794,33 @@ export function TerminalBlocks() {
                     cat README.md
                   </button>
 
-                  <a
-                    href={project.liveUrl}
-                    target={project.liveUrl.startsWith('http') ? '_blank' : undefined}
-                    rel={project.liveUrl.startsWith('http') ? 'noreferrer' : undefined}
-                    className="inline-flex items-center gap-1 rounded border border-slate-300/80 px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:border-emerald-500/50 hover:text-emerald-600 dark:border-white/15 dark:text-slate-300 dark:hover:border-emerald-400/45 dark:hover:text-emerald-400"
-                  >
-                    <ExternalLink className="h-3 w-3" />
-                    Live
-                  </a>
+                  {liveHref && (
+                    <a
+                      href={liveHref}
+                      target={liveHref.startsWith('http') ? '_blank' : undefined}
+                      rel={liveHref.startsWith('http') ? 'noopener noreferrer' : undefined}
+                      className="inline-flex items-center gap-1 rounded border border-slate-300/80 px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:border-emerald-500/50 hover:text-emerald-600 dark:border-white/15 dark:text-slate-300 dark:hover:border-emerald-400/45 dark:hover:text-emerald-400"
+                    >
+                      <ExternalLink className="h-3 w-3" />
+                      Live
+                    </a>
+                  )}
 
-                  <a
-                    href={project.repoUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded border border-slate-300/80 px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:border-emerald-500/50 hover:text-emerald-600 dark:border-white/15 dark:text-slate-300 dark:hover:border-emerald-400/45 dark:hover:text-emerald-400"
-                  >
-                    <FaGithub className="h-3 w-3" />
-                    Code
-                  </a>
+                  {repoHref && (
+                    <a
+                      href={repoHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded border border-slate-300/80 px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:border-emerald-500/50 hover:text-emerald-600 dark:border-white/15 dark:text-slate-300 dark:hover:border-emerald-400/45 dark:hover:text-emerald-400"
+                    >
+                      <FaGithub className="h-3 w-3" />
+                      Code
+                    </a>
+                  )}
                 </div>
               </motion.article>
-            ))}
+              )
+            })}
           </AnimatePresence>
         </div>
       </section>
@@ -763,7 +839,9 @@ export function TerminalBlocks() {
         />
 
         <div className="grid grid-cols-1 gap-3.5 p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
-          {certificates.map((cert) => (
+          {certificates.map((cert) => {
+            const certImgSrc = safeUrl(cert.imageUrl)
+            return (
             <button
               key={cert.id}
               type="button"
@@ -774,6 +852,16 @@ export function TerminalBlocks() {
               className="print-avoid-break group flex flex-col justify-between rounded-md border border-slate-200/85 bg-slate-50/60 p-4 text-left transition-all hover:border-emerald-500/55 dark:border-white/10 dark:bg-[#05070A]/70 dark:hover:border-emerald-400/50"
             >
               <div>
+                {certImgSrc && (
+                  <div className="mb-3 aspect-[16/9] w-full overflow-hidden rounded border border-slate-200/80 bg-white dark:border-white/10 dark:bg-[#0F111A]">
+                    <img
+                      src={certImgSrc}
+                      alt={`${cert.title} badge`}
+                      className="h-full w-full object-contain p-1.5"
+                    />
+                  </div>
+                )}
+
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/12 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-400/40 dark:text-emerald-300">
                     <ShieldCheck className="h-3 w-3" />
@@ -800,7 +888,8 @@ export function TerminalBlocks() {
                 </span>
               </div>
             </button>
-          ))}
+            )
+          })}
         </div>
       </section>
 
@@ -841,7 +930,9 @@ export function TerminalBlocks() {
         )}
 
         <div className="grid grid-cols-1 gap-3.5 p-4 sm:p-6">
-          {filteredNotes.map((note) => (
+          {filteredNotes.map((note) => {
+            const noteCoverSrc = safeUrl(note.coverImage)
+            return (
             <button
               key={note.slug}
               type="button"
@@ -851,6 +942,15 @@ export function TerminalBlocks() {
               }}
               className="group flex w-full cursor-pointer flex-col justify-between rounded-md border border-slate-200/80 bg-slate-50/60 p-4 text-left transition hover:border-[#1E88E5]/55 hover:bg-white dark:border-white/10 dark:bg-[#0F111A]/60 dark:hover:border-[#82AAFF]/50 dark:hover:bg-[#1E2233]/70"
             >
+              {noteCoverSrc && (
+                <div className="mb-3 aspect-[21/9] w-full overflow-hidden rounded border border-slate-200/80 bg-slate-100 dark:border-white/10 dark:bg-[#0B0F14]">
+                  <img
+                    src={noteCoverSrc}
+                    alt={`${note.title} cover`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              )}
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
                 <span className="font-medium text-[#1E88E5] dark:text-[#82AAFF]">
                   ./notes/{note.slug}.md
@@ -867,7 +967,7 @@ export function TerminalBlocks() {
               </p>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-2.5 text-[10px] dark:border-white/[0.08]">
                 <div className="flex flex-wrap gap-1.5">
-                  {note.tags.map((tag) => (
+                  {(note.tags || []).map((tag) => (
                     <span
                       key={tag}
                       className="rounded border border-slate-200 bg-white px-2 py-0.5 text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300"
@@ -881,7 +981,8 @@ export function TerminalBlocks() {
                 </span>
               </div>
             </button>
-          ))}
+            )
+          })}
         </div>
       </section>
 
@@ -894,12 +995,21 @@ export function TerminalBlocks() {
       >
         {selectedNote && (
           <article className="space-y-4">
+            {safeUrl(selectedNote.coverImage) && (
+              <div className="aspect-[21/9] w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-100 dark:border-white/10 dark:bg-[#05070A]">
+                <img
+                  src={safeUrl(selectedNote.coverImage)}
+                  alt={`${selectedNote.title} cover`}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            )}
             <div>
               <h3 className="font-mono text-base font-bold text-slate-900 dark:text-white sm:text-lg">
                 # {selectedNote.title}
               </h3>
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {selectedNote.tags.map((tag) => (
+                {(selectedNote.tags || []).map((tag) => (
                   <span
                     key={tag}
                     className="rounded border border-[#90CAF9]/70 bg-[#E3F2FD] px-2 py-0.5 text-[10px] font-medium text-[#1E88E5] dark:border-[#82AAFF]/30 dark:bg-[#82AAFF]/15 dark:text-[#82AAFF]"
@@ -910,7 +1020,7 @@ export function TerminalBlocks() {
               </div>
             </div>
             <div className="space-y-3 border-t border-slate-200/80 pt-4 font-sans text-sm leading-relaxed text-slate-700 dark:border-white/10 dark:text-slate-200">
-              {selectedNote.content.map((para, idx) => (
+              {(selectedNote.content || []).map((para, idx) => (
                 <p key={idx}>{para}</p>
               ))}
             </div>
@@ -1011,13 +1121,15 @@ export function TerminalBlocks() {
               <div className="flex flex-wrap gap-2">
                 {socialLinks.map((social) => {
                   const Icon = SOCIAL_ICON_MAP[social.iconKey] || FaGithub
-                  const isExternal = social.url.startsWith('http')
+                  const safeSocialUrl = safeUrl(social.url, { allowMailto: true })
+                  if (!safeSocialUrl) return null
+                  const isExternal = safeSocialUrl.startsWith('http')
                   return (
                     <a
                       key={social.id}
-                      href={social.url}
+                      href={safeSocialUrl}
                       target={isExternal ? '_blank' : undefined}
-                      rel={isExternal ? 'noreferrer' : undefined}
+                      rel={isExternal ? 'noopener noreferrer' : undefined}
                       className="inline-flex items-center gap-1.5 rounded border border-slate-300/80 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 transition hover:border-emerald-500/55 hover:text-emerald-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:border-emerald-400/50 dark:hover:text-emerald-400"
                     >
                       <Icon className="h-3.5 w-3.5" />
@@ -1233,24 +1345,28 @@ export function TerminalBlocks() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 border-t border-slate-200 pt-3.5 dark:border-white/10">
-              <a
-                href={selectedProject.liveUrl}
-                target={selectedProject.liveUrl.startsWith('http') ? '_blank' : undefined}
-                rel={selectedProject.liveUrl.startsWith('http') ? 'noreferrer' : undefined}
-                className="inline-flex items-center gap-1.5 rounded border border-emerald-600 bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500 dark:border-emerald-500 dark:bg-emerald-500 dark:text-[#05070A] dark:hover:bg-emerald-400"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                Open Live
-              </a>
-              <a
-                href={selectedProject.repoUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-emerald-500/60 hover:text-emerald-600 dark:border-white/15 dark:text-slate-200 dark:hover:border-emerald-400/50 dark:hover:text-emerald-400"
-              >
-                <FaGithub className="h-3.5 w-3.5" />
-                View Source
-              </a>
+              {safeUrl(selectedProject.liveUrl) && (
+                <a
+                  href={safeUrl(selectedProject.liveUrl)}
+                  target={safeUrl(selectedProject.liveUrl).startsWith('http') ? '_blank' : undefined}
+                  rel={safeUrl(selectedProject.liveUrl).startsWith('http') ? 'noopener noreferrer' : undefined}
+                  className="inline-flex items-center gap-1.5 rounded border border-emerald-600 bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500 dark:border-emerald-500 dark:bg-emerald-500 dark:text-[#05070A] dark:hover:bg-emerald-400"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Open Live
+                </a>
+              )}
+              {safeUrl(selectedProject.repoUrl) && (
+                <a
+                  href={safeUrl(selectedProject.repoUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-emerald-500/60 hover:text-emerald-600 dark:border-white/15 dark:text-slate-200 dark:hover:border-emerald-400/50 dark:hover:text-emerald-400"
+                >
+                  <FaGithub className="h-3.5 w-3.5" />
+                  View Source
+                </a>
+              )}
             </div>
           </div>
         )}
@@ -1265,6 +1381,16 @@ export function TerminalBlocks() {
       >
         {selectedCert && (
           <div className="space-y-4">
+            {safeUrl(selectedCert.imageUrl) && (
+              <div className="aspect-[16/9] max-h-60 w-full overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-white/10 dark:bg-[#05070A]">
+                <img
+                  src={safeUrl(selectedCert.imageUrl)}
+                  alt={`${selectedCert.title} badge`}
+                  className="h-full w-full object-contain p-2"
+                />
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/12 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-400/40 dark:text-emerald-300">
                 <ShieldCheck className="h-3.5 w-3.5" />
@@ -1307,15 +1433,17 @@ export function TerminalBlocks() {
             </div>
 
             <div className="flex items-center justify-end border-t border-slate-200 pt-3.5 dark:border-white/10">
-              <a
-                href={selectedCert.verifyUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded border border-emerald-600 bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500 dark:border-emerald-500 dark:bg-emerald-500 dark:text-[#05070A] dark:hover:bg-emerald-400"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                Verify Credential
-              </a>
+              {safeUrl(selectedCert.verifyUrl) && (
+                <a
+                  href={safeUrl(selectedCert.verifyUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded border border-emerald-600 bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500 dark:border-emerald-500 dark:bg-emerald-500 dark:text-[#05070A] dark:hover:bg-emerald-400"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Verify Credential
+                </a>
+              )}
             </div>
           </div>
         )}
