@@ -31,19 +31,50 @@ router.get('/draft', (_req, res) => {
   res.json({ draft, published })
 })
 
+function sanitizeHexTokens(raw) {
+  const out = { ...DEFAULT_THEME_CONFIG.tokens }
+  if (!raw || typeof raw !== 'object') return out
+  for (const key of Object.keys(out)) {
+    const val = raw[key]
+    if (typeof val === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(val.trim())) {
+      out[key] = val.trim()
+    }
+  }
+  return out
+}
+
 router.put('/draft', (req, res) => {
   const db = getDb()
   const body = req.body || {}
-  const presetName = String(body.presetName || 'Custom')
+  const presetName = String(body.presetName || 'Custom').slice(0, 60)
   const mode = body.mode === 'dark' ? 'dark' : 'light'
-  const tokens = body.tokens || DEFAULT_THEME_CONFIG.tokens
-  const typography = body.typography || DEFAULT_THEME_CONFIG.typography
-  const ui = body.ui || DEFAULT_THEME_CONFIG.ui
+  const tokens = sanitizeHexTokens(body.tokens)
+  const allowedFonts = ['JetBrains Mono', 'Inter', 'Space Grotesk', 'Plus Jakarta Sans']
+  const typography = {
+    headingFont: allowedFonts.includes(body.typography?.headingFont)
+      ? body.typography.headingFont
+      : 'JetBrains Mono',
+    bodyFont: allowedFonts.includes(body.typography?.bodyFont)
+      ? body.typography.bodyFont
+      : 'JetBrains Mono',
+    baseScale: Math.min(1.3, Math.max(0.8, Number(body.typography?.baseScale) || 1)),
+  }
+  const ui = {
+    radius: ['sharp', 'rounded', 'pill'].includes(body.ui?.radius) ? body.ui.radius : 'rounded',
+    cardStyle: ['bordered', 'glass', 'elevated'].includes(body.ui?.cardStyle)
+      ? body.ui.cardStyle
+      : 'bordered',
+  }
   const layoutVariant = ['terminal', 'bento', 'split'].includes(body.layoutVariant)
     ? body.layoutVariant
     : 'terminal'
   const sections = Array.isArray(body.sections)
-    ? body.sections
+    ? body.sections.slice(0, 20).map((s, idx) => ({
+        id: String(s?.id || `sec-${idx}`).slice(0, 40),
+        label: String(s?.label || 'Section').slice(0, 40),
+        visible: s?.visible !== false,
+        order: idx,
+      }))
     : DEFAULT_THEME_CONFIG.sections
 
   db.prepare(`

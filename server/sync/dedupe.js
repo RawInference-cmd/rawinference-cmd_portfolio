@@ -9,18 +9,27 @@ export function normalizeUrl(url) {
   if (!url) return ''
   try {
     const parsed = new URL(url)
-    return `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, '').toLowerCase()
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return ''
+    const path = parsed.pathname.replace(/\/+$/, '').toLowerCase()
+    const params = Array.from(parsed.searchParams.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([k, v]) => `${k}=${v}`)
+      .join('&')
+    return `${parsed.host.toLowerCase()}${path}${params ? `?${params}` : ''}`
   } catch {
-    return String(url).trim().replace(/\/+$/, '').toLowerCase()
+    return ''
   }
 }
 
 export function buildFingerprint(item) {
-  const verify = normalizeUrl(item.verifyUrl)
-  if (verify && verify.startsWith('http') && item.externalId) {
-    return `id:${item.platform}:${normalizeText(item.externalId)}`
+  if (item.itemType === 'skill') {
+    return `skill:${normalizeText(item.name || item.title)}`
   }
-  if (verify && verify.startsWith('http') && verify.split('/').length > 4) {
+  const verify = normalizeUrl(item.verifyUrl)
+  if (item.externalId && item.platform) {
+    return `id:${item.platform}:${String(item.externalId).trim().toLowerCase()}`
+  }
+  if (verify) {
     return `url:${verify}`
   }
   const title = normalizeText(item.title || item.role || item.name)
@@ -28,10 +37,6 @@ export function buildFingerprint(item) {
   return `ti:${item.itemType || 'certificate'}:${title}:${issuer}`
 }
 
-/**
- * Loads existing fingerprints from live DB tables AND previously resolved suggestions
- * so duplicates or dismissed items are never suggested twice.
- */
 export function loadExistingFingerprints(db) {
   const set = new Set()
 
@@ -49,7 +54,8 @@ export function loadExistingFingerprints(db) {
         issuer: c.issuer,
       })
     )
-    if (c.verify_url) set.add(`url:${normalizeUrl(c.verify_url)}`)
+    const normUrl = normalizeUrl(c.verify_url)
+    if (normUrl) set.add(`url:${normUrl}`)
     set.add(`ti:certificate:${normalizeText(c.title)}:${normalizeText(c.issuer)}`)
   }
 
@@ -63,7 +69,7 @@ export function loadExistingFingerprints(db) {
     set.add(`skill:${normalizeText(s.name)}`)
   }
 
-  const suggestions = db.prepare('SELECT fingerprint, status FROM suggestions').all()
+  const suggestions = db.prepare('SELECT fingerprint FROM suggestions').all()
   for (const s of suggestions) {
     set.add(s.fingerprint)
   }
@@ -72,12 +78,16 @@ export function loadExistingFingerprints(db) {
 }
 
 export function isDuplicate(item, existingSet) {
-  if (item.itemType === 'skill') {
-    return existingSet.has(`skill:${normalizeText(item.name)}`)
-  }
   const fp = buildFingerprint(item)
   if (existingSet.has(fp)) return true
-  if (item.verifyUrl && existingSet.has(`url:${normalizeUrl(item.verifyUrl)}`)) return true
+
+  if (item.itemType === 'skill') {
+    return existingSet.has(`skill:${normalizeText(item.name || item.title)}`)
+  }
+
+  const normUrl = normalizeUrl(item.verifyUrl)
+  if (normUrl && existingSet.has(`url:${normUrl}`)) return true
+
   const title = normalizeText(item.title || item.role || '')
   const issuer = normalizeText(item.issuer || item.organization || '')
   if (title && existingSet.has(`ti:${item.itemType || 'certificate'}:${title}:${issuer}`)) {

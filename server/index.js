@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { seedDatabase } from './seed.js'
 import { getDb } from './db.js'
-import { requireAuth } from './middleware/auth.js'
+import { requireAuth, requireSameOrigin } from './middleware/auth.js'
 import authRouter from './routes/auth.js'
 import publicRouter from './routes/public.js'
 import themeRouter from './routes/theme.js'
@@ -20,8 +20,28 @@ const DIST_DIR = path.join(ROOT_DIR, 'dist')
 seedDatabase()
 
 const app = express()
-app.use(express.json({ limit: '2mb' }))
+app.disable('x-powered-by')
+
+// Baseline HTTP security headers
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff')
+  res.setHeader('X-Frame-Options', 'DENY')
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+  if (process.env.NODE_ENV === 'production') {
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self';"
+    )
+  }
+  next()
+})
+
 app.use(cookieParser())
+// Tight global body limit; raise only on the authenticated LinkedIn import route
+app.use('/api/admin/sync/import/linkedin', express.json({ limit: '1mb' }))
+app.use(express.json({ limit: '100kb' }))
+app.use('/api', requireSameOrigin)
 
 app.use('/api/auth', authRouter)
 app.use('/api/admin/theme', themeRouter)
@@ -29,7 +49,6 @@ app.use('/api/admin', syncRouter)
 app.use('/api/admin', adminRouter)
 app.use('/api', publicRouter)
 
-// Protected Phase 1 overview check endpoint (extended in Phases 2–4)
 app.get('/api/admin/overview', requireAuth, (req, res) => {
   const db = getDb()
   const counts = {
@@ -50,7 +69,6 @@ app.get('/api/admin/overview', requireAuth, (req, res) => {
   res.json({ ok: true, user: req.admin, counts })
 })
 
-// Serve production build when present
 if (fs.existsSync(DIST_DIR)) {
   app.use(express.static(DIST_DIR))
   app.get('/{*splat}', (req, res, next) => {
@@ -61,6 +79,20 @@ if (fs.existsSync(DIST_DIR)) {
     res.sendFile(path.join(DIST_DIR, 'index.html'))
   })
 }
+
+// Global error handler preventing stack/internal detail leaks
+app.use((err, _req, res, _next) => {
+  if (err?.type === 'entity.parse.failed') {
+    res.status(400).json({ error: 'Invalid JSON payload.' })
+    return
+  }
+  if (err?.type === 'entity.too.large') {
+    res.status(413).json({ error: 'Request payload too large.' })
+    return
+  }
+  console.error('[server] Unhandled error:', err?.message || err)
+  res.status(500).json({ error: 'Internal server error.' })
+})
 
 const PORT = Number(process.env.PORT) || 3001
 app.listen(PORT, '127.0.0.1', () => {

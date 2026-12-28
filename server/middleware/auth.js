@@ -4,35 +4,48 @@ export const SESSION_COOKIE_NAME = 'admin_session'
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 // 24 hours
 const RATE_WINDOW_MS = 60 * 1000
 const RATE_MAX_ATTEMPTS = 5
+const MAX_RATE_ENTRIES = 500
 
 const loginAttempts = new Map()
 const EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex')
 
 function getSessionSecret() {
-  return process.env.SESSION_SECRET || EPHEMERAL_SECRET
+  const secret = process.env.SESSION_SECRET
+  if (secret && secret.length >= 16) return secret
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('SESSION_SECRET (>= 16 chars) must be set in production.')
+  }
+  return EPHEMERAL_SECRET
 }
 
 export function getAdminUsername() {
   return process.env.ADMIN_USERNAME || 'admin'
 }
 
-export function verifyPassword(inputPassword) {
-  if (typeof inputPassword !== 'string' || !inputPassword) return false
+export function safeEqualString(a, b) {
+  const hashA = crypto.createHash('sha256').update(String(a || '')).digest()
+  const hashB = crypto.createHash('sha256').update(String(b || '')).digest()
+  return crypto.timingSafeEqual(hashA, hashB)
+}
 
+export function verifyPassword(inputPassword) {
+  const candidate = typeof inputPassword === 'string' ? inputPassword : ''
   const storedHash = process.env.ADMIN_PASSWORD_HASH || ''
+
   if (storedHash.startsWith('scrypt:')) {
     const [, salt, hex] = storedHash.split(':')
     if (!salt || !hex) return false
     const expected = Buffer.from(hex, 'hex')
-    const actual = crypto.scryptSync(inputPassword, salt, expected.length)
+    const actual = crypto.scryptSync(candidate, salt, expected.length)
     return expected.length === actual.length && crypto.timingSafeEqual(expected, actual)
   }
 
   const plainPassword = process.env.ADMIN_PASSWORD || ''
   if (!plainPassword) return false
-  const a = Buffer.from(inputPassword)
-  const b = Buffer.from(plainPassword)
-  return a.length === b.length && crypto.timingSafeEqual(a, b)
+  if (process.env.NODE_ENV === 'production') {
+    console.warn('[security] Prefer ADMIN_PASSWORD_HASH (scrypt) over plaintext ADMIN_PASSWORD.')
+  }
+  return safeEqualString(candidate, plainPassword)
 }
 
 export function isAuthConfigured() {
@@ -71,7 +84,10 @@ export function verifySessionToken(token) {
 
   try {
     const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'))
-    if (!payload.exp || Date.now() > payload.exp) return null
+    if (typeof payload.exp !== 'number' || Date.now() > payload.exp) return null
+    if (typeof payload.sub !== 'string' || !safeEqualString(payload.sub, getAdminUsername())) {
+      return null
+    }
     return payload
   } catch {
     return null
@@ -92,6 +108,7 @@ export function clearSessionCookie(res) {
   res.clearCookie(SESSION_COOKIE_NAME, {
     httpOnly: true,
     sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
     path: '/',
   })
 }
@@ -107,11 +124,31 @@ export function requireAuth(req, res, next) {
   next()
 }
 
+function pruneRateMap(now) {
+  for (const [key, record] of loginAttempts.entries()) {
+    if (now - record.windowStart > RATE_WINDOW_MS) {
+      loginAttempts.delete(key)
+    }
+  }
+  if (loginAttempts.size > MAX_RATE_ENTRIES) {
+    const firstKey = loginAttempts.keys().next().value
+    if (firstKey !== undefined) loginAttempts.delete(firstKey)
+  }
+}
+
+export function clearLoginRateLimit(req) {
+  const ip = req.ip || req.socket?.remoteAddress || 'local'
+  loginAttempts.delete(ip)
+}
+
 export function checkLoginRateLimit(req, res, next) {
   const ip = req.ip || req.socket?.remoteAddress || 'local'
   const now = Date.now()
-  const record = loginAttempts.get(ip)
+  if (loginAttempts.size > MAX_RATE_ENTRIES / 2) {
+    pruneRateMap(now)
+  }
 
+  const record = loginAttempts.get(ip)
   if (!record || now - record.windowStart > RATE_WINDOW_MS) {
     loginAttempts.set(ip, { windowStart: now, count: 1 })
     next()
@@ -127,5 +164,43 @@ export function checkLoginRateLimit(req, res, next) {
 
   record.count += 1
   loginAttempts.set(ip, record)
+  next()
+}
+
+/**
+ * Defense-in-depth CSRF Origin/Referer check for state-changing /api requests.
+ */
+export function requireSameOrigin(req, res, next) {
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') {
+    next()
+    return
+  }
+
+  const origin = req.headers.origin
+  const referer = req.headers.referer
+  const host = req.headers.host
+
+  const checkHeader = (val) => {
+    try {
+      const parsed = new URL(val)
+      return parsed.host === host
+    } catch {
+      return false
+    }
+  }
+
+  if (origin && !checkHeader(origin)) {
+    // Allow Vite localhost dev proxy mismatch between 127.0.0.1 and localhost in dev
+    if (process.env.NODE_ENV === 'production' || !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+      res.status(403).json({ error: 'Cross-origin request blocked.' })
+      return
+    }
+  } else if (!origin && referer && !checkHeader(referer)) {
+    if (process.env.NODE_ENV === 'production' || !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(referer)) {
+      res.status(403).json({ error: 'Cross-origin request blocked.' })
+      return
+    }
+  }
+
   next()
 }

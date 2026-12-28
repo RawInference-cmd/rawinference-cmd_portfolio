@@ -1,3 +1,5 @@
+import { isValidHexColor } from './url'
+
 export const FONT_OPTIONS = [
   { label: 'JetBrains Mono', value: '"JetBrains Mono", ui-monospace, monospace' },
   { label: 'Inter', value: '"Inter", system-ui, sans-serif' },
@@ -73,29 +75,34 @@ export function applyRuntimeTheme(themeConfig) {
   const { tokens, typography, ui, layoutVariant, mode } = themeConfig
 
   if (tokens) {
-    if (tokens.primary) root.style.setProperty('--theme-primary', tokens.primary)
-    if (tokens.secondary) root.style.setProperty('--theme-secondary', tokens.secondary)
-    if (tokens.accent) root.style.setProperty('--theme-accent', tokens.accent)
-    if (tokens.background) root.style.setProperty('--theme-bg', tokens.background)
-    if (tokens.surface) root.style.setProperty('--theme-surface', tokens.surface)
-    if (tokens.text) root.style.setProperty('--theme-text', tokens.text)
+    if (isValidHexColor(tokens.primary)) root.style.setProperty('--theme-primary', tokens.primary.trim())
+    if (isValidHexColor(tokens.secondary)) root.style.setProperty('--theme-secondary', tokens.secondary.trim())
+    if (isValidHexColor(tokens.accent)) root.style.setProperty('--theme-accent', tokens.accent.trim())
+    if (isValidHexColor(tokens.background)) root.style.setProperty('--theme-bg', tokens.background.trim())
+    if (isValidHexColor(tokens.surface)) root.style.setProperty('--theme-surface', tokens.surface.trim())
+    if (isValidHexColor(tokens.text)) root.style.setProperty('--theme-text', tokens.text.trim())
   }
 
   if (typography) {
     root.style.setProperty('--theme-font-heading', getFontFamily(typography.headingFont))
     root.style.setProperty('--theme-font-body', getFontFamily(typography.bodyFont))
-    if (typography.baseScale) {
-      root.style.setProperty('--theme-scale', String(typography.baseScale))
+    const scale = Number(typography.baseScale)
+    if (Number.isFinite(scale)) {
+      root.style.setProperty('--theme-scale', String(Math.min(1.3, Math.max(0.8, scale))))
     }
   }
 
   if (ui) {
     root.style.setProperty('--theme-radius', RADIUS_MAP[ui.radius] || RADIUS_MAP.rounded)
-    root.dataset.cardStyle = ui.cardStyle || 'bordered'
+    root.dataset.cardStyle = ['bordered', 'glass', 'elevated'].includes(ui.cardStyle)
+      ? ui.cardStyle
+      : 'bordered'
   }
 
   if (layoutVariant) {
-    root.dataset.layout = layoutVariant
+    root.dataset.layout = ['terminal', 'bento', 'split'].includes(layoutVariant)
+      ? layoutVariant
+      : 'terminal'
   }
 
   if (mode === 'dark' || mode === 'light') {

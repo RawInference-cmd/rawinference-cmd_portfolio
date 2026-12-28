@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react'
 import { apiRequest } from '../../lib/api'
+import { safeUrl } from '../../lib/url'
 
 const PLATFORM_LABELS = {
   credly: 'Credly',
@@ -280,9 +281,9 @@ export function SyncHub({ onChanged }) {
                     {item.payload?.issuer || item.payload?.organization || item.payload?.categoryId}
                     {item.payload?.issueDate ? ` · ${item.payload.issueDate}` : ''}
                   </p>
-                  {item.verifyUrl && (
+                  {safeUrl(item.verifyUrl) && (
                     <a
-                      href={item.verifyUrl}
+                      href={safeUrl(item.verifyUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-[10px] text-[#1E88E5] hover:underline dark:text-[#82AAFF]"

@@ -1,25 +1,21 @@
-const FETCH_TIMEOUT_MS = 8000
+import { clampString, safeFetch, sanitizeHttpUrl, sanitizeStringArray } from '../../security.js'
 
-/**
- * LinkedIn aggressively blocks automated scraping (HTTP 999 / auth walls).
- * This adapter performs a graceful URL check and recommends the built-in
- * JSON / Text / PDF Importer for reliable extraction.
- */
+const MAX_IMPORT_ITEMS = 200
+
 export async function probeLinkedInUrl(profileUrl) {
   const cleanUrl = String(profileUrl || '').trim()
   if (!cleanUrl) {
     return { status: 'skipped', items: [], message: 'No LinkedIn profile URL configured.' }
   }
 
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
-
   try {
-    const res = await fetch(cleanUrl, {
+    const res = await safeFetch(cleanUrl, 'linkedin', {
       method: 'HEAD',
-      signal: controller.signal,
+      timeoutMs: 8000,
+      maxRedirects: 1,
       headers: { 'User-Agent': 'Mozilla/5.0 (compatible; rawinference-cmd-sync/1.0)' },
     })
+
     if (res.status === 999 || res.status === 401 || res.status === 403) {
       return {
         status: 'partial',
@@ -32,22 +28,15 @@ export async function probeLinkedInUrl(profileUrl) {
       items: [],
       message: `LinkedIn URL reachable (HTTP ${res.status}). Upload your exported LinkedIn JSON or PDF text below to extract items safely.`,
     }
-  } catch {
+  } catch (err) {
     return {
       status: 'partial',
       items: [],
-      message:
-        'LinkedIn blocks direct server scraping. Upload your exported LinkedIn JSON/PDF below to populate the suggestion queue.',
+      message: `LinkedIn probe stopped (${err.message}). Use the JSON/PDF Importer below.`,
     }
-  } finally {
-    clearTimeout(timer)
   }
 }
 
-/**
- * Parses an exported LinkedIn JSON payload (or plain text / pasted PDF content)
- * into normalized suggestion items for the review queue.
- */
 export function parseLinkedInPayload(rawContent, contentType = 'json') {
   const items = []
   const text = String(rawContent || '').trim()
@@ -59,20 +48,20 @@ export function parseLinkedInPayload(rawContent, contentType = 'json') {
       const list = Array.isArray(parsed) ? parsed : null
 
       if (list) {
-        for (const entry of list) {
-          if (entry.title && entry.issuer) {
+        for (const entry of list.slice(0, MAX_IMPORT_ITEMS)) {
+          if (entry?.title && entry?.issuer) {
             items.push({
               platform: 'linkedin',
               itemType: 'certificate',
-              externalId: entry.credentialId || entry.title,
-              title: entry.title,
-              issuer: entry.issuer,
+              externalId: clampString(entry.credentialId || entry.title, 120),
+              title: clampString(entry.title, 200),
+              issuer: clampString(entry.issuer, 150),
               category: 'LinkedIn Certification',
               badgeText: 'LinkedIn',
-              issueDate: entry.issueDate || '',
-              credentialId: entry.credentialId || '',
-              verifyUrl: entry.verifyUrl || '',
-              summary: entry.summary || '',
+              issueDate: clampString(entry.issueDate || '', 40),
+              credentialId: clampString(entry.credentialId || '', 120),
+              verifyUrl: sanitizeHttpUrl(entry.verifyUrl || ''),
+              summary: clampString(entry.summary || '', 600),
               highlights: [],
             })
           }
@@ -80,70 +69,74 @@ export function parseLinkedInPayload(rawContent, contentType = 'json') {
         return items
       }
 
-      for (const cert of parsed.certifications || parsed.certificates || []) {
-        const title = cert.name || cert.title
+      for (const cert of (parsed.certifications || parsed.certificates || []).slice(0, MAX_IMPORT_ITEMS)) {
+        const title = clampString(cert?.name || cert?.title || '', 200)
         if (!title) continue
         items.push({
           platform: 'linkedin',
           itemType: 'certificate',
-          externalId: cert.licenseNumber || cert.credentialId || title,
+          externalId: clampString(cert.licenseNumber || cert.credentialId || title, 120),
           title,
-          issuer: cert.authority || cert.issuer || 'LinkedIn',
+          issuer: clampString(cert.authority || cert.issuer || 'LinkedIn', 150),
           category: 'LinkedIn Certification',
           badgeText: 'LinkedIn',
-          issueDate: cert.startedOn || cert.issueDate || '',
-          credentialId: cert.licenseNumber || cert.credentialId || '',
-          verifyUrl: cert.url || cert.verifyUrl || '',
-          summary: cert.description || '',
+          issueDate: clampString(cert.startedOn || cert.issueDate || '', 40),
+          credentialId: clampString(cert.licenseNumber || cert.credentialId || '', 120),
+          verifyUrl: sanitizeHttpUrl(cert.url || cert.verifyUrl || ''),
+          summary: clampString(cert.description || '', 600),
           highlights: [],
         })
       }
 
-      for (const exp of parsed.positions || parsed.experience || []) {
-        const role = exp.title || exp.role
-        const organization = exp.companyName || exp.organization
+      for (const exp of (parsed.positions || parsed.experience || []).slice(0, MAX_IMPORT_ITEMS)) {
+        const role = clampString(exp?.title || exp?.role || '', 150)
+        const organization = clampString(exp?.companyName || exp?.organization || '', 150)
         if (!role || !organization) continue
         items.push({
           platform: 'linkedin',
           itemType: 'experience',
-          externalId: `${role}-${organization}`,
+          externalId: `${role}-${organization}`.slice(0, 120),
           role,
           organization,
-          period: exp.period || `${exp.startedOn || ''} – ${exp.finishedOn || 'Present'}`.trim(),
-          location: exp.location || '',
-          summary: exp.description || exp.summary || '',
-          highlights: Array.isArray(exp.highlights) ? exp.highlights : [],
-          stack: Array.isArray(exp.stack) ? exp.stack : [],
+          period: clampString(exp.period || `${exp.startedOn || ''} – ${exp.finishedOn || 'Present'}`.trim(), 80),
+          location: clampString(exp.location || '', 120),
+          summary: clampString(exp.description || exp.summary || '', 600),
+          highlights: sanitizeStringArray(exp.highlights, 12, 240),
+          stack: sanitizeStringArray(exp.stack, 20, 60),
         })
       }
 
-      for (const skill of parsed.skills || []) {
-        const name = typeof skill === 'string' ? skill : skill?.name
+      for (const skill of (parsed.skills || []).slice(0, MAX_IMPORT_ITEMS)) {
+        const name = clampString(typeof skill === 'string' ? skill : skill?.name || '', 80)
         if (!name) continue
+        const score = Math.min(100, Math.max(0, Number(skill?.score) || 75))
         items.push({
           platform: 'linkedin',
           itemType: 'skill',
           externalId: name,
           name,
-          categoryId: skill?.categoryId || 'backend-db',
-          level: skill?.level || 'Proficient',
-          score: Number(skill?.score) || 75,
+          categoryId: ['frontend', 'backend-db', 'ai-agents', 'cloud-devops'].includes(skill?.categoryId)
+            ? skill.categoryId
+            : 'backend-db',
+          level: ['Advanced', 'Proficient', 'Working'].includes(skill?.level) ? skill.level : 'Proficient',
+          score,
         })
       }
-      return items
+      return items.slice(0, MAX_IMPORT_ITEMS)
     } catch {
       // Fall through to text parsing
     }
   }
 
-  // Simple line-based PDF/text extractor (extracts recognizable Skills / Cert lines)
   const lines = text
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter((l) => l.length > 2)
+    .slice(0, 2000)
 
   let section = ''
   for (const line of lines) {
+    if (items.length >= MAX_IMPORT_ITEMS) break
     const lower = line.toLowerCase()
     if (lower.includes('top skills') || lower === 'skills') {
       section = 'skills'
@@ -159,21 +152,23 @@ export function parseLinkedInPayload(rawContent, contentType = 'json') {
     }
 
     if (section === 'skills' && line.length < 48) {
+      const name = line.replace(/^[•\-*]\s*/, '')
       items.push({
         platform: 'linkedin',
         itemType: 'skill',
-        externalId: line,
-        name: line.replace(/^[•\-*]\s*/, ''),
+        externalId: name,
+        name,
         categoryId: 'backend-db',
         level: 'Proficient',
         score: 75,
       })
     } else if (section === 'certs' && line.length < 96) {
+      const title = line.replace(/^[•\-*]\s*/, '')
       items.push({
         platform: 'linkedin',
         itemType: 'certificate',
-        externalId: line,
-        title: line.replace(/^[•\-*]\s*/, ''),
+        externalId: title,
+        title,
         issuer: 'LinkedIn Import',
         category: 'Certification',
         badgeText: 'LinkedIn',

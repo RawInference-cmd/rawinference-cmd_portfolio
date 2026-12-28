@@ -1,10 +1,12 @@
 import express from 'express'
 import {
   checkLoginRateLimit,
+  clearLoginRateLimit,
   clearSessionCookie,
   createSessionToken,
   getAdminUsername,
   isAuthConfigured,
+  safeEqualString,
   SESSION_COOKIE_NAME,
   setSessionCookie,
   verifyPassword,
@@ -39,11 +41,16 @@ router.post('/login', checkLoginRateLimit, (req, res) => {
   const { username, password } = req.body || {}
   const expectedUser = getAdminUsername()
 
-  if (username !== expectedUser || !verifyPassword(password)) {
+  // Always run both checks to avoid username timing side-channels
+  const userMatches = safeEqualString(username, expectedUser)
+  const passMatches = verifyPassword(password)
+
+  if (!userMatches || !passMatches) {
     res.status(401).json({ error: 'Invalid username or password.' })
     return
   }
 
+  clearLoginRateLimit(req)
   const token = createSessionToken(expectedUser)
   setSessionCookie(res, token)
   res.status(200).json({
