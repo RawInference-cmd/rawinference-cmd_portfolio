@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -33,13 +33,13 @@
       ;(function () {
         try {
           var stored = window.localStorage.getItem('portfolio-material-theme')
-          if (stored === 'dark') {
-            document.documentElement.classList.add('dark')
-          } else {
+          if (stored === 'light') {
             document.documentElement.classList.remove('dark')
+          } else {
+            document.documentElement.classList.add('dark')
           }
         } catch (err) {
-          document.documentElement.classList.remove('dark')
+          document.documentElement.classList.add('dark')
         }
       })()
     </script>

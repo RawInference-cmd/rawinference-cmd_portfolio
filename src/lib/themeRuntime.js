@@ -107,5 +107,11 @@ export function applyRuntimeTheme(themeConfig) {
 
   if (mode === 'dark' || mode === 'light') {
     root.classList.toggle('dark', mode === 'dark')
+    try {
+      window.localStorage.setItem('portfolio-material-theme', mode)
+    } catch {
+      // Ignore storage errors
+    }
+    window.dispatchEvent(new CustomEvent('portfolio-theme-mode', { detail: mode }))
   }
 }

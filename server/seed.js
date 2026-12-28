@@ -12,15 +12,15 @@ import {
 } from '../src/data/portfolioData.js'
 
 export const DEFAULT_THEME_CONFIG = {
-  preset_name: 'Material Lighter',
-  mode: 'light',
+  preset_name: 'Material Ocean Dark',
+  mode: 'dark',
   tokens: {
-    primary: '#009688',
-    secondary: '#1E88E5',
-    accent: '#8E24AA',
-    background: '#FAFAFA',
-    surface: '#FFFFFF',
-    text: '#37474F',
+    primary: '#80CBC4',
+    secondary: '#82AAFF',
+    accent: '#C792EA',
+    background: '#0F111A',
+    surface: '#161925',
+    text: '#EEFFFF',
   },
   typography: {
     headingFont: 'JetBrains Mono',

@@ -133,7 +133,7 @@ export function AppearanceStudio() {
       const res = await apiRequest('/api/admin/theme/reset', { method: 'POST' })
       setDraft(res.draft)
       notifyPortfolioUpdated()
-      setStatus('Theme reset to the default Material Lighter look.')
+      setStatus('Theme reset to the default Material Ocean Dark look.')
     } catch (err) {
       setStatus(err.message || 'Could not reset theme.')
     } finally {
@@ -226,23 +226,34 @@ export function AppearanceStudio() {
                         : 'border-[#CFD8DC] hover:border-[#009688]/50 dark:border-white/10'
                     }`}
                   >
-                    <div className="mb-2 flex gap-1">
+                    <div className="mb-2 flex items-center justify-between gap-1">
+                      <div className="flex gap-1">
+                        <span
+                          className="h-3 w-3 rounded-full border border-black/10"
+                          style={{ backgroundColor: preset.tokens.background }}
+                        />
+                        <span
+                          className="h-3 w-3 rounded-full"
+                          style={{ backgroundColor: preset.tokens.primary }}
+                        />
+                        <span
+                          className="h-3 w-3 rounded-full"
+                          style={{ backgroundColor: preset.tokens.secondary }}
+                        />
+                        <span
+                          className="h-3 w-3 rounded-full"
+                          style={{ backgroundColor: preset.tokens.accent }}
+                        />
+                      </div>
                       <span
-                        className="h-3 w-3 rounded-full border border-black/10"
-                        style={{ backgroundColor: preset.tokens.background }}
-                      />
-                      <span
-                        className="h-3 w-3 rounded-full"
-                        style={{ backgroundColor: preset.tokens.primary }}
-                      />
-                      <span
-                        className="h-3 w-3 rounded-full"
-                        style={{ backgroundColor: preset.tokens.secondary }}
-                      />
-                      <span
-                        className="h-3 w-3 rounded-full"
-                        style={{ backgroundColor: preset.tokens.accent }}
-                      />
+                        className={`rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase ${
+                          preset.mode === 'dark'
+                            ? 'bg-slate-900 text-slate-100 dark:bg-white/15 dark:text-[#80CBC4]'
+                            : 'bg-amber-50 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-400/15 dark:text-amber-300'
+                        }`}
+                      >
+                        {preset.mode}
+                      </span>
                     </div>
                     <span className="font-semibold">{preset.presetName}</span>
                   </button>
@@ -253,9 +264,27 @@ export function AppearanceStudio() {
 
           {/* Color Tokens */}
           <section className="rounded-xl border border-[#CFD8DC] bg-white p-5 dark:border-[#82AAFF]/15 dark:bg-[#161925]">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#607D8B] dark:text-[#8F93A2]">
-              Color Tokens ({draft.presetName})
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#607D8B] dark:text-[#8F93A2]">
+                Color Tokens ({draft.presetName})
+              </h2>
+              <div className="inline-flex rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] p-0.5 text-[10px] font-semibold dark:border-white/10 dark:bg-[#0F111A]">
+                {['dark', 'light'].map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setDraft((prev) => ({ ...prev, mode: m }))}
+                    className={`cursor-pointer rounded-md px-2.5 py-1 uppercase transition ${
+                      draft.mode === m
+                        ? 'bg-[#009688] text-white dark:bg-[#80CBC4] dark:text-[#0F111A]'
+                        : 'text-[#607D8B] hover:text-[#37474F] dark:text-[#8F93A2] dark:hover:text-white'
+                    }`}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {TOKEN_FIELDS.map(({ key, label }) => (
                 <label key={key} className="block space-y-1 text-[11px]">
