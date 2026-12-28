@@ -1,11 +1,8 @@
-import { execFile } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { promisify } from 'node:util'
 import { safeFetch, sanitizeHttpUrl, validateSyncUrl } from '../../security.js'
-
-const execFileAsync = promisify(execFile)
 
 const MAX_HTML_SLICE = 1024 * 1024
 const MAX_RENDERED_HTML = 2 * 1024 * 1024
@@ -54,31 +51,78 @@ async function renderWithHeadlessBrowser(validatedUrl) {
   const binary = findBrowserBinary()
   if (!binary) return null
 
-  const tmpProfile = fs.mkdtempSync(path.join(os.tmpdir(), 'gdev-chrome-'))
+  const tmpOut = path.join(os.tmpdir(), `gdev-dom-${Date.now()}-${Math.random().toString(16).slice(2)}.html`)
+  let outFd = null
+
   try {
+    outFd = fs.openSync(tmpOut, 'w')
     const args = [
       '--headless=new',
       '--disable-gpu',
+      '--disable-extensions',
       '--no-first-run',
       '--no-default-browser-check',
-      `--user-data-dir=${tmpProfile}`,
       '--virtual-time-budget=15000',
       '--dump-dom',
       validatedUrl,
     ]
-    const { stdout } = await execFileAsync(binary, args, {
-      timeout: 60000,
-      maxBuffer: 10 * 1024 * 1024,
-      windowsHide: true,
+
+    await new Promise((resolve, reject) => {
+      const child = spawn(binary, args, {
+        stdio: ['ignore', outFd, 'ignore'],
+        windowsHide: true,
+      })
+
+      const timer = setTimeout(() => {
+        try {
+          child.kill('SIGTERM')
+        } catch {
+          // ignore
+        }
+        const size = fs.existsSync(tmpOut) ? fs.statSync(tmpOut).size : 0
+        if (size > 50000) {
+          resolve()
+          return
+        }
+        reject(new Error('Google Developer Profile headless render timed out (90s). Try Sync again.'))
+      }, 90000)
+
+      child.on('error', (err) => {
+        clearTimeout(timer)
+        reject(err)
+      })
+
+      child.on('close', (code) => {
+        clearTimeout(timer)
+        const size = fs.existsSync(tmpOut) ? fs.statSync(tmpOut).size : 0
+        if (code === 0 || size > 50000) {
+          resolve()
+          return
+        }
+        reject(
+          new Error('Headless Chrome could not render g.dev right now. Please try Sync again.')
+        )
+      })
     })
-    return typeof stdout === 'string' && stdout.length > 0
-      ? stdout.slice(0, MAX_RENDERED_HTML)
-      : null
+
+    fs.closeSync(outFd)
+    outFd = null
+
+    if (!fs.existsSync(tmpOut)) return null
+    const html = fs.readFileSync(tmpOut, 'utf8')
+    return html.length > 0 ? html.slice(0, MAX_RENDERED_HTML) : null
   } finally {
+    if (outFd !== null) {
+      try {
+        fs.closeSync(outFd)
+      } catch {
+        // ignore
+      }
+    }
     try {
-      fs.rmSync(tmpProfile, { recursive: true, force: true })
+      if (fs.existsSync(tmpOut)) fs.unlinkSync(tmpOut)
     } catch {
-      // ignore temp profile cleanup errors
+      // ignore
     }
   }
 }
@@ -141,57 +185,24 @@ function parseBadgesFromHtml(html, safeProfileUrl) {
 
   if (items.length > 0) return items
 
-  // 2. Parse rendered Angular `tile badge` blocks by slicing on marker (safe against nested </div>)
-  const tileParts = html.split(/<div[^>]{0,240}class=['"][^'"]{0,160}\btile\s+badge\b[^'"]{0,160}['"][^>]{0,240}>/i)
-  if (tileParts.length > 1) {
-    let pendingImg = ''
-    let pendingLabel = ''
-    let pendingHref = ''
-
-    for (let i = 1; i < tileParts.length && items.length < MAX_MATCHES; i += 1) {
-      const chunk = tileParts[i].slice(0, 4000)
-      const imgMatch = chunk.match(/<img[^>]{0,300}src=['"]([^'"]{1,500})['"]/i)
+  // 2. Parse rendered Angular `tile badge grid-full` cards (safe against nested </div> and long jslog attrs)
+  const cardParts = html.split(/<div[^>]*class=['"][^'"]*\btile\s+badge\s+grid-full\b[^'"]*['"][^>]*>/i)
+  if (cardParts.length > 1) {
+    for (let i = 1; i < cardParts.length && items.length < MAX_MATCHES; i += 1) {
+      const chunk = cardParts[i].slice(0, 6000)
+      const imgMatch = chunk.match(/<img[^>]*src=['"]([^'"]{1,500})['"]/i)
+      const titleMatch = chunk.match(/class=['"][^'"]*\bbadge-title\b[^'"]*['"][^>]*>([\s\S]{0,300}?)<\//i)
       const ariaMatch = chunk.match(/aria-label=['"]([^'"]{2,220})['"]/i)
-      const hrefMatch = chunk.match(/<a[^>]{0,200}href=['"]([^'"]{1,500})['"]/i)
-      const titleMatch = chunk.match(
-        /class=['"][^'"]{0,80}\bbadge-title\b[^'"]{0,80}['"][^>]{0,120}>([\s\S]{0,300}?)<\//i
-      )
-      const headingMatch = !titleMatch
-        ? chunk.match(/<h[345][^>]{0,160}>([\s\S]{0,300}?)<\/h[345]>/i)
-        : null
-      const dateMatch = chunk.match(
-        /class=['"][^'"]{0,80}\bbadge-date\b[^'"]{0,80}['"][^>]{0,120}>([\s\S]{0,120}?)<\//i
-      )
-      const earnedMatch = !dateMatch
-        ? chunk.match(/(?:Earned\s+)?([A-Z][a-z]{2,8}\s+\d{1,2},?\s+\d{4})/)
-        : null
-
-      const extractedTitle = titleMatch?.[1] || headingMatch?.[1] || ''
+      const dateMatch = chunk.match(/class=['"][^'"]*\bbadge-date\b[^'"]*['"][^>]*>([\s\S]{0,120}?)<\//i)
+      const extractedTitle = titleMatch?.[1] || ariaMatch?.[1] || ''
       if (extractedTitle) {
-        const cleanHref = hrefMatch?.[1] || pendingHref
-        const verifyUrl = cleanHref
-          ? cleanHref.startsWith('http')
-            ? cleanHref
-            : `${new URL(safeProfileUrl).origin}${cleanHref.startsWith('/') ? '' : '/'}${cleanHref}`
-          : safeProfileUrl
         pushBadge({
           title: extractedTitle,
-          issueDate: dateMatch?.[1] || earnedMatch?.[1] || '',
-          imageUrl: imgMatch?.[1] || pendingImg,
-          verifyUrl,
+          issueDate: dateMatch?.[1] || '',
+          imageUrl: imgMatch?.[1] || '',
+          verifyUrl: safeProfileUrl,
         })
-        pendingImg = ''
-        pendingLabel = ''
-        pendingHref = ''
-      } else {
-        if (imgMatch?.[1]) pendingImg = imgMatch[1]
-        if (ariaMatch?.[1]) pendingLabel = ariaMatch[1]
-        if (hrefMatch?.[1]) pendingHref = hrefMatch[1]
       }
-    }
-
-    if (items.length === 0 && pendingLabel) {
-      pushBadge({ title: pendingLabel, imageUrl: pendingImg })
     }
   }
 
