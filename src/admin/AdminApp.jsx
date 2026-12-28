@@ -19,18 +19,21 @@ import { Link } from 'react-router-dom'
 import { adminApi, authApi } from '../lib/api'
 import { LoginView } from './LoginView'
 import { AppearanceStudio } from './pages/AppearanceStudio'
+import { ProfileEditor } from './pages/ProfileEditor'
+import { ResourceEditor } from './components/ResourceEditor'
+import { CMS_RESOURCES } from './pages/cmsConfig'
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, phase: 'Active' },
   { id: 'appearance', label: 'Appearance Studio', icon: Palette, phase: 'Active' },
-  { id: 'profile', label: 'Profile & Hero', icon: User, phase: 'Phase 3' },
-  { id: 'skills', label: 'Skills', icon: Wrench, phase: 'Phase 3' },
-  { id: 'timeline', label: 'Experience & Edu', icon: Briefcase, phase: 'Phase 3' },
-  { id: 'projects', label: 'Projects', icon: FolderGit2, phase: 'Phase 3' },
-  { id: 'certificates', label: 'Certs & Badges', icon: Award, phase: 'Phase 3' },
-  { id: 'notes', label: 'Notes / Blog', icon: BookOpen, phase: 'Phase 3' },
+  { id: 'profile', label: 'Profile & Hero', icon: User, phase: 'Active' },
+  { id: 'skills', label: 'Skills', icon: Wrench, phase: 'Active' },
+  { id: 'timeline', label: 'Experience & Edu', icon: Briefcase, phase: 'Active' },
+  { id: 'projects', label: 'Projects', icon: FolderGit2, phase: 'Active' },
+  { id: 'certificates', label: 'Certs & Badges', icon: Award, phase: 'Active' },
+  { id: 'notes', label: 'Notes / Blog', icon: BookOpen, phase: 'Active' },
   { id: 'sync', label: 'Auto-Sync Hub', icon: RefreshCw, phase: 'Phase 4' },
-  { id: 'settings', label: 'Contact & SEO', icon: Settings, phase: 'Phase 3' },
+  { id: 'settings', label: 'Contact & SEO', icon: Settings, phase: 'Active' },
 ]
 
 export function AdminApp() {
@@ -206,6 +209,24 @@ export function AdminApp() {
               </div>
             ) : activeTab === 'appearance' ? (
               <AppearanceStudio />
+            ) : activeTab === 'profile' ? (
+              <ProfileEditor mode="profile" onChanged={loadOverview} />
+            ) : activeTab === 'settings' ? (
+              <div className="space-y-6">
+                <ProfileEditor mode="seo" onChanged={loadOverview} />
+                <div>
+                  <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#607D8B] dark:text-[#8F93A2]">
+                    Social Links
+                  </h2>
+                  <ResourceEditor {...CMS_RESOURCES.socials} onChanged={loadOverview} />
+                </div>
+              </div>
+            ) : CMS_RESOURCES[activeTab] ? (
+              <ResourceEditor
+                key={activeTab}
+                {...CMS_RESOURCES[activeTab]}
+                onChanged={loadOverview}
+              />
             ) : (
               <div className="rounded-xl border border-[#CFD8DC] bg-white p-6 text-xs text-[#607D8B] dark:border-[#82AAFF]/15 dark:bg-[#161925] dark:text-[#8F93A2]">
                 <p className="font-semibold text-[#37474F] dark:text-white">

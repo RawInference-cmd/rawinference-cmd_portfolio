@@ -22,7 +22,7 @@
   - Build `AppearanceStudio.jsx` with real-time live preview + **Save Draft**, **Publish Changes**, and **Reset to Default**
   - Verify locally & atomic commit
 
-- [ ] **Phase 3 — A-to-Z Content Management (CMS)**
+- [x] **Phase 3 — A-to-Z Content Management (CMS)**
   - Implement `/api/admin/*` CRUD + visibility + reorder routes
   - Build Admin editors for Profile/Hero, Skills, Experience/Education, Projects, Certs/Badges, Notes, Contact/Socials/SEO
   - Bind public portfolio (`/`) dynamically to `GET /api/portfolio` with graceful offline fallback
