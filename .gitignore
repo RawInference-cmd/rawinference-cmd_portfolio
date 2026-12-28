@@ -9,6 +9,9 @@ dist-ssr/
 .env.*
 !.env.example
 
+# Local SQLite database
+server/data/*.db*
+
 # Logs
 *.log
 npm-debug.log*

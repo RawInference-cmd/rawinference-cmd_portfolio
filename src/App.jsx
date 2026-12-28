@@ -7,6 +7,7 @@ import { TerminalHero } from './components/TerminalHero'
 import { TerminalPromptBar } from './components/TerminalPromptBar'
 import { useTheme } from './hooks/useTheme'
 import { trackEvent, trackPageView } from './utils/analytics'
+import { applyRuntimeTheme } from './lib/themeRuntime'
 
 const SECTION_TABS = [
   'summary',
@@ -38,6 +39,24 @@ function App() {
   // Track initial page view via zero-network local analytics seam
   useEffect(() => {
     trackPageView()
+  }, [])
+
+  // Hydrate published runtime theme from Admin API when backend is running
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/portfolio')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return
+        if (data.theme) applyRuntimeTheme(data.theme)
+        if (data.profile?.seo?.title) document.title = data.profile.seo.title
+      })
+      .catch(() => {
+        // Offline / static fallback: keep bundled defaults silently
+      })
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   // Live HH:MM:SS status bar clock
