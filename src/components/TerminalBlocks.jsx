@@ -26,6 +26,7 @@ import {
   TypewriterText,
 } from './CliMotion'
 import { MaterialFileIcon } from './MaterialFileIcon'
+import { trackEvent } from '../utils/analytics'
 import {
   profile,
   experience,
@@ -683,7 +684,10 @@ export function TerminalBlocks() {
 
                   <button
                     type="button"
-                    onClick={() => setSelectedProject(project)}
+                    onClick={() => {
+                      trackEvent('project_view', { id: project.id })
+                      setSelectedProject(project)
+                    }}
                     className="mt-2.5 max-w-full break-words text-left text-sm font-semibold text-slate-900 transition-colors hover:text-emerald-600 dark:text-slate-50 dark:hover:text-emerald-400 sm:text-[15px]"
                   >
                     ./{project.title}
@@ -709,7 +713,10 @@ export function TerminalBlocks() {
                 <div className="no-print mt-4 flex flex-wrap items-center gap-2 border-t border-slate-200/70 pt-3 dark:border-white/[0.08]">
                   <button
                     type="button"
-                    onClick={() => setSelectedProject(project)}
+                    onClick={() => {
+                      trackEvent('project_view', { id: project.id })
+                      setSelectedProject(project)
+                    }}
                     className="inline-flex items-center gap-1.5 rounded border border-emerald-500/45 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-700 transition hover:bg-emerald-500/20 dark:border-emerald-400/40 dark:text-emerald-300 dark:hover:bg-emerald-400/20"
                   >
                     <FileText className="h-3 w-3" />
@@ -760,7 +767,10 @@ export function TerminalBlocks() {
             <button
               key={cert.id}
               type="button"
-              onClick={() => setSelectedCert(cert)}
+              onClick={() => {
+                trackEvent('cert_view', { id: cert.id })
+                setSelectedCert(cert)
+              }}
               className="print-avoid-break group flex flex-col justify-between rounded-md border border-slate-200/85 bg-slate-50/60 p-4 text-left transition-all hover:border-emerald-500/55 dark:border-white/10 dark:bg-[#05070A]/70 dark:hover:border-emerald-400/50"
             >
               <div>
@@ -835,7 +845,10 @@ export function TerminalBlocks() {
             <button
               key={note.slug}
               type="button"
-              onClick={() => setSelectedNote(note)}
+              onClick={() => {
+                trackEvent('note_read', { slug: note.slug })
+                setSelectedNote(note)
+              }}
               className="group flex w-full cursor-pointer flex-col justify-between rounded-md border border-slate-200/80 bg-slate-50/60 p-4 text-left transition hover:border-[#1E88E5]/55 hover:bg-white dark:border-white/10 dark:bg-[#0F111A]/60 dark:hover:border-[#82AAFF]/50 dark:hover:bg-[#1E2233]/70"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
