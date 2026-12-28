@@ -9,10 +9,10 @@
 
 ## Current Position
 
-- **Current Phase:** `Milestone v2.1 — Complete` (`v2.1-content-notes-analytics`)
+- **Current Phase:** `v2.3-clean-onboard` Live on `main` (Zero dead code, 0 lint warnings)
 - **Active Plan:** None
-- **Status:** All `v2.1` phases (6, 7, 8) merged to `main` and tagged `v2.1-content-notes-analytics`
-- **Progress:** `v2.0` complete (100%) · `v2.1` 3 / 3 phases complete (100%)
+- **Status:** Clean production-ready `rawinference-cmd` Material Terminal CV
+- **Progress:** `v2.0` + `v2.1` + `v2.2` + `v2.3` complete (100%)
 
 ```
 Progress: [██████████] 100% (v2.0 shipped)
@@ -22,7 +22,7 @@ Progress: [██████████] 100% (v2.0 shipped)
 
 - **Repository State:** Local-only Git on `main`
 - **Active Branch:** `main`
-- **Latest Tag:** `v2.1-content-notes-analytics` (`v0.1-phase-1` .. `v2.0-terminal-cli`, `v2.1-content-notes-analytics`)
+- **Latest Tag:** `v2.3-clean-onboard` (`v0.1-phase-1` .. `v2.2-polish-audit`, `v2.3-clean-onboard`)
 - **Remote Policy:** Local-only Git (no remotes, no `git push`)
 
 ## Key Architectural Decisions
@@ -51,4 +51,4 @@ Progress: [██████████] 100% (v2.0 shipped)
 
 ## Next Action
 
-**Next Action:** Milestone `v2.1` complete! Add real project URLs/screenshots and new notes anytime inside `src/data/portfolioData.js`, or set `VITE_ANALYTICS_PROVIDER` & `VITE_ANALYTICS_ID` in `.env` when deploying.
+**Next Action:** Ready for deployment! Fill real URLs/screenshots in `src/data/portfolioData.js` and optional `.env` values when publishing.
