@@ -11,6 +11,7 @@ import authRouter from './routes/auth.js'
 import publicRouter from './routes/public.js'
 import themeRouter from './routes/theme.js'
 import adminRouter from './routes/admin.js'
+import syncRouter from './routes/sync.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT_DIR = path.join(__dirname, '..')
@@ -24,6 +25,7 @@ app.use(cookieParser())
 
 app.use('/api/auth', authRouter)
 app.use('/api/admin/theme', themeRouter)
+app.use('/api/admin', syncRouter)
 app.use('/api/admin', adminRouter)
 app.use('/api', publicRouter)
 

@@ -21,6 +21,7 @@ import { LoginView } from './LoginView'
 import { AppearanceStudio } from './pages/AppearanceStudio'
 import { ProfileEditor } from './pages/ProfileEditor'
 import { ResourceEditor } from './components/ResourceEditor'
+import { SyncHub } from './pages/SyncHub'
 import { CMS_RESOURCES } from './pages/cmsConfig'
 
 const NAV_ITEMS = [
@@ -32,7 +33,7 @@ const NAV_ITEMS = [
   { id: 'projects', label: 'Projects', icon: FolderGit2, phase: 'Active' },
   { id: 'certificates', label: 'Certs & Badges', icon: Award, phase: 'Active' },
   { id: 'notes', label: 'Notes / Blog', icon: BookOpen, phase: 'Active' },
-  { id: 'sync', label: 'Auto-Sync Hub', icon: RefreshCw, phase: 'Phase 4' },
+  { id: 'sync', label: 'Auto-Sync Hub', icon: RefreshCw, phase: 'Active' },
   { id: 'settings', label: 'Contact & SEO', icon: Settings, phase: 'Active' },
 ]
 
@@ -209,6 +210,8 @@ export function AdminApp() {
               </div>
             ) : activeTab === 'appearance' ? (
               <AppearanceStudio />
+            ) : activeTab === 'sync' ? (
+              <SyncHub onChanged={loadOverview} />
             ) : activeTab === 'profile' ? (
               <ProfileEditor mode="profile" onChanged={loadOverview} />
             ) : activeTab === 'settings' ? (

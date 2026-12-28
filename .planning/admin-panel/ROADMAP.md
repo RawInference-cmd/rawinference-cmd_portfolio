@@ -28,7 +28,7 @@
   - Bind public portfolio (`/`) dynamically to `GET /api/portfolio` with graceful offline fallback
   - Verify full CRUD round-trip, `npm run build`, atomic commit
 
-- [ ] **Phase 4 — Auto-Fetch Engine & Smart Suggestion Hub**
+- [x] **Phase 4 — Auto-Fetch Engine & Smart Suggestion Hub**
   - Implement `server/sync/dedupe.js` and modular adapters: `credly.js`, `cloudSkillsBoost.js`, `googleDevProfile.js`, `linkedinImport.js` (URL probe + PDF/JSON importer)
   - Build `SyncHub.jsx` UI with source URL config, **Sync All Profiles Now**, **Approve / Edit / Dismiss**, **Approve All New Badges**, timestamps & sync logs
   - Verify locally with mock + real test cases & atomic commit

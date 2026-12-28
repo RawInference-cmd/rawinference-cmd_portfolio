@@ -85,8 +85,21 @@ export function ResourceEditor({
   }, [resource])
 
   useEffect(() => {
-    load()
-  }, [load])
+    let active = true
+    apiRequest(`/api/admin/${resource}`)
+      .then((res) => {
+        if (active) setItems(res.items || [])
+      })
+      .catch((err) => {
+        if (active) setStatus(`[ERR] ${err.message}`)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [resource])
 
   const openCreate = () => {
     setEditing({ id: null, values: toFormValues({}, fields) })
