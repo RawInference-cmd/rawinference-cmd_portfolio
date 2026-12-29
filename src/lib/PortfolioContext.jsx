@@ -1,41 +1,29 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  certificates as defaultCertificates,
-  experience as defaultExperience,
-  languages as defaultLanguages,
-  notes as defaultNotes,
-  profile as defaultProfile,
-  projectCategories as defaultProjectCategories,
-  projects as defaultProjects,
-  skillCategories as defaultSkillCategories,
-  socialLinks as defaultSocialLinks,
-  stats as defaultStats,
+  profile as emptyProfile,
 } from '../data/portfolioData'
 import { subscribePortfolioUpdated } from './liveSync'
 import { applyRuntimeTheme } from './themeRuntime'
 import { safeUrl } from './url'
 
-const DEFAULT_VALUE = {
-  profile: defaultProfile,
-  socialLinks: defaultSocialLinks,
-  skillCategories: defaultSkillCategories,
-  experience: defaultExperience,
+const EMPTY_VALUE = {
+  profile: emptyProfile,
+  socialLinks: [],
+  skillCategories: [],
+  experience: [],
   education: [],
-  languages: defaultLanguages,
-  stats: defaultStats,
-  projectCategories: defaultProjectCategories,
-  projects: defaultProjects,
-  certificates: defaultCertificates,
-  notes: defaultNotes,
+  languages: [],
+  stats: [],
+  projectCategories: ['All'],
+  projects: [],
+  certificates: [],
+  notes: [],
   theme: null,
   isLive: false,
+  isLoading: true,
 }
 
-const PortfolioContext = createContext(DEFAULT_VALUE)
-
-function nonEmptyString(value, fallback) {
-  return typeof value === 'string' && value.trim().length > 0 ? value : fallback
-}
+const PortfolioContext = createContext(EMPTY_VALUE)
 
 function normalizeTimeline(items) {
   return items.map((item) => ({
@@ -56,7 +44,7 @@ function normalizeProjects(items) {
     techStack: Array.isArray(item.techStack) ? item.techStack : [],
     screenshots: Array.isArray(item.screenshots) ? item.screenshots : [],
     coverImage: typeof item.coverImage === 'string' ? item.coverImage : '',
-    liveUrl: typeof item.liveUrl === 'string' ? item.liveUrl : '#projects',
+    liveUrl: typeof item.liveUrl === 'string' ? item.liveUrl : '',
     repoUrl: typeof item.repoUrl === 'string' ? item.repoUrl : '',
   }))
 }
@@ -86,27 +74,26 @@ function normalizeSkillCategories(items) {
   }))
 }
 
-function mergeProfile(apiProfile) {
-  if (!apiProfile || typeof apiProfile !== 'object') return defaultProfile
+function normalizeProfile(apiProfile) {
+  if (!apiProfile || typeof apiProfile !== 'object') return emptyProfile
+  const str = (val) => (typeof val === 'string' ? val : '')
   return {
-    ...defaultProfile,
-    ...apiProfile,
-    name: nonEmptyString(apiProfile.name, defaultProfile.name),
-    brand: nonEmptyString(apiProfile.brand, defaultProfile.brand),
-    brandPrompt: nonEmptyString(apiProfile.brandPrompt, defaultProfile.brandPrompt),
-    handle: nonEmptyString(apiProfile.handle, defaultProfile.handle),
-    legacyHandle: nonEmptyString(apiProfile.legacyHandle, defaultProfile.legacyHandle),
-    role: nonEmptyString(apiProfile.role, defaultProfile.role),
-    location: nonEmptyString(apiProfile.location, defaultProfile.location),
-    availability: nonEmptyString(apiProfile.availability, defaultProfile.availability),
-    summary: nonEmptyString(apiProfile.summary, defaultProfile.summary),
-    tagline: nonEmptyString(apiProfile.tagline, defaultProfile.tagline),
-    email: nonEmptyString(apiProfile.email, defaultProfile.email),
-    github: nonEmptyString(apiProfile.github, defaultProfile.github),
-    website: nonEmptyString(apiProfile.website, defaultProfile.website),
-    bio: Array.isArray(apiProfile.bio) ? apiProfile.bio : defaultProfile.bio,
-    avatarUrl: typeof apiProfile.avatarUrl === 'string' ? apiProfile.avatarUrl : '',
-    resumeUrl: typeof apiProfile.resumeUrl === 'string' ? apiProfile.resumeUrl : '',
+    name: str(apiProfile.name),
+    brand: str(apiProfile.brand),
+    brandPrompt: str(apiProfile.brandPrompt),
+    handle: str(apiProfile.handle),
+    legacyHandle: str(apiProfile.legacyHandle),
+    role: str(apiProfile.role),
+    location: str(apiProfile.location),
+    availability: str(apiProfile.availability),
+    summary: str(apiProfile.summary),
+    tagline: str(apiProfile.tagline),
+    email: str(apiProfile.email),
+    github: str(apiProfile.github),
+    website: str(apiProfile.website),
+    bio: Array.isArray(apiProfile.bio) ? apiProfile.bio : [],
+    avatarUrl: str(apiProfile.avatarUrl),
+    resumeUrl: str(apiProfile.resumeUrl),
     seo:
       apiProfile.seo && typeof apiProfile.seo === 'object'
         ? apiProfile.seo
@@ -161,7 +148,7 @@ async function fetchJsonIfAvailable(url) {
 }
 
 export function PortfolioProvider({ children }) {
-  const [data, setData] = useState(DEFAULT_VALUE)
+  const [data, setData] = useState(EMPTY_VALUE)
   const mountedRef = useRef(true)
 
   const fetchPortfolio = useCallback(async () => {
@@ -170,9 +157,14 @@ export function PortfolioProvider({ children }) {
       (await fetchJsonIfAvailable('/api/portfolio')) ??
       (await fetchJsonIfAvailable('/portfolio-live.json'))
 
-    if (!mountedRef.current || !payload) return
+    if (!mountedRef.current) return
 
-    // Trust live API/snapshot arrays verbatim (including empty []) once JSON returns
+    if (!payload) {
+      setData((prev) => ({ ...prev, isLoading: false }))
+      return
+    }
+
+    // Strictly render whatever /api/portfolio or /portfolio-live.json returns
     const liveProjects = Array.isArray(payload.projects)
       ? normalizeProjects(payload.projects)
       : []
@@ -181,10 +173,10 @@ export function PortfolioProvider({ children }) {
       new Set(['All', ...liveProjects.map((p) => p.category).filter(Boolean)])
     )
 
-    const mergedProfile = mergeProfile(payload.profile)
+    const profile = normalizeProfile(payload.profile)
 
     setData({
-      profile: mergedProfile,
+      profile,
       socialLinks: Array.isArray(payload.socialLinks) ? payload.socialLinks : [],
       skillCategories: Array.isArray(payload.skillCategories)
         ? normalizeSkillCategories(payload.skillCategories)
@@ -205,20 +197,24 @@ export function PortfolioProvider({ children }) {
       notes: Array.isArray(payload.notes) ? normalizeNotes(payload.notes) : [],
       theme: payload.theme || null,
       isLive: true,
+      isLoading: false,
     })
 
     if (payload.theme) {
       applyRuntimeTheme(payload.theme)
     }
-    syncSeoMeta(mergedProfile.seo)
+    syncSeoMeta(profile.seo)
   }, [])
 
   useEffect(() => {
     mountedRef.current = true
-    fetchPortfolio()
+    const timer = window.setTimeout(() => {
+      fetchPortfolio()
+    }, 0)
     const unsubscribe = subscribePortfolioUpdated(fetchPortfolio)
 
     return () => {
+      window.clearTimeout(timer)
       mountedRef.current = false
       unsubscribe()
     }

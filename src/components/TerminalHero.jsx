@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { FileDown } from 'lucide-react'
-import heroAvatar from '../assets/hero-avatar.webp'
+import { FileDown, Settings, User } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { usePortfolio } from '../lib/PortfolioContext'
 import { safeUrl } from '../lib/url'
 import {
@@ -118,39 +118,68 @@ const PALETTE_SWATCHES = [
 ]
 
 export function TerminalHero({ isDark = true }) {
-  const { profile, stats, languages } = usePortfolio()
+  const { profile, stats, languages, isLoading } = usePortfolio()
   const prefersReducedMotion = usePrefersReducedMotion()
-  const experienceStat = stats.find((item) => item.id === 'experience')
-  const badgeStat = stats.find((item) => item.id === 'badges')
-  const avatarSrc = safeUrl(profile.avatarUrl) || heroAvatar
+  const avatarSrc = safeUrl(profile.avatarUrl)
   const resumeUrl = safeUrl(profile.resumeUrl)
+  const isFreshStart = !isLoading && !profile.name && !profile.role
 
   const neofetchSpecs = [
-    { key: 'user', value: profile.name },
-    { key: 'handle', value: `@${profile.handle}`, scramble: true, duration: 500 },
-    { key: 'role', value: profile.role },
-    { key: 'location', value: profile.location },
-    {
-      key: 'uptime',
-      value: experienceStat
-        ? `${experienceStat.value} ${experienceStat.label}`
-        : '3+ Years Experience',
+    profile.name ? { key: 'user', value: profile.name } : null,
+    profile.handle
+      ? { key: 'handle', value: `@${profile.handle}`, scramble: true, duration: 500 }
+      : null,
+    profile.role ? { key: 'role', value: profile.role } : null,
+    profile.location ? { key: 'location', value: profile.location } : null,
+    ...stats.slice(0, 2).map((item, idx) => ({
+      key: idx === 0 ? 'stat' : item.id || `stat_${idx + 1}`,
+      value: `${item.value} ${item.label}`.trim(),
       scramble: true,
-      duration: 560,
-    },
-    {
-      key: 'cloud',
-      value: badgeStat
-        ? `${badgeStat.value} GCP Badges (Gold League)`
-        : '38+ GCP Badges (Gold League)',
-      scramble: true,
-      duration: 640,
-    },
-    {
-      key: 'languages',
-      value: languages.map((lang) => lang.name).join(' · '),
-    },
-  ]
+      duration: 560 + idx * 80,
+    })),
+    languages.length > 0
+      ? { key: 'languages', value: languages.map((lang) => lang.name).join(' · ') }
+      : null,
+  ].filter(Boolean)
+
+  if (isFreshStart) {
+    return (
+      <section
+        id="summary"
+        className="scroll-mt-16 pt-2 pb-6 sm:pt-4 sm:pb-8"
+        aria-label="Profile Summary"
+      >
+        <motion.div
+          initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.35, ease: 'easeOut' }}
+          className="tui-block relative overflow-hidden rounded-xl border border-[#CFD8DC] bg-[#FFFFFF] font-mono shadow-sm dark:border-[#82AAFF]/18 dark:bg-[#161925]"
+        >
+          <HeroPulseCanvas isDark={isDark} />
+          <div className="relative z-10 flex flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full border border-emerald-500/35 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <User className="h-6 w-6" />
+            </div>
+            <div className="space-y-1.5">
+              <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl dark:text-slate-50">
+                No profile configured yet
+              </h1>
+              <p className="max-w-md font-sans text-sm text-slate-600 dark:text-slate-400">
+                This portfolio is ready for a fresh start. Open Admin Studio to add your profile, projects, skills, and credentials.
+              </p>
+            </div>
+            <Link
+              to="/admin"
+              className="no-print inline-flex items-center gap-2 rounded-md border border-emerald-600 bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500 dark:border-emerald-500 dark:bg-emerald-500 dark:text-[#05070A] dark:hover:bg-emerald-400"
+            >
+              <Settings className="h-3.5 w-3.5" />
+              <span>Open Admin Studio</span>
+            </Link>
+          </div>
+        </motion.div>
+      </section>
+    )
+  }
 
   const specListVariants = {
     hidden: {},
@@ -286,11 +315,17 @@ export function TerminalHero({ isDark = true }) {
 
               <div className="relative z-10 overflow-hidden rounded-md border border-slate-300/90 bg-white/95 p-1.5 dark:border-emerald-500/25 dark:bg-[#0B0F15]/95">
                 <div className="aspect-square w-full overflow-hidden rounded-sm bg-slate-200 dark:bg-slate-900">
-                  <img
-                    src={avatarSrc}
-                    alt={`${profile.name} (${profile.handle})`}
-                    className="h-full w-full object-cover object-center"
-                  />
+                  {avatarSrc ? (
+                    <img
+                      src={avatarSrc}
+                      alt={profile.name ? `${profile.name}${profile.handle ? ` (${profile.handle})` : ''}` : 'Profile avatar'}
+                      className="h-full w-full object-cover object-center"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-slate-400 dark:text-emerald-400/50">
+                      <User className="h-14 w-14" />
+                    </div>
+                  )}
                 </div>
                 <div className="mt-1.5 flex items-center justify-between px-0.5 text-[10px] text-slate-500 dark:text-emerald-400/70">
                   <span>avatar.webp</span>
@@ -304,7 +339,7 @@ export function TerminalHero({ isDark = true }) {
               <div>
                 <div className="font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                   <span className="text-emerald-600 dark:text-[#10B981]">
-                    {profile.handle}
+                    {profile.handle || 'user'}
                   </span>
                   <span className="text-slate-400 dark:text-slate-500">@</span>
                   <span className="text-cyan-700 dark:text-cyan-400">
