@@ -1,0 +1,2700 @@
+{
+  "profile": {
+    "name": "Rana Sen",
+    "handle": "rawinference-cmd",
+    "brand": "rawinference-cmd",
+    "brandPrompt": "~/rawinference-cmd",
+    "legacyHandle": "vfxrana",
+    "role": "Full-Stack & AI Agentic Developer",
+    "location": "West Bengal, India",
+    "availability": "Open to Full-Stack & AI Agentic Opportunities",
+    "tagline": "Building scalable full-stack platforms, cloud-native APIs, and multi-agent AI automation systems that ship reliably.",
+    "summary": "Full-Stack & AI Agentic Developer with 3+ years of hands-on experience building resilient web platforms, Go cloud APIs, and multi-agent LLM automation workflows. Backed by 38+ verified Google Cloud Gold League badges and systems foundations across Linux, Docker, and Kubernetes.",
+    "bio": [
+      "I am Rana Sen (rawinference-cmd, formerly vfxrana), a Full-Stack & AI Agentic Developer based in West Bengal, India. I focus on turning complex workflows into clean, resilient software across modern web interfaces, high-throughput backend services, and cloud infrastructure.",
+      "My work spans React, Tailwind CSS, Vite, PHP/Laravel, Node.js, Go, and Python, backed by relational and NoSQL data stores including MySQL and MongoDB. I pair core software engineering with practical cloud mastery earned across 38+ Google Cloud skill badges.",
+      "More recently, I have been focused on agentic AI engineering—designing multi-agent pipelines, tool-calling automations, and LLM-powered developer workflows using Gemini API and LangChain."
+    ],
+    "email": "231649321+RawInference-cmd@users.noreply.github.com",
+    "github": "https://github.com/RawInference-cmd",
+    "website": "#summary",
+    "avatarUrl": "/media/0c3ef045-87f2-4800-84e9-8820049a41c0.webp",
+    "resumeUrl": "merge security audit",
+    "ctaPrimary": {
+      "label": "View Projects",
+      "href": "#projects"
+    },
+    "ctaSecondary": {
+      "label": "Contact Me",
+      "href": "#contact"
+    },
+    "seo": {
+      "title": "rawinference-cmd — Rana Sen | Portfolio & CV",
+      "description": "Full-Stack & AI Agentic Developer with 3+ years of hands-on experience building resilient web platforms, Go cloud APIs, and multi-agent LLM automation workflows. Backed by 38+ verified Google Cloud Gold League badges and systems foundations across Linux, Docker, and Kubernetes.",
+      "ogImage": ""
+    }
+  },
+  "socialLinks": [
+    {
+      "id": "github",
+      "label": "GitHub",
+      "handle": "@rawinference-cmd",
+      "url": "https://github.com/RawInference-cmd",
+      "iconKey": "github"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "handle": "in/vfxrana",
+      "url": "https://www.linkedin.com",
+      "iconKey": "linkedin"
+    },
+    {
+      "id": "twitter",
+      "label": "X / Twitter",
+      "handle": "@rawinference-cmd",
+      "url": "https://x.com",
+      "iconKey": "twitter"
+    },
+    {
+      "id": "email",
+      "label": "Email",
+      "handle": "231649321+RawInference-cmd@users.noreply.github.com",
+      "url": "mailto:231649321+RawInference-cmd@users.noreply.github.com",
+      "iconKey": "mail"
+    }
+  ],
+  "skillCategories": [],
+  "experience": [],
+  "education": [],
+  "projects": [],
+  "certificates": [
+    {
+      "id": "cert-ad1431",
+      "title": "Analyze BigQuery Data in Connected Sheets Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-12-13",
+      "credentialId": "fb67f6cf-a950-4200-9b5d-b4c7df613918",
+      "verifyUrl": "https://www.credly.com/badges/fb67f6cf-a950-4200-9b5d-b4c7df613918/public_url",
+      "imageUrl": "https://images.credly.com/images/75208396-7fbe-437e-8a42-46277d642697/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the Analyze BigQuery Data in Connected Sheets skill badge to demonstrate skills in the following: use Google Sheets to create and edit a spreadsheet, query public tables and load sample data into BigQuery using the Web UI, and leverage Connected Sheets.",
+      "highlights": [
+        "BigQuery",
+        "Data Extraction",
+        "Google Sheets"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-fcb32c",
+      "title": "Analyze Sentiment with Natural Language API Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-12-13",
+      "credentialId": "bda51a92-9f1a-45c1-a9a6-56410e7b3c6e",
+      "verifyUrl": "https://www.credly.com/badges/bda51a92-9f1a-45c1-a9a6-56410e7b3c6e/public_url",
+      "imageUrl": "https://images.credly.com/images/bd687b0c-3959-4e06-b511-6623e32b8fdb/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the Analyze Sentiment with Natural Language API skill badge to demonstrate skills in the following: how the API derrives sentiment from text.",
+      "highlights": [
+        "NLP",
+        "Natural Language API",
+        "Sentiment Analysis"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-4c9a49",
+      "title": "Analyze Speech and Language with Google APIs Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-12-13",
+      "credentialId": "0530c46b-c306-4083-878f-28d53ffdf778",
+      "verifyUrl": "https://www.credly.com/badges/0530c46b-c306-4083-878f-28d53ffdf778/public_url",
+      "imageUrl": "https://images.credly.com/images/b82729b9-8f1f-4362-8b71-fb08f2cea6c2/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the Analyze Speech and Language with Google APIs skill badge to demonstrate skills in the following: how to use the Natural Language and Speech APIs in real-world settings.",
+      "highlights": [
+        "NLP",
+        "Natural Language API",
+        "Sentiment Analysis",
+        "Speech Recognition"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-8a43a4",
+      "title": "App Building with AppSheet Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-12-13",
+      "credentialId": "86ed198e-8457-455c-a10a-6b667b5bc208",
+      "verifyUrl": "https://www.credly.com/badges/86ed198e-8457-455c-a10a-6b667b5bc208/public_url",
+      "imageUrl": "https://images.credly.com/images/cdd80963-5ccb-4981-b01c-5344a9a3e8df/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the App Building with AppSheet skill badge to demonstrate skills in the following: how to build, configure, and publish apps using AppSheet.",
+      "highlights": [
+        "App building",
+        "AppSheet",
+        "Data Collection",
+        "Data Management"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-d16b8f",
+      "title": "Build a Data Mesh with Dataplex Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-12-13",
+      "credentialId": "26f10c39-fbd3-4a70-bab0-4e4e154151f8",
+      "verifyUrl": "https://www.credly.com/badges/26f10c39-fbd3-4a70-bab0-4e4e154151f8/public_url",
+      "imageUrl": "https://images.credly.com/images/c4acff27-5baa-452f-a6b2-ab875da12dfd/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the introductory Build a Data Mesh with Dataplex skill badge to demonstrate skills in the following: building a data mesh with Dataplex to facilitate data security, governance, and discovery on Google Cloud. You practice and test your skills in tagging assets, assigning IAM roles, and assessing data quality in Dataplex.",
+      "highlights": [
+        "Data Governance",
+        "Data Mesh",
+        "Data Security",
+        "Dataplex"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-d2fc4c",
+      "title": "Build a Smart Cloud Application with Vibe Coding and MCP",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-12-13",
+      "credentialId": "01bfeef6-44ef-4806-b19d-27af42bc1550",
+      "verifyUrl": "https://www.credly.com/badges/01bfeef6-44ef-4806-b19d-27af42bc1550/public_url",
+      "imageUrl": "https://images.credly.com/images/86b07cc4-b6cc-43d8-855c-a945d2642111/blob",
+      "sourcePlatform": "credly",
+      "summary": "Complete the Build a Smart Cloud Application with Vibe Coding and MCP skill badge to demonstrate skills in the following: configuring Google Cloud environments, managing IAM security, and leveraging the Agent Development Kit (ADK) to develop, containerize, and deploy Model Context Protocol (MCP) servers and agents to Cloud Run.",
+      "highlights": [
+        "Managing IAM Security",
+        "Model Context Protocol (MCP)",
+        "vibe coding"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-95f77b",
+      "title": "Build Serverless Applications with Cloud Run Functions",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-12-13",
+      "credentialId": "6b20233d-3fd7-4258-bcde-e59f691bdc0d",
+      "verifyUrl": "https://www.credly.com/badges/6b20233d-3fd7-4258-bcde-e59f691bdc0d/public_url",
+      "imageUrl": "https://images.credly.com/images/68d09678-1374-4c02-a021-13657a5431c7/blob",
+      "sourcePlatform": "credly",
+      "summary": "Complete the Build Serverless Applications with Cloud Run Functions skill badge to demonstrate skills in the following: how to use Cloud Functions (including 2nd gen) through the Google Cloud console and on the command line.",
+      "highlights": [
+        "Cloud Functions",
+        "Cloud Storage",
+        "Google Cloud Console"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-e6080c",
+      "title": "Create a Secure Data Lake on Cloud Storage Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-12-13",
+      "credentialId": "7f08ce4f-ffc4-4709-9f41-cb1915e2656f",
+      "verifyUrl": "https://www.credly.com/badges/7f08ce4f-ffc4-4709-9f41-cb1915e2656f/public_url",
+      "imageUrl": "https://images.credly.com/images/64335247-e0fc-4afc-ae27-e4cdd0d0590d/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the Create a Secure Data Lake on Cloud Storage skill badge to demonstrate skills in the following: use Cloud Storage, IAM, and Dataplex together to create a secure data lake on Google Cloud.",
+      "highlights": [
+        "Cloud Storage",
+        "Dataplex",
+        "IAM"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-989309",
+      "title": "Explore Generative AI with the Vertex AI Gemini API Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-12-13",
+      "credentialId": "ac42cdb4-9510-4fd1-888b-e43708854736",
+      "verifyUrl": "https://www.credly.com/badges/ac42cdb4-9510-4fd1-888b-e43708854736/public_url",
+      "imageUrl": "https://images.credly.com/images/9ecc031b-5f5a-418d-8397-1612c0f40fce/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the intermediate Explore Generative AI with the Vertex AI Gemini API skill badge to demonstrate skills in the following: text generation, image and video analysis for enhanced content creation, and applying function calling techniques within the Gemini API. Discover how to leverage sophisticated Gemini techniques, explore multimodal content generation, and expand the capabilities of your AI-powered projects.",
+      "highlights": [
+        "Gemini",
+        "Generative AI",
+        "Python",
+        "Vertex AI"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-b52be0",
+      "title": "Implement Cloud Collaboration and Productivity Workflows",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-12-13",
+      "credentialId": "4ca37494-843b-4237-bfc6-1077f03811e1",
+      "verifyUrl": "https://www.credly.com/badges/4ca37494-843b-4237-bfc6-1077f03811e1/public_url",
+      "imageUrl": "https://images.credly.com/images/b104c89f-3aae-4594-8f54-38c645e43d07/blob",
+      "sourcePlatform": "credly",
+      "summary": "Complete the introductory Implement Cloud Collaboration and Productivity Workflows skill badge to demonstrate skills in the following: Using Google's collaborative platform, Gmail, Calendar, Meet, Drive, Sheets, and AppSheet.",
+      "highlights": [
+        "AppSheet",
+        "Google Sheets",
+        "Google Workspace"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-dcb1a2",
+      "title": "Monitor and Manage Google Cloud Resources Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-12-13",
+      "credentialId": "5cf2605d-295f-436b-952b-70d24016926e",
+      "verifyUrl": "https://www.credly.com/badges/5cf2605d-295f-436b-952b-70d24016926e/public_url",
+      "imageUrl": "https://images.credly.com/images/c07b49a7-c295-4e2a-9557-09c22032e3ae/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the Monitor and Manage Google Cloud Resources skill badge to demonstrate skills in the following: an introduction to Google Cloud IAM and how to monitor a Compute Engine virtual machine instance with Cloud Monitoring.",
+      "highlights": [
+        "Cloud Function",
+        "Cloud Storage",
+        "Management",
+        "Monitoring"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-2c7e6e",
+      "title": "Build a Website on Google Cloud Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-12-12",
+      "credentialId": "406d6060-eeff-43d7-a851-4f0f6275591d",
+      "verifyUrl": "https://www.credly.com/badges/406d6060-eeff-43d7-a851-4f0f6275591d/public_url",
+      "imageUrl": "https://images.credly.com/images/cfcacbf1-1f76-40ad-be09-a5b057e31ebf/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the introductory Build a Website on Google Cloud skill badge to demonstrate skills in the following: deploy a website on Cloud Run, Host a web app on Compute Engine, Create, deploy, and scale your website on Google Kubernetes Engine, Migrate from a monolithic application to a microservices architecture.",
+      "highlights": [
+        "Cloud Build",
+        "Cloud Run",
+        "Compute Engine",
+        "GKE"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-0cbcd0",
+      "title": "Configure Service Accounts and IAM Roles for Google Cloud Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-12-12",
+      "credentialId": "d3b5c69a-3972-4109-8a3e-c2c64f4ad7ba",
+      "verifyUrl": "https://www.credly.com/badges/d3b5c69a-3972-4109-8a3e-c2c64f4ad7ba/public_url",
+      "imageUrl": "https://images.credly.com/images/374800df-53a7-407e-b660-1efa73da122a/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the Configure Service Accounts and IAM Roles for Google Cloud skill badge to demonstrate skills in the following: service accounts, custom roles, and how to set permissions using gcloud.",
+      "highlights": [
+        "BigQuery",
+        "IAM",
+        "IAM Roles"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-552743",
+      "title": "Develop AI-Powered Prototypes in Google AI Studio",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-12-12",
+      "credentialId": "e10e5b2f-131b-49e0-9096-fee652e5d988",
+      "verifyUrl": "https://www.credly.com/badges/e10e5b2f-131b-49e0-9096-fee652e5d988/public_url",
+      "imageUrl": "https://images.credly.com/images/0dc89ffa-b235-4298-93f9-e152b06a5166/blob",
+      "sourcePlatform": "credly",
+      "summary": "Complete the Develop AI-Powered Prototypes in Google AI Studio skill badge to demonstrate your ability to craft effective prompts, leverage multimodal capabilities for image and video analysis, prototype functional AI-driven applications from templates and text prompts, and utilize API keys to build and deploy custom AI solutions.",
+      "highlights": [
+        "Artificial General Intelligence",
+        "Artificial Intelligence Applications",
+        "Generative AI",
+        "Image Analysis"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-d3c87a",
+      "title": "Store, Process, and Manage Data on Google Cloud - Console Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-12-12",
+      "credentialId": "19952095-c00c-4da6-ba98-a0e924fa810d",
+      "verifyUrl": "https://www.credly.com/badges/19952095-c00c-4da6-ba98-a0e924fa810d/public_url",
+      "imageUrl": "https://images.credly.com/images/449ee94a-268c-4a6d-9983-0507fbdeaf46/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the Store, Process, and Manage Data on Google Cloud - Console skill badge to demonstrate skills in the following: use Cloud Storage to store images, Cloud Functions to process the images, and Cloud Pub/Sub to send the images to another application.",
+      "highlights": [
+        "Cloud Functions",
+        "Cloud Storage",
+        "Google Cloud Compute",
+        "Image Processing"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-34890b",
+      "title": "Use Machine Learning APIs on Google Cloud Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-12-12",
+      "credentialId": "a92848d3-b462-475c-8d98-628a82c2ccb3",
+      "verifyUrl": "https://www.credly.com/badges/a92848d3-b462-475c-8d98-628a82c2ccb3/public_url",
+      "imageUrl": "https://images.credly.com/images/1d95accd-3e3d-466f-a432-5dceb4998fd1/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Earn the advanced skill badge by completing the Use Machine Learning APIs on Google Cloud course, where you learn the basic features for the following machine learning and AI technologies: Cloud Vision API, Cloud Cloud Translation API, and Cloud Natural Language API.",
+      "highlights": [
+        "BigQuery",
+        "Cloud Natural Language API",
+        "Cloud Translation",
+        "Cloud Vision API"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-12d3da",
+      "title": "LFS101: Introduction to Linux",
+      "issuer": "The Linux Foundation",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-12-10",
+      "credentialId": "b9cd8f80-8a95-4574-b8cd-54f83fac4dea",
+      "verifyUrl": "https://www.credly.com/badges/b9cd8f80-8a95-4574-b8cd-54f83fac4dea/public_url",
+      "imageUrl": "https://images.credly.com/images/97a95d07-04c3-4afb-952a-6bcf46ddb87e/blob",
+      "sourcePlatform": "credly",
+      "summary": "Earners of the LFS101: Introduction to Linux badge have gained the skills to effectively navigate and manage configurations across major Linux distributions. They utilize both the graphical interface and command line proficiently. Badge holders are skilled in system startup, file operations, network management, and basic scripting. They have also developed a strong understanding of local security principles, including system updates, root privileges, and password management.",
+      "highlights": [
+        "Bash Shell",
+        "Command Line",
+        "File Management",
+        "Graphical Interface"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-487b42",
+      "title": "Use APIs to Work with Cloud Storage Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-12-09",
+      "credentialId": "a253f3b5-d0e9-4e92-8a75-b63bd519b2db",
+      "verifyUrl": "https://www.credly.com/badges/a253f3b5-d0e9-4e92-8a75-b63bd519b2db/public_url",
+      "imageUrl": "https://images.credly.com/images/0c6a247d-8bbd-407b-8f83-dd863d251587/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the Use APIs to Work with Cloud Storage skill badge to demonstrate skills in the following: how APIs work in Google, and how to use the Cloud Storage API specifically.",
+      "highlights": [
+        "API",
+        "API Management",
+        "Cloud Storage"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-206590",
+      "title": "Analyze Images with the Cloud Vision API Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-11-25",
+      "credentialId": "bcb65906-9baf-41f3-9fef-f65b9e6d39cb",
+      "verifyUrl": "https://www.credly.com/badges/bcb65906-9baf-41f3-9fef-f65b9e6d39cb/public_url",
+      "imageUrl": "https://images.credly.com/images/bb8edfd1-9d69-48a3-bf81-3ab830caf393/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the Analyze Images with the Cloud Vision API skill badge to demonstrate skills in the following: how to use the Cloud Vision API to many things, like read text that is part in an image.",
+      "highlights": [
+        "API",
+        "Cloud Vision API",
+        "Image Processing"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-10e501",
+      "title": "Build LookML Objects in Looker Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-11-25",
+      "credentialId": "2fbcb701-ac8e-4a3b-800c-166a1ea20b78",
+      "verifyUrl": "https://www.credly.com/badges/2fbcb701-ac8e-4a3b-800c-166a1ea20b78/public_url",
+      "imageUrl": "https://images.credly.com/images/2607a61b-7f94-43d7-bb97-3e811312c53e/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the introductory Build LookML Objects in Looker skill badge to demonstrate skills in the following: building new dimensions and measures, views, and derived tables; setting measure filters and types based on requirements; updating dimensions and measures; building and refining Explores; joining views to existing Explores; and deciding which LookML objects to create based on business requirements.",
+      "highlights": [
+        "Data Model",
+        "Looker",
+        "LookerML"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-57ab31",
+      "title": "Using the Google Cloud Speech API",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-11-25",
+      "credentialId": "7eff98df-0979-4d9a-b1ca-8cc0aa9532a6",
+      "verifyUrl": "https://www.credly.com/badges/7eff98df-0979-4d9a-b1ca-8cc0aa9532a6/public_url",
+      "imageUrl": "https://images.credly.com/images/2f0d66d4-9479-43e5-a101-42cda01123dc/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the Using the Google Cloud Speech API skill badge to demonstrate skills in the following: create a Speech-to-Text API request, transcribe audio speech to text, and transcribe speech.",
+      "highlights": [
+        "Cloud Speech API",
+        "Speech Recognition",
+        "Speech Synthesis"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-cbc4b7",
+      "title": "Create ML Models with BigQuery ML Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-11-20",
+      "credentialId": "ee2f3cfb-208d-4d35-bcb8-0368b7dad189",
+      "verifyUrl": "https://www.credly.com/badges/ee2f3cfb-208d-4d35-bcb8-0368b7dad189/public_url",
+      "imageUrl": "https://images.credly.com/images/073a27aa-c3d6-44b5-875f-906191666d70/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the Create ML Models with BigQuery ML skill badge to demonstrate skills in the following: creating and evaluating machine learning models with BigQuery ML to make data predictions.",
+      "highlights": [
+        "BigQuery ML",
+        "Dialogflow",
+        "Forecasting",
+        "Machine Learning"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-afbb02",
+      "title": "Manage Kubernetes in Google Cloud Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-11-20",
+      "credentialId": "9db75b09-cf40-4298-a6a7-cddae179d7aa",
+      "verifyUrl": "https://www.credly.com/badges/9db75b09-cf40-4298-a6a7-cddae179d7aa/public_url",
+      "imageUrl": "https://images.credly.com/images/20cd679d-43c3-460e-979a-8feba38eaba6/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the intermediate Manage Kubernetes in Google Cloud skill badge to demonstrate skills in the following: configure and build images to run and debug Docker containers, build Kubernetes Engine clusters, and manage them with kubectl, deploy Kubernetes applications using deployments and continuous delivery techniques.",
+      "highlights": [
+        "Docker",
+        "GKE",
+        "Kubectl",
+        "Kubernetes"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-ffee11",
+      "title": "Deploy and Manage Applications on Google App Engine",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-11-06",
+      "credentialId": "9e93d337-f096-4d80-880d-a4cc5e5e69c1",
+      "verifyUrl": "https://www.credly.com/badges/9e93d337-f096-4d80-880d-a4cc5e5e69c1/public_url",
+      "imageUrl": "https://images.credly.com/images/3f7aa8de-4e83-4fc8-95a8-ff28ec3cdb61/blob",
+      "sourcePlatform": "credly",
+      "summary": "Complete the Deploy and Manage Applications on Google App Engine skill badge to demonstrate skills in the following: how to use App Engine with Python, Go, and PHP.",
+      "highlights": [
+        "App Engine",
+        "Go",
+        "PHP",
+        "Python"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-4b187b",
+      "title": "Implement Speech and Language Solutions with Pre-trained APIs",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-11-06",
+      "credentialId": "4ce05307-0785-4167-873c-e5476efd1ceb",
+      "verifyUrl": "https://www.credly.com/badges/4ce05307-0785-4167-873c-e5476efd1ceb/public_url",
+      "imageUrl": "https://images.credly.com/images/1e28665a-38ab-4569-bdcb-706cbcbd9b63/blob",
+      "sourcePlatform": "credly",
+      "summary": "Complete the Implement Speech and Language Solutions with Pre-trained APIs skill badge to demonstrate skills in the following: how to use speech related API tools to synthesize and transcribe speech.",
+      "highlights": [
+        "Cloud Speech API",
+        "Speech Recognition",
+        "Speech Synthesis"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-6e026a",
+      "title": "The Basics of Google Cloud Compute Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-11-06",
+      "credentialId": "af7e6b65-3977-4476-b125-39d7cbaf1b4a",
+      "verifyUrl": "https://www.credly.com/badges/af7e6b65-3977-4476-b125-39d7cbaf1b4a/public_url",
+      "imageUrl": "https://images.credly.com/images/7623fefd-ebbd-4d8f-a053-f41dca852d9e/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the The Basics of Google Cloud Compute skill badge to demonstrate skills in the following: how to work with virtual machines (VMs), persistent disks, and web servers using Compute Engine.",
+      "highlights": [
+        "Compute Engine",
+        "Persistent Disks",
+        "Virtual Machines",
+        "Web Servers"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-e65cbd",
+      "title": "Use Functions, Formulas, and Charts in Google Sheets Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-11-06",
+      "credentialId": "5f29ad94-e959-4617-8049-b87df91cabb2",
+      "verifyUrl": "https://www.credly.com/badges/5f29ad94-e959-4617-8049-b87df91cabb2/public_url",
+      "imageUrl": "https://images.credly.com/images/f469072b-7e9a-4961-8096-292853f063e7/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the intermediate Use Functions, Formulas, and Charts in Google Sheets skill badge to demonstrate skills in the following: analyzing data with functions and visualizing data using charts.",
+      "highlights": [
+        "Functions",
+        "Google Sheets",
+        "Google Workspace"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-8e2940",
+      "title": "Orchestrate Multi-agent Workflows with Gemini",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-10-19",
+      "credentialId": "85007ddc-faea-46cb-befb-df88cbcf6c4d",
+      "verifyUrl": "https://www.credly.com/badges/85007ddc-faea-46cb-befb-df88cbcf6c4d/public_url",
+      "imageUrl": "https://images.credly.com/images/e9585bad-daca-494b-94fb-08ce8620c85e/blob",
+      "sourcePlatform": "credly",
+      "summary": "Complete the Orchestrate Multi-Agent Workflows with Gemini skill badge to demonstrate skills in the following: using agentic assistants powered by Gemini to unify data across first- and third-party sources, develop multimedia marketing materials, and automate business actions across systems.",
+      "highlights": [
+        "AI Agents",
+        "Gemini",
+        "Multi-agents"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-87dfe2",
+      "title": "Prompt Design in Vertex AI Skill Badge",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-10-03",
+      "credentialId": "85697dfc-63e5-4ee3-8e9b-a84a88aa8e9e",
+      "verifyUrl": "https://www.credly.com/badges/85697dfc-63e5-4ee3-8e9b-a84a88aa8e9e/public_url",
+      "imageUrl": "https://images.credly.com/images/cef82b2e-970a-4318-8e59-c3e26b7f5c19/image.png",
+      "sourcePlatform": "credly",
+      "summary": "Complete the introductory Prompt Design in Vertex AI skill badge to demonstrate skills in the following: prompt engineering, image analysis, and multimodal generative techniques, within Vertex AI. Discover how to craft effective prompts, guide generative AI output, and apply Gemini models to real-world marketing scenarios.",
+      "highlights": [
+        "Artificial Intelligence (AI)",
+        "Gemini APIs",
+        "Generative AI",
+        "Prompt Engineering"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-8be4b3",
+      "title": "Create Your First Gemini Application",
+      "issuer": "Google Cloud",
+      "category": "Verified Badge",
+      "badgeText": "Credly",
+      "issueDate": "2026-05-10",
+      "credentialId": "9677b4c6-df65-4705-bbe3-55ef4fcb5023",
+      "verifyUrl": "https://www.credly.com/badges/9677b4c6-df65-4705-bbe3-55ef4fcb5023/public_url",
+      "imageUrl": "https://images.credly.com/images/2cbe3a92-3a2b-45df-aeab-be58097fdf5f/blob",
+      "sourcePlatform": "credly",
+      "summary": "Complete the Create Your First Gemini Application skill badge to demonstrate skills in the following: deep research agents, multi-agent ideation, and NotebookLM for focused analysis",
+      "highlights": [
+        "AI Agents",
+        "Artificial Intelligence (AI)",
+        "Gemini"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-400b32",
+      "title": "Create a Secure Data Lake on Cloud Storage",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec 13, 2026",
+      "credentialId": "30304760",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30304760",
+      "imageUrl": "https://cdn.qwiklabs.com/hL2bLB1QfL80B7nlpgiKM1VSvW4bfjfCZMg8n8P1hSo%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-edd673",
+      "title": "Build a Smart Cloud Application with Vibe Coding and MCP",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec 13, 2026",
+      "credentialId": "30304631",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30304631",
+      "imageUrl": "https://cdn.qwiklabs.com/cCCpajdF7R0iCznK3reWz%2FW180ds9jPiEQOhB2iNOXU%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-5e0fa9",
+      "title": "Build a Data Mesh with Knowledge Catalog",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec 13, 2026",
+      "credentialId": "30304138",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30304138",
+      "imageUrl": "https://cdn.qwiklabs.com/57Km4VtqMZ1aNHtmNLCkRTas4r0vcu7f%2BlQvUO9epME%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-450212",
+      "title": "Build Serverless Applications with Cloud Run Functions",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec 13, 2026",
+      "credentialId": "30303680",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30303680",
+      "imageUrl": "https://cdn.qwiklabs.com/%2Ff3SH1GNwC%2FfixyFGKxWzLPoCWJaYgPIZn9VFiePj6Q%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-7e5b99",
+      "title": "Monitor and Manage Google Cloud Resources",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec 13, 2026",
+      "credentialId": "30303531",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30303531",
+      "imageUrl": "https://cdn.qwiklabs.com/dSzcOHc5i7AVZjqeohkKEpof%2BT%2B%2F5fCFS%2BoGTCB1Dek%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-9db5a8",
+      "title": "Implement Cloud Collaboration and Productivity Workflows",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec 13, 2026",
+      "credentialId": "30302811",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30302811",
+      "imageUrl": "https://cdn.qwiklabs.com/1hOfzEbKFu8crWO%2BKqhe3UhEmTSyjsS3KthogIcZMnk%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-255cbb",
+      "title": "App Building with AppSheet",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec 13, 2026",
+      "credentialId": "30302020",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30302020",
+      "imageUrl": "https://cdn.qwiklabs.com/XquEIaBaj3QxuMhRhkj8KVCID36E5dhww1MDqsGTz8M%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-e1655c",
+      "title": "Analyze Speech and Language with Google APIs",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec 13, 2026",
+      "credentialId": "30294882",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30294882",
+      "imageUrl": "https://cdn.qwiklabs.com/UqdvMapFoKWHIN%2BjDV596PzFC3RIs4y8rNIAx3zPxzs%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-c7eb63",
+      "title": "Analyze Sentiment with Natural Language API",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec 13, 2026",
+      "credentialId": "30294766",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30294766",
+      "imageUrl": "https://cdn.qwiklabs.com/IwoV5yIJ1i3GJ%2BULEbrXtiv%2BhXE3wV9QFTLOd8R3DSo%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-034023",
+      "title": "Analyze BigQuery Data in Connected Sheets",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec 13, 2026",
+      "credentialId": "30294630",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30294630",
+      "imageUrl": "https://cdn.qwiklabs.com/t9dqycKsjvFNl4cstZfSxr2eH65dyfh0rr7ZEowcePI%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-23c64f",
+      "title": "Protect AI Workloads with Model Armor",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec 13, 2026",
+      "credentialId": "30294479",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30294479",
+      "imageUrl": "https://cdn.qwiklabs.com/7aSmYhnsNj6OeDj%2BrKbf1IEFUcDhFz7E%2B5KINF%2Bu0Rs%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-5eabc6",
+      "title": "Explore Generative AI in Agent Platform",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec 13, 2026",
+      "credentialId": "30294332",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30294332",
+      "imageUrl": "https://cdn.qwiklabs.com/Ep488ur7qy53c%2Fwb0D1OS%2BeWzeTrNgXPu2ZbDDurm3E%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-ca3e53",
+      "title": "Store, Process, and Manage Data on Google Cloud - Console",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec 12, 2026",
+      "credentialId": "30288137",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30288137",
+      "imageUrl": "https://cdn.qwiklabs.com/%2FQCXEzViv64XY8tyFtMCHw7onppQaikKcCSnSEFbay0%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-3edb70",
+      "title": "Build a Website on Google Cloud",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec 12, 2026",
+      "credentialId": "30287909",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30287909",
+      "imageUrl": "https://cdn.qwiklabs.com/vLbCm9dqTGstk0Ck0nY4zU8Z0ALwJpXi2i4OzMZAMxY%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-0caf48",
+      "title": "Develop AI-Powered Prototypes in Google AI Studio",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec 12, 2026",
+      "credentialId": "30287607",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30287607",
+      "imageUrl": "https://cdn.qwiklabs.com/Kj6dceihYIfHojkjapJHUAJtLZ93H%2BJ727%2FMnbYXZYE%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-c51625",
+      "title": "Configure Service Accounts and IAM Roles for Google Cloud",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec 12, 2026",
+      "credentialId": "30287384",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30287384",
+      "imageUrl": "https://cdn.qwiklabs.com/I1TlsJ7q%2BHAYAI14j1n1efZUJjzOX30ktybTOXCXTQE%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-94052e",
+      "title": "Use Machine Learning APIs on Google Cloud",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec 11, 2026",
+      "credentialId": "30278263",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30278263",
+      "imageUrl": "https://cdn.qwiklabs.com/GLfVO7bmeMcfYC8AI8NBW8gnMmpYHel4EFovC6enUio%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-a18499",
+      "title": "Govern AI for Safety, Compliance, and Cost",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  9, 2026",
+      "credentialId": "30223554",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30223554",
+      "imageUrl": "https://cdn.qwiklabs.com/nAFZfT%2FBJqr23pBrOLKJADgQQAQbLrevJzXs%2BuRpH%2Bk%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-cde423",
+      "title": "Lead Organizational Change for AI Adoption",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  9, 2026",
+      "credentialId": "30223464",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30223464",
+      "imageUrl": "https://cdn.qwiklabs.com/o7D79l%2FydVRJ%2FhExhJPn3i5WeCZaFcuJ3Fk6zrFak0o%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-204039",
+      "title": "Build AI Fluency for Everyday Work",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  9, 2026",
+      "credentialId": "30223344",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30223344",
+      "imageUrl": "https://cdn.qwiklabs.com/pApA7%2FTYNSSVvFe0B%2BGVYyqHn286ZprDdjkHlwSI3cA%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-58de81",
+      "title": "Use APIs to Work with Cloud Storage",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  9, 2026",
+      "credentialId": "30223164",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30223164",
+      "imageUrl": "https://cdn.qwiklabs.com/IxQNo3BEvRrPJ7gHFoaeqNT6p9lYF3VojGrMuKzmV5Q%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-facac5",
+      "title": "Arcade Voyage: Serverless Functions and Smart APIs",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  9, 2026",
+      "credentialId": "30222749",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30222749",
+      "imageUrl": "https://cdn.qwiklabs.com/vIP2LEJo8dTcLn8%2BNDv8Bh%2F2n477wjkG6AZ%2F2av9DU4%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-10f136",
+      "title": "Critical Thinking in AI-Driven Workflows",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  9, 2026",
+      "credentialId": "30212942",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30212942",
+      "imageUrl": "https://cdn.qwiklabs.com/4jAnYi3Gx6NBPDE1R4YEVByNjsYD%2B00M%2F6c5O2Y2iTo%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-5161aa",
+      "title": "Gen AI Apps: Transform Your Work",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  6, 2026",
+      "credentialId": "30153693",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30153693",
+      "imageUrl": "https://cdn.qwiklabs.com/5gjGExpoc0fFllSWQOwYPoSlg7f8L%2BCt7wKWs2kK66I%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-57f829",
+      "title": "Gen AI: Navigate the Landscape",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  6, 2026",
+      "credentialId": "30153639",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30153639",
+      "imageUrl": "https://cdn.qwiklabs.com/fuWd5Xa2l5z65%2Bntg%2B9UJpc%2Fg37LU%2BXBvN4KUZIMkjg%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-045a51",
+      "title": "Gen AI: Unlock Foundational Concepts",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  6, 2026",
+      "credentialId": "30153582",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30153582",
+      "imageUrl": "https://cdn.qwiklabs.com/%2B1QChRZjV3J9OAbsKgFTl%2BfVNQrloFpUpDCqDWrawl8%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-3ceade",
+      "title": "Gen AI: Beyond the Chatbot",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  6, 2026",
+      "credentialId": "30153530",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30153530",
+      "imageUrl": "https://cdn.qwiklabs.com/wqt6LSlYYBvBzJlmlK33S0Omqoi%2FOB7Cc4HYczibtvo%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-450d2b",
+      "title": "Arcade Adventure: App Deployment",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  6, 2026",
+      "credentialId": "30150467",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30150467",
+      "imageUrl": "https://cdn.qwiklabs.com/N3WrYgIgPjUlkGKAEcf8pPzQKDpxO9FaS0jjb4mr7wI%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-3d05a4",
+      "title": "Arcade Trail: Speech AI and GKE Autopilot",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  6, 2026",
+      "credentialId": "30149490",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30149490",
+      "imageUrl": "https://cdn.qwiklabs.com/mq30zJuOvcjIJAo3yTh43p%2B7NtUabIAIT8PEawmIGw0%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-d701f7",
+      "title": "Scaling with Google Cloud Operations",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  5, 2026",
+      "credentialId": "30141907",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30141907",
+      "imageUrl": "https://cdn.qwiklabs.com/anT7LiFpfpYmLgwICepmA%2FwPRgDs1CEltLYh97deGqI%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-a134f0",
+      "title": "Trust and Security with Google Cloud",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  5, 2026",
+      "credentialId": "30141878",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30141878",
+      "imageUrl": "https://cdn.qwiklabs.com/wjn%2FHVrd1WLcgtelKTPmeTb8IBFC%2FGoz2uawJXvEgJc%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-46b716",
+      "title": "Modernize Infrastructure and Applications with Google Cloud",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  5, 2026",
+      "credentialId": "30141849",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30141849",
+      "imageUrl": "https://cdn.qwiklabs.com/B%2BHMu3RghxQ4iCnNUr2fBA7helG6YsQaf0FuCxeL9ls%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-48e2a5",
+      "title": "Innovating with Google Cloud Artificial Intelligence",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  5, 2026",
+      "credentialId": "30141815",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30141815",
+      "imageUrl": "https://cdn.qwiklabs.com/%2FgG8LncKI0xzYC9LsQKQmE7MaTIphnM4rOdwkGXPBW4%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-1fc959",
+      "title": "Arcade Base Camp December 2026",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  5, 2026",
+      "credentialId": "30141707",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30141707",
+      "imageUrl": "https://cdn.qwiklabs.com/OpeJrsKROBd%2B9vPHHRaLrcuBeZySbjvr5PxD9SlgM00%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-7ae91c",
+      "title": "Exploring Data Transformation with Google Cloud",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  4, 2026",
+      "credentialId": "30121951",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30121951",
+      "imageUrl": "https://cdn.qwiklabs.com/ahEn%2F4%2FCBaCO6g5jx2p%2BBVBWqd6LDZVyooq2ODNaFXE%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-f5bf35",
+      "title": "Digital Transformation with Google Cloud",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  4, 2026",
+      "credentialId": "30121809",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30121809",
+      "imageUrl": "https://cdn.qwiklabs.com/FtyThkPmHYvBiR5CPaTUFI3kvBaDvyf8RRZPf%2FKb1sg%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-7d37db",
+      "title": "'Tis the Season",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  4, 2026",
+      "credentialId": "30121441",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30121441",
+      "imageUrl": "https://cdn.qwiklabs.com/DAnW%2BVPlnC2gI554vrG37VkyVkEeEVxc%2F3qs%2BFPAGw8%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-aa2ef3",
+      "title": "Arcade Simulator: Cloud Network Engineer",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  4, 2026",
+      "credentialId": "30117376",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30117376",
+      "imageUrl": "https://cdn.qwiklabs.com/a5l7QwhpGpWfB0JwhoqaAX38vNaRHt4swpRkpGj7ue0%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-5937b8",
+      "title": "Uncover Credit Market Opportunities with Gemini",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  1, 2026",
+      "credentialId": "30061481",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30061481",
+      "imageUrl": "https://cdn.qwiklabs.com/w9JiHUk0NBdL%2FmDkA3%2Bd8xZd5QGWhPSmgPp%2BOyp0h2Q%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-a73e33",
+      "title": "Accelerate Bond Issuance with Gemini",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  1, 2026",
+      "credentialId": "30061469",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30061469",
+      "imageUrl": "https://cdn.qwiklabs.com/C9NkMyLeKLoLNrzZwufsrjo%2Bt9voNVTbsH855ntlmv4%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-3b9314",
+      "title": "Use Gemini for Financial Portfolio Resilience",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  1, 2026",
+      "credentialId": "30061463",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30061463",
+      "imageUrl": "https://cdn.qwiklabs.com/QcvKHtN%2FualzzlljHgTC9SAakhwiMR6LUaaK2Ci3dAs%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-c70938",
+      "title": "Elevate Financial Advisor Insights with Gemini",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Dec  1, 2026",
+      "credentialId": "30061460",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30061460",
+      "imageUrl": "https://cdn.qwiklabs.com/qp0ogY6IrOPk8GXKrSZj5F9unOgri6u6Nc7HdkwSwSE%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-71a5d1",
+      "title": "Draft NDA Documents with Gemini",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 29, 2026",
+      "credentialId": "30014518",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/30014518",
+      "imageUrl": "https://cdn.qwiklabs.com/le6TJOXeZ7FRHOr%2FwaJa8G9KVbj8uNAkQtRDEVhGvXs%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-0c6e23",
+      "title": "Use Gemini to Redact Legal Documents",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 28, 2026",
+      "credentialId": "29995646",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29995646",
+      "imageUrl": "https://cdn.qwiklabs.com/5alHHMSg1YfPi2bnBdzOrHWeQtSMxEQRejHFLcTO4Ng%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-8dadb6",
+      "title": "Contract Review and Playbook Creation with Gemini",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 28, 2026",
+      "credentialId": "29995634",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29995634",
+      "imageUrl": "https://cdn.qwiklabs.com/UEF9hMtj5LsJ3aPfq2h80%2FgLgZF0HXTaoFQ2btE5%2FWQ%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-52c6e9",
+      "title": "Use Gemini for Legal Data and DSAR Responses",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 28, 2026",
+      "credentialId": "29995614",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29995614",
+      "imageUrl": "https://cdn.qwiklabs.com/zFSXkspBEPSRJ%2FBGNzigvQstIgbnK94cFgF63UaTqJU%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-96057d",
+      "title": "Use Gemini for Legal Regulatory Horizon Scanning",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 28, 2026",
+      "credentialId": "29995613",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29995613",
+      "imageUrl": "https://cdn.qwiklabs.com/SxD5teFEmPmgo0IX13iXNVWYvpqKg%2Bf64LSEEz8L3hM%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-bd07fb",
+      "title": "AI Infrastructure: Orchestration and Automation",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 27, 2026",
+      "credentialId": "29985177",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29985177",
+      "imageUrl": "https://cdn.qwiklabs.com/NkKquybUkSOSneFzS96V4mPsBGKw1x%2F7okS3WM4HKSo%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-b1f159",
+      "title": "AI Infrastructure: Networking Techniques",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 27, 2026",
+      "credentialId": "29985141",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29985141",
+      "imageUrl": "https://cdn.qwiklabs.com/AnuonZTFt72dbztPxGGUgpCbUhXjmWo%2Bz5ReldGNG8A%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-39f31c",
+      "title": "AI Infrastructure: Storage Options",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 27, 2026",
+      "credentialId": "29985106",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29985106",
+      "imageUrl": "https://cdn.qwiklabs.com/dj3lgWO7VenGNfVOsJPlmoGIFOx%2B%2BV%2FHD85Y%2FbDCcd4%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-67be2c",
+      "title": "AI Infrastructure: Deployment Types",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 27, 2026",
+      "credentialId": "29985068",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29985068",
+      "imageUrl": "https://cdn.qwiklabs.com/RG7BarZiuuh8OX2MjnVF%2BXZAAvv%2BSm2iOikzfiztcfM%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-476393",
+      "title": "AI Infrastructure: Cloud TPUs",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 27, 2026",
+      "credentialId": "29985027",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29985027",
+      "imageUrl": "https://cdn.qwiklabs.com/YU4aGcbO%2FwXYPN4M16ewenm%2FgE%2FhhZPMEwaY61eyar8%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-dfd28d",
+      "title": "AI Infrastructure: Cloud GPUs",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 27, 2026",
+      "credentialId": "29985006",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29985006",
+      "imageUrl": "https://cdn.qwiklabs.com/S3Fk0X5U9Xz76aXgmk4CAsmyzzHm4dsLx6Jic8OKQGU%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-57d931",
+      "title": "AI Infrastructure: Introduction to AI Hypercomputer",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 27, 2026",
+      "credentialId": "29984967",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29984967",
+      "imageUrl": "https://cdn.qwiklabs.com/gj2cB0KXElYLshKgGefTIG7WlX3qf5BjtOgbRXr9sow%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-5e93c7",
+      "title": "Google Cloud Agent Governance and Security",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 27, 2026",
+      "credentialId": "29984924",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29984924",
+      "imageUrl": "https://cdn.qwiklabs.com/jrsjTJ63CAA8sYYKJCCQw6kQF7G40fmLLCn%2BWkH3BLc%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-0577f3",
+      "title": "Essential Google Cloud CLI Tools",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 27, 2026",
+      "credentialId": "29963110",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29963110",
+      "imageUrl": "https://cdn.qwiklabs.com/OqjoZqKWLcQKma%2By4IeqqCw8kyxUY9XzHyZybWcvfsc%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-13d2a3",
+      "title": "Secure Enterprise AI Agents",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 25, 2026",
+      "credentialId": "29930722",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29930722",
+      "imageUrl": "https://cdn.qwiklabs.com/TzqEK3FN0zyA97RY%2FpBYV%2BcWd9S%2F1brwGZjfVQeQNqk%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-0ccdf9",
+      "title": "Analyze Images with the Cloud Vision API",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 25, 2026",
+      "credentialId": "29921137",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29921137",
+      "imageUrl": "https://cdn.qwiklabs.com/Vs%2FtJZhYzE6dd3YNzb6wUuDBOe2n1LLSlR%2FKyP9U4RA%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-a422e7",
+      "title": "Introduction to Security in the World of AI",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 25, 2026",
+      "credentialId": "29914262",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29914262",
+      "imageUrl": "https://cdn.qwiklabs.com/aEtKcbo%2BCwuAME0uBnEqZ35kHWiosmU4pfld0VW93g4%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-a88194",
+      "title": "Responsible AI for Developers: Privacy & Safety",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 25, 2026",
+      "credentialId": "29914003",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29914003",
+      "imageUrl": "https://cdn.qwiklabs.com/%2BZ07rfIVjiVNpFHy%2BY55d%2Fh7DlVCLZyCE69xM14DEtA%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-539de8",
+      "title": "Using the Google Cloud Speech API",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 25, 2026",
+      "credentialId": "29913033",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29913033",
+      "imageUrl": "https://cdn.qwiklabs.com/sugwT79SbI2u2hS9K4Pxd%2FXn7aFbHvZhTPhy4LaCMQg%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-61d97a",
+      "title": "Configure Gemini Code Assist for Organizations",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 25, 2026",
+      "credentialId": "29912593",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29912593",
+      "imageUrl": "https://cdn.qwiklabs.com/mfRUQy6uW0nSEFNVUmpiRe8pLqRwiyKnVJBcuOoatHY%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-9a0c5b",
+      "title": "Build LookML Objects in Looker",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 25, 2026",
+      "credentialId": "29912482",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29912482",
+      "imageUrl": "https://cdn.qwiklabs.com/6LkKzPShpLU5g593%2Br4o03tKvKyCi%2FyAZxyfnq%2B4o3w%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-10ae55",
+      "title": "Migrating to Google Cloud: Fundamentals",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 24, 2026",
+      "credentialId": "29905616",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29905616",
+      "imageUrl": "https://cdn.qwiklabs.com/KmY0Q7p0VMstD87apSLAUOy1hm%2BB9wxtVpa4EKgHsUU%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-4ceafc",
+      "title": "Responsible AI for Developers: Fairness & Bias",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 24, 2026",
+      "credentialId": "29900041",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29900041",
+      "imageUrl": "https://cdn.qwiklabs.com/jC9CFZhfKy8FRsKucYkMaz%2B5x7KCyFaKsFURhJipqzk%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-1d23db",
+      "title": "Machine Learning Operations (MLOps): Model Evaluation",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 24, 2026",
+      "credentialId": "29899876",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29899876",
+      "imageUrl": "https://cdn.qwiklabs.com/KdjGcSRsPB4z5kS0FfiWJn%2BO62z9TJriqAQZq45PSkQ%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-1432c3",
+      "title": "Machine Learning Operations (MLOps) for Generative AI",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 24, 2026",
+      "credentialId": "29899698",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29899698",
+      "imageUrl": "https://cdn.qwiklabs.com/wbDxSMx0cgwvsS29B7Zzakxi1SN9uCncMGCCV%2BEd%2B4g%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-abff37",
+      "title": "AI Boost Bites: No-Code Sheets & Scripts",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 20, 2026",
+      "credentialId": "29797434",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29797434",
+      "imageUrl": "https://cdn.qwiklabs.com/tFHDYs21GB3vIKs3CbzsWgGA6rbblpYgVCQbHVl2urQ%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-7b5002",
+      "title": "AI Boost Bites: Amplify Exec Voices with AI",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 20, 2026",
+      "credentialId": "29797424",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29797424",
+      "imageUrl": "https://cdn.qwiklabs.com/V4Fw8VqZD2x0E%2F9XV1nNMGcCbxb%2BPR6TLpWHtqyQ%2FRo%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-90d7f2",
+      "title": "[DEPRECATED]AI Boost Bites: Exec Summaries with Gemini Gems",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 20, 2026",
+      "credentialId": "29797411",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29797411",
+      "imageUrl": "https://cdn.qwiklabs.com/U%2FecD8BRT2Lmb7stt2b6elSW20IRmLq9gNh4TXWRRkY%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-37cd3b",
+      "title": "AI Boost Bites: Automate tasks with Gemini and Apps Script",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 20, 2026",
+      "credentialId": "29797397",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29797397",
+      "imageUrl": "https://cdn.qwiklabs.com/BShE4wRtLO0jTCvkSsk5YUVV7fuo3x6xUFXdDZ15WBc%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-a7f537",
+      "title": "AI Boost Bites: Gemini Image-to-Sheets Hack",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 20, 2026",
+      "credentialId": "29797382",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29797382",
+      "imageUrl": "https://cdn.qwiklabs.com/i0pR%2B7Tzen%2Fa7hl1aaALnJWa7i%2FwynNrPjlSAy8NNr0%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-ce5408",
+      "title": "AI Boost Bites: Poke Holes in Your Strategy",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 20, 2026",
+      "credentialId": "29797369",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29797369",
+      "imageUrl": "https://cdn.qwiklabs.com/OVc4bx2z0hhgaE1r6pu6mOEDJ850ygTZT%2Ba6rZzWO%2FI%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-dbe713",
+      "title": "AI Boost Bites: Personalization with customized prompts",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 20, 2026",
+      "credentialId": "29797359",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29797359",
+      "imageUrl": "https://cdn.qwiklabs.com/m%2B6yYGlaj28uJurNTdH2%2BIsQ3ImexaQU7goC10Voy%2Fc%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-135367",
+      "title": "AI Boost Bites: Prompting like a Pro with Google Workspace",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 20, 2026",
+      "credentialId": "29797337",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29797337",
+      "imageUrl": "https://cdn.qwiklabs.com/rHeWbnS84%2BZwKQzbN8y88n6BU%2BK9nZ%2BoiGdTLup%2FDNI%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-21ee49",
+      "title": "Unlock Insights with Gemini Notebook",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 20, 2026",
+      "credentialId": "29797128",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29797128",
+      "imageUrl": "https://cdn.qwiklabs.com/Cl3lqWPrReRdL4VY7Taq5gwZLi8YtpjBYi9z2BifuRw%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-5ff8c9",
+      "title": "TPU Deep Dive",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 20, 2026",
+      "credentialId": "29796845",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29796845",
+      "imageUrl": "https://cdn.qwiklabs.com/Yfr0ZwMtxbt5ElFgtPWcy%2FQO%2FcTTwXL1VN9AflQTWR4%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-280a71",
+      "title": "Create ML Models with BigQuery ML",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 20, 2026",
+      "credentialId": "29796758",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29796758",
+      "imageUrl": "https://cdn.qwiklabs.com/N7YJ6ts7amzUsmbeFYSW4Pjxrbnf3%2BEp0GJ6Q9zRiHE%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-a5d4bd",
+      "title": "Manage Kubernetes in Google Cloud",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 20, 2026",
+      "credentialId": "29795524",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29795524",
+      "imageUrl": "https://cdn.qwiklabs.com/kv48x9UK42Fqn4QPSyXlXjHwTf75c9YtMBQb2kbVJgc%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-df2d6d",
+      "title": "Diwali in the Cloud",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov 20, 2026",
+      "credentialId": "29793737",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29793737",
+      "imageUrl": "https://cdn.qwiklabs.com/JzLcQe7WbdIkm1aT6VSlsrbzmHgDp9jEhg05wFVhezQ%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-6ed737",
+      "title": "Use Functions, Formulas, and Charts in Google Sheets",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov  6, 2026",
+      "credentialId": "29466761",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29466761",
+      "imageUrl": "https://cdn.qwiklabs.com/0G14HiieShpIQWSv%2Fmz%2FHONOtEtCljUWKGMYyfEnsC4%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-77d758",
+      "title": "The Basics of Google Cloud Compute",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov  6, 2026",
+      "credentialId": "29466453",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29466453",
+      "imageUrl": "https://cdn.qwiklabs.com/9lB99Ij%2BMz%2FyOV0484V995beQHBMMCw0kimBFfZVtcM%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-a028b8",
+      "title": "Implement Speech and Language Solutions with Pre-trained APIs",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov  6, 2026",
+      "credentialId": "29466186",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29466186",
+      "imageUrl": "https://cdn.qwiklabs.com/W%2FApgdYs%2Bn4QOYhy42XW40XtBAuCpET%2FsIo2XoBiDEo%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-e8ec85",
+      "title": "Deploy and Manage Applications on Google App Engine",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Nov  6, 2026",
+      "credentialId": "29464809",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/29464809",
+      "imageUrl": "https://cdn.qwiklabs.com/5AR%2Fb6%2Fl0WzsY2Prm%2BKu74NK9ZmWBTsq3N7b1MXmaeQ%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-7ea202",
+      "title": "Orchestrate Multi-agent Workflows with Gemini",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Oct 19, 2026",
+      "credentialId": "28968777",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/28968777",
+      "imageUrl": "https://cdn.qwiklabs.com/%2FAQQR7ZOLWSsI%2FKRCc8i%2Bqze%2FjD9WK6iPVvOK4u1s5s%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-efa854",
+      "title": "[DEPRECATED] Gemini for end-to-end SDLC",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Oct  3, 2026",
+      "credentialId": "28631058",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/28631058",
+      "imageUrl": "https://cdn.qwiklabs.com/8WAx69Kk1nJNoipzoi0vmesqTSEsQlKcbiSUJW0VeOA%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-9039c7",
+      "title": "[DEPRECATED] Gemini for Application Developers",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Oct  3, 2026",
+      "credentialId": "28631041",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/28631041",
+      "imageUrl": "https://cdn.qwiklabs.com/JfKLJD6nWmrxytzAT84Cks3FBXQ6Y2nHgPpEsXt%2BXNo%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-aeed16",
+      "title": "Prompt Design in Agent Platform",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "Oct  3, 2026",
+      "credentialId": "28630607",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/28630607",
+      "imageUrl": "https://cdn.qwiklabs.com/dqjA9FlkzcMati%2B7a4Kfl1rQcvtcerH0v5hsFWEBzNM%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-356482",
+      "title": "Gemini in Google Vids",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "May 10, 2026",
+      "credentialId": "24069822",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/24069822",
+      "imageUrl": "https://cdn.qwiklabs.com/3PlA7v%2BrL%2BgGy8VVcQSSdl1xBrcl6UAv2%2F5mb9DBvo0%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-8e52c0",
+      "title": "AI Boost Bites: Content Generation with Gemini Made Easy",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "May 10, 2026",
+      "credentialId": "24069775",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/24069775",
+      "imageUrl": "https://cdn.qwiklabs.com/9UrQECS5xwTQbTYNrh3RfL88dWAH0t33na6sbZj09eM%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-81c9af",
+      "title": "[DEPRECATED] AI Boost Bites: Gemini Gems – Your ultimate marketing sidekick",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "May 10, 2026",
+      "credentialId": "24069752",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/24069752",
+      "imageUrl": "https://cdn.qwiklabs.com/WPXAhcv9U7hTrwB7bp86uMEyMViSQ0anOtY7xszxDkU%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-1963f4",
+      "title": "AI Boost Bites: TL;DR with Gemini in Docs & Drive",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "May 10, 2026",
+      "credentialId": "24069735",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/24069735",
+      "imageUrl": "https://cdn.qwiklabs.com/5S5xEoPuikFEU0g0TBxTIrNB%2BM9olkl2ulABU4FVuHI%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-56ae10",
+      "title": "Gemini in Google Sheets",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "May 10, 2026",
+      "credentialId": "24069713",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/24069713",
+      "imageUrl": "https://cdn.qwiklabs.com/109ug6%2BPFupjW0rGPUnBeQdN1MaOxCPE1LD1qOixH8s%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-8f9ead",
+      "title": "Gemini in Gmail",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "May 10, 2026",
+      "credentialId": "24069630",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/24069630",
+      "imageUrl": "https://cdn.qwiklabs.com/YAZeXuEAcCQLNV8NL8GXb4pljrdZDRkKOs2d7IHIIaQ%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-0fb50f",
+      "title": "Gemini in Google Workspace: Foundations of Your AI Workflow",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "May 10, 2026",
+      "credentialId": "24069591",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/24069591",
+      "imageUrl": "https://cdn.qwiklabs.com/wcocSXTgKJ8sKOqOdc7BGzZINztimadSe%2BNU8PGUVbE%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-a93114",
+      "title": "Create Your First Gemini Application",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "May 10, 2026",
+      "credentialId": "24069084",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/24069084",
+      "imageUrl": "https://cdn.qwiklabs.com/%2FoLo60xg2CMZB%2BWs7JLFlQhAVVn7ZXEVsiHws3APcHY%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-c8d29b",
+      "title": "Enterprise Agents and Use Cases",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "May 10, 2026",
+      "credentialId": "24068826",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/24068826",
+      "imageUrl": "https://cdn.qwiklabs.com/e%2B%2FPYFSmVhRO03c6pLQZCCkY3jQsoBbI32sIHScUeuY%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-fdef27",
+      "title": "Agent Fundamentals",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "May 10, 2026",
+      "credentialId": "24068800",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/24068800",
+      "imageUrl": "https://cdn.qwiklabs.com/d7fgl5Am8p0NbqK9QhS4%2FDYPRBDMSwU6392ifq0p7UY%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-4acff9",
+      "title": "[DEPRECATED] Introduction to AI Agents",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "May 10, 2026",
+      "credentialId": "24068747",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/24068747",
+      "imageUrl": "https://cdn.qwiklabs.com/7xFCpXl6c41wp0LLllrB7TUvpcYBIcfIbPMjsKESjGQ%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-c931ff",
+      "title": "Human-Centered AI",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "May 10, 2026",
+      "credentialId": "24068700",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/24068700",
+      "imageUrl": "https://cdn.qwiklabs.com/LAbree8XMHUv%2BzjuQy%2B3Cm9WXcSq2cNb%2FvdNHPT00L0%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-0e85d3",
+      "title": "Gen AI Agents: Transform Your Organization",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "May 10, 2026",
+      "credentialId": "24068676",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/24068676",
+      "imageUrl": "https://cdn.qwiklabs.com/6NReGq4hSLm8QJHw6Xz1w6UjnCjOcqZX0pyDcRmEQX8%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-8f0e26",
+      "title": "Responsible AI: Applying AI Principles with Google Cloud",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "May 10, 2026",
+      "credentialId": "24068413",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/24068413",
+      "imageUrl": "https://cdn.qwiklabs.com/IgXVSozEvIRc2M2FF%2B8ZSP29nFoAewHzQvabBFEPHTM%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-a93446",
+      "title": "[DEPRECATED]Introduction to Responsible AI",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "May 10, 2026",
+      "credentialId": "24068381",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/24068381",
+      "imageUrl": "https://cdn.qwiklabs.com/KFb7gLKebthw1KJHf%2F88XmcqyUuizS6TppVyZ1AR9bA%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-ee853a",
+      "title": "Introduction to Large Language Models",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "May 10, 2026",
+      "credentialId": "24068351",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/24068351",
+      "imageUrl": "https://cdn.qwiklabs.com/k9QPlamtqAYqyBDn0hIOWr%2BBoJxznnibFblS%2Fsn%2Fgns%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-85fc1c",
+      "title": "Introduction to Generative AI",
+      "issuer": "Google Cloud Skills Boost",
+      "category": "Cloud Badge",
+      "badgeText": "GCP Badge",
+      "issueDate": "May 10, 2026",
+      "credentialId": "24068310",
+      "verifyUrl": "https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc/badges/24068310",
+      "imageUrl": "https://cdn.qwiklabs.com/KL76j4TVMguwIkrbJ%2FL3LOpCTYHAGjRiEv2dUHLbeFY%3D",
+      "sourcePlatform": "gcp",
+      "summary": "Earned via Google Cloud Skills Boost public profile.",
+      "highlights": [
+        "Verified Google Cloud hands-on skill badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-d94b98",
+      "title": "Google Cloud & NVIDIA community member",
+      "issuer": "Google Developer Program",
+      "category": "Developer Badge",
+      "badgeText": "g.dev",
+      "issueDate": "Dec 12, 2026",
+      "credentialId": "",
+      "verifyUrl": "https://me.developers.google.com/u/vfxrana",
+      "imageUrl": "https://www.gstatic.com/googledevelopers/profile/badges/nvidia-developer/badge.svg",
+      "sourcePlatform": "gdev",
+      "summary": "Earned on Google Developer Profile.",
+      "highlights": [
+        "Verified Google Developer Program badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-7f7e63",
+      "title": "Get Certified Edition 1 notification",
+      "issuer": "Google Developer Program",
+      "category": "Developer Badge",
+      "badgeText": "g.dev",
+      "issueDate": "Dec 12, 2026",
+      "credentialId": "",
+      "verifyUrl": "https://me.developers.google.com/u/vfxrana",
+      "imageUrl": "https://www.gstatic.com/googledevelopers/profile/badges/community/get-certified/notification-27-edition-1/badge.svg",
+      "sourcePlatform": "gdev",
+      "summary": "Earned on Google Developer Profile.",
+      "highlights": [
+        "Verified Google Developer Program badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-eb3964",
+      "title": "Arcade - GEAR",
+      "issuer": "Google Developer Program",
+      "category": "Developer Badge",
+      "badgeText": "g.dev",
+      "issueDate": "Nov 25, 2026",
+      "credentialId": "",
+      "verifyUrl": "https://me.developers.google.com/u/vfxrana",
+      "imageUrl": "https://www.gstatic.com/googledevelopers/profile/badges/community/gear/arcade/badge.png",
+      "sourcePlatform": "gdev",
+      "summary": "Earned on Google Developer Profile.",
+      "highlights": [
+        "Verified Google Developer Program badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-0bdc9e",
+      "title": "GEAR Scaling Agents Across the Enterprise",
+      "issuer": "Google Developer Program",
+      "category": "Developer Badge",
+      "badgeText": "g.dev",
+      "issueDate": "Oct 21, 2026",
+      "credentialId": "",
+      "verifyUrl": "https://me.developers.google.com/u/vfxrana",
+      "imageUrl": "https://www.gstatic.com/googledevelopers/profile/badges/community/gear/agent-scale/badge.svg",
+      "sourcePlatform": "gdev",
+      "summary": "Earned on Google Developer Profile.",
+      "highlights": [
+        "Verified Google Developer Program badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-013712",
+      "title": "Google Developer Program premium tier",
+      "issuer": "Google Developer Program",
+      "category": "Developer Badge",
+      "badgeText": "g.dev",
+      "issueDate": "Aug 3, 2026",
+      "credentialId": "",
+      "verifyUrl": "https://me.developers.google.com/u/vfxrana",
+      "imageUrl": "https://www.gstatic.com/googledevelopers/profile/badges/community/innovators/cloud/innovators_plus/badge.svg",
+      "sourcePlatform": "gdev",
+      "summary": "Earned on Google Developer Profile.",
+      "highlights": [
+        "Verified Google Developer Program badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-362fe9",
+      "title": "5-Day AI Agents: Intensive Vibe Coding Course With Google",
+      "issuer": "Google Developer Program",
+      "category": "Developer Badge",
+      "badgeText": "g.dev",
+      "issueDate": "Jun 19, 2026",
+      "credentialId": "",
+      "verifyUrl": "https://me.developers.google.com/u/vfxrana",
+      "imageUrl": "https://www.gstatic.com/googledevelopers/profile/badges/events/cloud/five-day-ai-agents/badge.png",
+      "sourcePlatform": "gdev",
+      "summary": "Earned on Google Developer Profile.",
+      "highlights": [
+        "Verified Google Developer Program badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-5d8fbc",
+      "title": "Learning",
+      "issuer": "Google Developer Program",
+      "category": "Developer Badge",
+      "badgeText": "g.dev",
+      "issueDate": "Jun 17, 2026",
+      "credentialId": "",
+      "verifyUrl": "https://me.developers.google.com/u/vfxrana",
+      "imageUrl": "https://www.gstatic.com/googledevelopers/profile/badges/recognitions/learnings/learnings.svg",
+      "sourcePlatform": "gdev",
+      "summary": "Earned on Google Developer Profile.",
+      "highlights": [
+        "Verified Google Developer Program badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-0423a1",
+      "title": "Google Skills",
+      "issuer": "Google Developer Program",
+      "category": "Developer Badge",
+      "badgeText": "g.dev",
+      "issueDate": "May 10, 2026",
+      "credentialId": "",
+      "verifyUrl": "https://me.developers.google.com/u/vfxrana",
+      "imageUrl": "https://www.gstatic.com/googledevelopers/profile/badges/skillsboost/earned-badge/badge.svg",
+      "sourcePlatform": "gdev",
+      "summary": "Earned on Google Developer Profile.",
+      "highlights": [
+        "Verified Google Developer Program badge"
+      ],
+      "visualPreset": {}
+    },
+    {
+      "id": "cert-6d80dc",
+      "title": "Gemini Agent Ready",
+      "issuer": "Google Developer Program",
+      "category": "Developer Badge",
+      "badgeText": "g.dev",
+      "issueDate": "May 10, 2026",
+      "credentialId": "",
+      "verifyUrl": "https://me.developers.google.com/u/vfxrana",
+      "imageUrl": "https://www.gstatic.com/googledevelopers/profile/badges/community/gear/badge.svg",
+      "sourcePlatform": "gdev",
+      "summary": "Earned on Google Developer Profile.",
+      "highlights": [
+        "Verified Google Developer Program badge"
+      ],
+      "visualPreset": {}
+    }
+  ],
+  "notes": [],
+  "languages": [
+    {
+      "id": "english",
+      "name": "English",
+      "level": "Professional"
+    },
+    {
+      "id": "bengali",
+      "name": "Bengali",
+      "level": "Native"
+    },
+    {
+      "id": "hindi",
+      "name": "Hindi",
+      "level": "Fluent"
+    }
+  ],
+  "stats": [
+    {
+      "id": "experience",
+      "value": "3+",
+      "label": "Years Experience",
+      "detail": "Shipping web, cloud, and automation software"
+    },
+    {
+      "id": "badges",
+      "value": "38+",
+      "label": "Cloud Badges",
+      "detail": "Google Cloud Gold League verified milestone"
+    },
+    {
+      "id": "builder",
+      "value": "Full-Stack",
+      "label": "& AI Builder",
+      "detail": "From responsive React UIs to multi-agent pipelines"
+    }
+  ],
+  "theme": {
+    "presetName": "Neon / Cyber",
+    "mode": "dark",
+    "tokens": {
+      "primary": "#10B981",
+      "secondary": "#06B6D4",
+      "accent": "#A855F7",
+      "background": "#05070A",
+      "surface": "#0C1017",
+      "text": "#E2E8F0"
+    },
+    "typography": {
+      "headingFont": "JetBrains Mono",
+      "bodyFont": "JetBrains Mono",
+      "baseScale": 1
+    },
+    "ui": {
+      "radius": "rounded",
+      "cardStyle": "bordered"
+    },
+    "layoutVariant": "terminal",
+    "sections": [
+      {
+        "id": "summary",
+        "label": "Summary",
+        "visible": true,
+        "order": 0
+      },
+      {
+        "id": "experience",
+        "label": "Experience",
+        "visible": true,
+        "order": 1
+      },
+      {
+        "id": "skills",
+        "label": "Skills",
+        "visible": true,
+        "order": 2
+      },
+      {
+        "id": "projects",
+        "label": "Projects",
+        "visible": true,
+        "order": 3
+      },
+      {
+        "id": "certificates",
+        "label": "Certificates",
+        "visible": true,
+        "order": 4
+      },
+      {
+        "id": "notes",
+        "label": "Notes",
+        "visible": true,
+        "order": 5
+      },
+      {
+        "id": "contact",
+        "label": "Contact",
+        "visible": true,
+        "order": 6
+      }
+    ]
+  }
+}

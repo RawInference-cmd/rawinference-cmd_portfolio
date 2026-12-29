@@ -147,59 +147,70 @@ function syncSeoMeta(seo) {
   }
 }
 
+async function fetchJsonIfAvailable(url) {
+  try {
+    const res = await fetch(url, { cache: 'no-store' })
+    if (!res.ok) return null
+    const contentType = res.headers.get('content-type') || ''
+    if (!contentType.includes('application/json')) return null
+    const payload = await res.json()
+    return payload && typeof payload === 'object' ? payload : null
+  } catch {
+    return null
+  }
+}
+
 export function PortfolioProvider({ children }) {
   const [data, setData] = useState(DEFAULT_VALUE)
   const mountedRef = useRef(true)
 
-  const fetchPortfolio = useCallback(() => {
-    fetch('/api/portfolio', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload) => {
-        if (!mountedRef.current || !payload || typeof payload !== 'object') return
+  const fetchPortfolio = useCallback(async () => {
+    // 1. Try live Admin API first; 2. Fall back to static Cloudflare snapshot
+    const payload =
+      (await fetchJsonIfAvailable('/api/portfolio')) ??
+      (await fetchJsonIfAvailable('/portfolio-live.json'))
 
-        // Trust live API arrays verbatim (including empty []) once 200 OK is returned
-        const liveProjects = Array.isArray(payload.projects)
-          ? normalizeProjects(payload.projects)
-          : []
+    if (!mountedRef.current || !payload) return
 
-        const projectCategories = Array.from(
-          new Set(['All', ...liveProjects.map((p) => p.category).filter(Boolean)])
-        )
+    // Trust live API/snapshot arrays verbatim (including empty []) once JSON returns
+    const liveProjects = Array.isArray(payload.projects)
+      ? normalizeProjects(payload.projects)
+      : []
 
-        const mergedProfile = mergeProfile(payload.profile)
+    const projectCategories = Array.from(
+      new Set(['All', ...liveProjects.map((p) => p.category).filter(Boolean)])
+    )
 
-        setData({
-          profile: mergedProfile,
-          socialLinks: Array.isArray(payload.socialLinks) ? payload.socialLinks : [],
-          skillCategories: Array.isArray(payload.skillCategories)
-            ? normalizeSkillCategories(payload.skillCategories)
-            : [],
-          experience: Array.isArray(payload.experience)
-            ? normalizeTimeline(payload.experience)
-            : [],
-          education: Array.isArray(payload.education)
-            ? normalizeTimeline(payload.education)
-            : [],
-          languages: Array.isArray(payload.languages) ? payload.languages : [],
-          stats: Array.isArray(payload.stats) ? payload.stats : [],
-          projectCategories,
-          projects: liveProjects,
-          certificates: Array.isArray(payload.certificates)
-            ? normalizeCertificates(payload.certificates)
-            : [],
-          notes: Array.isArray(payload.notes) ? normalizeNotes(payload.notes) : [],
-          theme: payload.theme || null,
-          isLive: true,
-        })
+    const mergedProfile = mergeProfile(payload.profile)
 
-        if (payload.theme) {
-          applyRuntimeTheme(payload.theme)
-        }
-        syncSeoMeta(mergedProfile.seo)
-      })
-      .catch(() => {
-        // Offline / static fallback: keep current state / bundled defaults silently
-      })
+    setData({
+      profile: mergedProfile,
+      socialLinks: Array.isArray(payload.socialLinks) ? payload.socialLinks : [],
+      skillCategories: Array.isArray(payload.skillCategories)
+        ? normalizeSkillCategories(payload.skillCategories)
+        : [],
+      experience: Array.isArray(payload.experience)
+        ? normalizeTimeline(payload.experience)
+        : [],
+      education: Array.isArray(payload.education)
+        ? normalizeTimeline(payload.education)
+        : [],
+      languages: Array.isArray(payload.languages) ? payload.languages : [],
+      stats: Array.isArray(payload.stats) ? payload.stats : [],
+      projectCategories,
+      projects: liveProjects,
+      certificates: Array.isArray(payload.certificates)
+        ? normalizeCertificates(payload.certificates)
+        : [],
+      notes: Array.isArray(payload.notes) ? normalizeNotes(payload.notes) : [],
+      theme: payload.theme || null,
+      isLive: true,
+    })
+
+    if (payload.theme) {
+      applyRuntimeTheme(payload.theme)
+    }
+    syncSeoMeta(mergedProfile.seo)
   }, [])
 
   useEffect(() => {

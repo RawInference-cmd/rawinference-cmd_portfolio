@@ -2,6 +2,7 @@
 
 Interactive **Material Ocean Dark / Material Lighter** Terminal Portfolio, 2-Page Executive A4 Print CV, and Full-Stack CMS Admin Studio for **Rana Sen** (`@rawinference-cmd`) — Full-Stack & AI Agentic Developer from West Bengal, India.
 
+[![Live Site](https://img.shields.io/badge/Live-portfolio.rawinference--cmd.cv-009688?logo=cloudflare&logoColor=white)](https://portfolio.rawinference-cmd.cv)
 [![CI](https://github.com/RawInference-cmd/rawinference-cmd_portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/RawInference-cmd/rawinference-cmd_portfolio/actions/workflows/ci.yml)
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=0F111A)
 ![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
@@ -113,6 +114,20 @@ npm run dev
 
 - **Public Portfolio:** `http://localhost:5173/`
 - **Admin Studio:** `http://localhost:5173/admin`
+
+---
+
+## Auto-Deploy to Live Site (Cloudflare + GitHub)
+
+The public site at **[https://portfolio.rawinference-cmd.cv](https://portfolio.rawinference-cmd.cv)** loads live CMS content from the exported static snapshot (`public/portfolio-live.json` + `public/media/*`) when deployed on Cloudflare Pages, while local development uses `/api/portfolio` directly.
+
+1. Edit content, media, or theme locally in **`http://localhost:5173/admin`**.
+2. Click **Export Live Snapshot** in the Admin header (or run `npm run deploy-live`).
+3. Commit and push the exported snapshot:
+   ```bash
+   git add public/ && git commit -m "content: update live portfolio" && git push
+   ```
+4. Cloudflare automatically rebuilds and updates **`https://portfolio.rawinference-cmd.cv`**.
 
 ---
 

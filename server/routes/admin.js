@@ -2,6 +2,7 @@ import express from 'express'
 import crypto from 'node:crypto'
 import { getDb, safeJsonParse } from '../db.js'
 import { requireAuth } from '../middleware/auth.js'
+import { exportLiveSnapshot } from '../export-snapshot.js'
 
 const router = express.Router()
 router.use(requireAuth)
@@ -743,6 +744,17 @@ router.put('/stats/:id', (req, res) => {
 router.delete('/stats/:id', (req, res) => {
   getDb().prepare('DELETE FROM stats WHERE id = ?').run(req.params.id)
   res.json({ ok: true })
+})
+
+// ── Live Snapshot Export (for static Cloudflare deploys) ───────
+router.post('/export-snapshot', (_req, res) => {
+  try {
+    const result = exportLiveSnapshot()
+    res.json(result)
+  } catch (err) {
+    console.error('[server] Snapshot export failed:', err?.message || err)
+    res.status(500).json({ error: 'Failed to export live snapshot.' })
+  }
 })
 
 export default router

@@ -6,6 +6,7 @@ import {
   BookOpen,
   Briefcase,
   CheckCircle2,
+  Download,
   ExternalLink,
   FolderGit2,
   GraduationCap,
@@ -20,9 +21,10 @@ import {
   Upload,
   User,
   Wrench,
+  X,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { adminApi, authApi } from '../lib/api'
+import { adminApi, apiRequest, authApi } from '../lib/api'
 import { LoginView } from './LoginView'
 import { AppearanceStudio } from './pages/AppearanceStudio'
 import { ProfileEditor } from './pages/ProfileEditor'
@@ -53,6 +55,8 @@ export function AdminApp() {
   const [user, setUser] = useState(null)
   const [counts, setCounts] = useState(null)
   const [activeTab, setActiveTab] = useState('overview')
+  const [exporting, setExporting] = useState(false)
+  const [exportStatus, setExportStatus] = useState(null)
 
   const loadOverview = useCallback(async () => {
     try {
@@ -95,6 +99,26 @@ export function AdminApp() {
     await authApi.logout().catch(() => {})
     setUser(null)
     setCounts(null)
+  }
+
+  const handleExportSnapshot = async () => {
+    setExporting(true)
+    setExportStatus(null)
+    try {
+      const res = await apiRequest('/api/admin/export-snapshot', { method: 'POST' })
+      const mediaCount = res?.mediaCount ?? 0
+      setExportStatus({
+        type: 'success',
+        text: `Exported public/portfolio-live.json (${mediaCount} media file${mediaCount === 1 ? '' : 's'}). Run git add, commit & push to update https://portfolio.rawinference-cmd.cv!`,
+      })
+    } catch (err) {
+      setExportStatus({
+        type: 'error',
+        text: err.data?.error || err.message || 'Could not export live snapshot.',
+      })
+    } finally {
+      setExporting(false)
+    }
   }
 
   if (loading) {
@@ -228,11 +252,46 @@ export function AdminApp() {
                   Manage your portfolio content, media, and theme in one place.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A5D6A7] bg-[#E8F5E9] px-3 py-1 text-[11px] font-semibold text-[#2E7D32] dark:border-[#C3E88D]/30 dark:bg-[#C3E88D]/15 dark:text-[#C3E88D]">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                <span>Saved &amp; Ready</span>
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={exporting}
+                  onClick={handleExportSnapshot}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#009688] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#00796B] disabled:opacity-60 dark:bg-[#80CBC4] dark:text-[#0F111A]"
+                >
+                  {exporting ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Download className="h-3.5 w-3.5" />
+                  )}
+                  <span>{exporting ? 'Exporting...' : 'Export Live Snapshot'}</span>
+                </button>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A5D6A7] bg-[#E8F5E9] px-3 py-1 text-[11px] font-semibold text-[#2E7D32] dark:border-[#C3E88D]/30 dark:bg-[#C3E88D]/15 dark:text-[#C3E88D]">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span>Saved &amp; Ready</span>
+                </span>
+              </div>
             </header>
+
+            {exportStatus && (
+              <div
+                className={`flex items-start justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-xs ${
+                  exportStatus.type === 'error'
+                    ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'
+                    : 'border-[#A5D6A7] bg-[#E8F5E9] text-[#2E7D32] dark:border-[#C3E88D]/30 dark:bg-[#C3E88D]/10 dark:text-[#C3E88D]'
+                }`}
+              >
+                <span>{exportStatus.text}</span>
+                <button
+                  type="button"
+                  onClick={() => setExportStatus(null)}
+                  aria-label="Dismiss export message"
+                  className="cursor-pointer rounded p-0.5 opacity-70 hover:opacity-100"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
 
             {activeTab === 'overview' ? (
               <div className="space-y-6">
