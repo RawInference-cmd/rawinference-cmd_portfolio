@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Secret and artifact hygiene check
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example$'; then
+            echo "ERROR: Environment file is tracked in Git."
+            exit 1
+          fi
+          if git ls-files | grep -E '^server/data/.*\.db'; then
+            echo "ERROR: SQLite database file is tracked in Git."
+            exit 1
+          fi
+          if git ls-files | grep -E '^server/uploads/'; then
+            echo "ERROR: Uploaded media file is tracked in Git."
+            exit 1
+          fi
+          echo "Hygiene check passed."
+
+      - name: Lint source and server
+        run: npx oxlint src server
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          retention-days: 7
