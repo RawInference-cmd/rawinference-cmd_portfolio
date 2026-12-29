@@ -1,14 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, Terminal, Trash2, X } from 'lucide-react'
-import {
-  certificates,
-  experience,
-  notes,
-  profile,
-  projects,
-  skillCategories,
-  socialLinks,
-} from '../data/portfolioData'
+import { usePortfolio } from '../lib/PortfolioContext'
 import { AsciiProgressBar, CliSpinner, usePrefersReducedMotion } from './CliMotion'
 import { trackEvent } from '../utils/analytics'
 
@@ -24,7 +16,7 @@ const QUICK_CHIPS = [
   'theme',
 ]
 
-const AUTOCOMPLETE_COMMANDS = [
+const BASE_AUTOCOMPLETE_COMMANDS = [
   'help',
   'whoami',
   'summary',
@@ -45,7 +37,6 @@ const AUTOCOMPLETE_COMMANDS = [
   'cat skills.json',
   'cat experience.log',
   'cat contact.md',
-  ...notes.map((n) => `cat notes/${n.slug}.md`),
   'theme',
   'fx',
   'print',
@@ -69,27 +60,27 @@ function makeTimestamp() {
   })
 }
 
-function buildFileContent(filename) {
+function buildFileContent(filename, { profile, skillCategories, experience, notes }) {
   const normalized = filename.replace(/^\.\//, '').toLowerCase()
 
   if (normalized === 'summary.md') {
     return {
       ok: true,
       lines: [
-        `# ${profile.name} (@${profile.handle})`,
-        `${profile.role} · ${profile.location}`,
+        profile.name ? `# ${profile.name}${profile.handle ? ` (@${profile.handle})` : ''}` : '# Profile',
+        [profile.role, profile.location].filter(Boolean).join(' · '),
         '',
-        profile.summary,
+        profile.summary || '(no summary configured yet)',
         '',
-        `Status: ${profile.availability}`,
-      ],
+        profile.availability ? `Status: ${profile.availability}` : '',
+      ].filter((line, idx, arr) => line !== '' || (idx > 0 && arr[idx - 1] !== '')),
     }
   }
 
   if (normalized === 'skills.json') {
     const jsonPreview = {}
     for (const cat of skillCategories) {
-      jsonPreview[cat.id] = cat.skills.map((s) => s.name)
+      jsonPreview[cat.id] = (cat.skills || []).map((s) => s.name)
     }
     return {
       ok: true,
@@ -98,6 +89,9 @@ function buildFileContent(filename) {
   }
 
   if (normalized === 'experience.log') {
+    if (experience.length === 0) {
+      return { ok: true, lines: ['(no experience entries yet)'] }
+    }
     const lines = experience.flatMap((entry) => [
       `* [${entry.period}] ${entry.role} — ${entry.organization}`,
       `  ${entry.summary}`,
@@ -114,10 +108,10 @@ function buildFileContent(filename) {
       ok: true,
       lines: [
         '# Contact Channels',
-        `Email:    ${profile.email}`,
-        `GitHub:   ${profile.github}`,
-        `Location: ${profile.location}`,
-        `Status:   ${profile.availability}`,
+        `Email:    ${profile.email || '(not set)'}`,
+        `GitHub:   ${profile.github || '(not set)'}`,
+        `Location: ${profile.location || '(not set)'}`,
+        `Status:   ${profile.availability || '(not set)'}`,
       ],
     }
   }
@@ -130,7 +124,7 @@ function buildFileContent(filename) {
         ok: true,
         lines: [
           `# ${match.title} (${match.date})`,
-          ...match.content,
+          ...(match.content || []),
         ],
       }
     }
@@ -156,6 +150,24 @@ export function TerminalPromptBar({
   activeSection = 'summary',
   clock = '',
 }) {
+  const {
+    profile,
+    experience,
+    skillCategories,
+    projects,
+    certificates,
+    notes,
+    socialLinks,
+  } = usePortfolio()
+
+  const autocompleteCommands = useMemo(
+    () => [
+      ...BASE_AUTOCOMPLETE_COMMANDS,
+      ...notes.map((n) => `cat notes/${n.slug}.md`),
+    ],
+    [notes]
+  )
+
   const [inputValue, setInputValue] = useState('')
   const [entries, setEntries] = useState([])
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -220,10 +232,10 @@ export function TerminalPromptBar({
           '  experience        Jump to #experience (alias: git log)',
           '  skills            Jump to #skills',
           '  projects / ls     List shipped projects & jump to #projects',
-          '  certs             List 5 verified credentials & jump to #certificates',
+          '  certs             List verified credentials & jump to #certificates',
           '  notes             List engineering notes & jump to #notes',
           '  contact           Print email & jump to #contact',
-          '  social            List GitHub, LinkedIn, X & Email links',
+          '  social            List social & profile links',
           '  email             Show & copy direct email address',
           '  date              Print current local date & time',
           '  history           Print recent commands from this session',
@@ -232,18 +244,21 @@ export function TerminalPromptBar({
           '  fx                Toggle CRT scanlines overlay on/off',
           '  print             Open clean A4 print CV dialog',
           '  clear             Clear command output drawer',
-          '  sudo hire-me      Elevate privileges & contact Rana',
+          '  sudo hire-me      Elevate privileges & open #contact',
         ])
         return
       }
 
       if (lower === 'whoami' || lower === 'summary') {
+        const heading = profile.name
+          ? `${profile.name}${profile.handle ? ` (@${profile.handle})` : ''}${profile.role ? ` — ${profile.role}` : ''}`
+          : 'No profile configured yet.'
         appendEntry(
           trimmed,
           [
-            `${profile.name} (@${profile.handle}) — ${profile.role}`,
-            profile.summary,
-            `→ scrolling to #summary`,
+            heading,
+            profile.summary || 'Open /admin to add your profile details.',
+            '→ scrolling to #summary',
           ],
           'accent'
         )
@@ -253,8 +268,10 @@ export function TerminalPromptBar({
 
       if (lower === 'experience' || lower === 'git log' || lower.startsWith('git log ')) {
         appendEntry(trimmed, [
-          ...experience.map((e) => `* ${e.period}  ${e.role} @ ${e.organization}`),
-          `→ scrolling to #experience`,
+          ...(experience.length > 0
+            ? experience.map((e) => `* ${e.period}  ${e.role} @ ${e.organization}`)
+            : ['(no experience entries yet)']),
+          '→ scrolling to #experience',
         ])
         scrollTo('experience')
         return
@@ -262,10 +279,12 @@ export function TerminalPromptBar({
 
       if (lower === 'skills') {
         appendEntry(trimmed, [
-          ...skillCategories.map(
-            (cat) => `${cat.title.padEnd(14, ' ')} ${cat.skills.map((s) => s.name).join(', ')}`
-          ),
-          `→ scrolling to #skills`,
+          ...(skillCategories.length > 0
+            ? skillCategories.map(
+                (cat) => `${cat.title.padEnd(14, ' ')} ${(cat.skills || []).map((s) => s.name).join(', ')}`
+              )
+            : ['(no skills added yet)']),
+          '→ scrolling to #skills',
         ])
         scrollTo('skills')
         return
@@ -273,8 +292,10 @@ export function TerminalPromptBar({
 
       if (lower === 'projects' || lower === 'ls' || lower.startsWith('ls ')) {
         appendEntry(trimmed, [
-          ...projects.map((p) => `drwxr-xr-x  ${p.title} [${p.category}]`),
-          `→ scrolling to #projects`,
+          ...(projects.length > 0
+            ? projects.map((p) => `drwxr-xr-x  ${p.title} [${p.category}]`)
+            : ['(no projects added yet)']),
+          '→ scrolling to #projects',
         ])
         scrollTo('projects')
         return
@@ -282,8 +303,10 @@ export function TerminalPromptBar({
 
       if (lower === 'certs' || lower === 'certificates') {
         appendEntry(trimmed, [
-          ...certificates.map((c) => `[GOODSIG] ${c.title} — ${c.issuer}`),
-          `→ scrolling to #certificates`,
+          ...(certificates.length > 0
+            ? certificates.map((c) => `[GOODSIG] ${c.title} — ${c.issuer}`)
+            : ['(no certificates added yet)']),
+          '→ scrolling to #certificates',
         ])
         scrollTo('certificates')
         return
@@ -291,8 +314,10 @@ export function TerminalPromptBar({
 
       if (lower === 'notes') {
         appendEntry(trimmed, [
-          ...notes.map((n) => `-rw-r--r--  ./notes/${n.slug}.md  (${n.date})`),
-          `→ scrolling to #notes`,
+          ...(notes.length > 0
+            ? notes.map((n) => `-rw-r--r--  ./notes/${n.slug}.md  (${n.date})`)
+            : ['(no notes added yet)']),
+          '→ scrolling to #notes',
         ])
         scrollTo('notes')
         return
@@ -302,10 +327,10 @@ export function TerminalPromptBar({
         appendEntry(
           trimmed,
           [
-            `email:    ${profile.email}`,
-            `github:   ${profile.github}`,
-            `location: ${profile.location}`,
-            `→ scrolling to #contact`,
+            `email:    ${profile.email || '(not set)'}`,
+            `github:   ${profile.github || '(not set)'}`,
+            `location: ${profile.location || '(not set)'}`,
+            '→ scrolling to #contact',
           ],
           'accent'
         )
@@ -316,13 +341,19 @@ export function TerminalPromptBar({
       if (lower === 'social') {
         appendEntry(
           trimmed,
-          socialLinks.map((s) => `${s.label.padEnd(11, ' ')} ${s.url}`),
+          socialLinks.length > 0
+            ? socialLinks.map((s) => `${s.label.padEnd(11, ' ')} ${s.url}`)
+            : ['(no social links added yet)'],
           'accent'
         )
         return
       }
 
       if (lower === 'email') {
+        if (!profile.email) {
+          appendEntry(trimmed, ['Email is not configured yet.'], 'warn')
+          return
+        }
         if (navigator.clipboard?.writeText) {
           navigator.clipboard.writeText(profile.email).catch(() => {})
         }
@@ -359,7 +390,12 @@ export function TerminalPromptBar({
 
       if (lower.startsWith('cat ')) {
         const targetFile = trimmed.slice(4).trim()
-        const result = buildFileContent(targetFile)
+        const result = buildFileContent(targetFile, {
+          profile,
+          skillCategories,
+          experience,
+          notes,
+        })
         appendEntry(trimmed, result.lines, result.ok ? 'default' : 'error')
         return
       }
@@ -397,7 +433,7 @@ export function TerminalPromptBar({
           [
             '[sudo] password for recruiter: ********',
             '[ OK ] ACCESS GRANTED — excellent engineering judgment detected.',
-            `[ OK ] Initiating direct line to ${profile.name} (${profile.email})`,
+            `[ OK ] Initiating direct line to ${profile.name || 'the owner'}${profile.email ? ` (${profile.email})` : ''}`,
             '→ scrolling to #contact',
           ],
           'accent',
@@ -416,7 +452,22 @@ export function TerminalPromptBar({
         'error'
       )
     },
-    [appendEntry, fxEnabled, history, isDark, scrollTo, toggleFx, toggleTheme]
+    [
+      appendEntry,
+      certificates,
+      experience,
+      fxEnabled,
+      history,
+      isDark,
+      notes,
+      profile,
+      projects,
+      scrollTo,
+      skillCategories,
+      socialLinks,
+      toggleFx,
+      toggleTheme,
+    ]
   )
 
   const executeCommand = useCallback(
@@ -498,7 +549,7 @@ export function TerminalPromptBar({
         return
       }
 
-      const matches = AUTOCOMPLETE_COMMANDS.filter((cmd) =>
+      const matches = autocompleteCommands.filter((cmd) =>
         cmd.toLowerCase().startsWith(lowerCurrent)
       )
 

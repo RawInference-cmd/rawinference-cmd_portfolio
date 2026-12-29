@@ -187,6 +187,11 @@ router.delete('/uploads/:filename', requireAuth, (req, res) => {
     res.status(404).json({ error: 'File not found.' })
     return
   }
+  const targetStat = fs.lstatSync(targetPath)
+  if (!targetStat.isFile() || targetStat.isSymbolicLink()) {
+    res.status(400).json({ error: 'Invalid file target.' })
+    return
+  }
 
   fs.unlinkSync(targetPath)
   res.json({ ok: true, filename })
