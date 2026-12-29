@@ -1,0 +1,30 @@
+#!/bin/sh
+# Local pre-commit secret & artifact guardrail for rawinference-cmd_portfolio.
+# Enable once per clone via: git config core.hooksPath .githooks
+
+set -e
+
+STAGED_FILES="$(git diff --cached --name-only --diff-filter=ACM)"
+if [ -z "$STAGED_FILES" ]; then
+  exit 0
+fi
+
+# 1. Block forbidden sensitive filenames/paths
+if echo "$STAGED_FILES" | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example$' >/dev/null 2>&1; then
+  echo "BLOCKED: Refusing to commit .env file. Keep secrets local only." >&2
+  exit 1
+fi
+
+if echo "$STAGED_FILES" | grep -E '\.(db|db-wal|db-shm|sqlite|sqlite3|pem|key|p12|pfx)$|^server/(data|uploads)/' >/dev/null 2>&1; then
+  echo "BLOCKED: Refusing to commit database, certificate, key, or local upload file." >&2
+  exit 1
+fi
+
+# 2. Block common secret / credential patterns in staged additions
+ADDED_LINES="$(git diff --cached -U0 -- ':!.githooks/pre-commit' ':!.github/workflows/ci.yml' | grep -E '^\+[^+]' || true)"
+if echo "$ADDED_LINES" | grep -E '(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9]{20,}|BEGIN [A-Z ]*PRIVATE KEY|scrypt:[0-9a-f]{16,}:[0-9a-f]{32,}|SESSION_SECRET=[A-Za-z0-9]{24,})' >/dev/null 2>&1; then
+  echo "BLOCKED: Potential credential, API key, private key, or hash detected in staged changes." >&2
+  exit 1
+fi
+
+exit 0

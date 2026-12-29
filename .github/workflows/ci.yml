@@ -32,15 +32,15 @@ jobs:
             echo "ERROR: Environment file is tracked in Git."
             exit 1
           fi
-          if git ls-files | grep -E '^server/data/.*\.db'; then
-            echo "ERROR: SQLite database file is tracked in Git."
+          if git ls-files | grep -E '\.(db|db-wal|db-shm|sqlite|sqlite3|pem|key|p12|pfx)$|^server/(data|uploads)/'; then
+            echo "ERROR: Sensitive database, key, or upload file is tracked in Git."
             exit 1
           fi
-          if git ls-files | grep -E '^server/uploads/'; then
-            echo "ERROR: Uploaded media file is tracked in Git."
+          if git grep -n -E '(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9]{20,}|BEGIN [A-Z ]*PRIVATE KEY|scrypt:[0-9a-f]{16,}:[0-9a-f]{32,}|SESSION_SECRET=[A-Za-z0-9]{24,})' -- ':!.github/workflows/ci.yml' ':!.githooks/pre-commit'; then
+            echo "ERROR: Potential credential or secret pattern detected in tracked files."
             exit 1
           fi
-          echo "Hygiene check passed."
+          echo "Hygiene & secret scan passed."
 
       - name: Lint source and server
         run: npx oxlint src server

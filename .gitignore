@@ -9,11 +9,21 @@ dist-ssr/
 .env.*
 !.env.example
 
-# Local SQLite database
+# Local SQLite database & private keys
+server/data/*
 server/data/*.db*
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Local uploads
 server/uploads/
+server/uploads/*
 
 # Logs
 *.log
