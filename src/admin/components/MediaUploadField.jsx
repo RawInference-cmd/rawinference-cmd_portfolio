@@ -7,6 +7,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react'
+import { FieldHint } from './FieldHint'
 import { safeUrl } from '../../lib/url'
 
 function getFileLabel(url) {
@@ -22,6 +23,9 @@ function getFileLabel(url) {
 
 export function MediaUploadField({
   label,
+  hint,
+  example,
+  required = false,
   value = '',
   onChange,
   accept = 'image/png,image/jpeg,image/webp,image/gif',
@@ -120,16 +124,21 @@ export function MediaUploadField({
 
   return (
     <div className="space-y-1.5 text-xs">
-      <div className="flex items-center justify-between gap-2">
-        {label && (
-          <span className="text-[11px] font-medium text-[#607D8B] dark:text-[#8F93A2]">
-            {label}
-          </span>
+      <div className="flex items-start justify-between gap-2">
+        {label ? (
+          <FieldHint
+            label={label}
+            hint={hint}
+            example={example}
+            required={required}
+          />
+        ) : (
+          <span />
         )}
         <button
           type="button"
           onClick={() => setShowUrlInput((prev) => !prev)}
-          className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[#00897B] transition hover:underline dark:text-[#80CBC4]"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-medium text-[#00897B] transition hover:underline dark:text-[#80CBC4]"
         >
           <Link2 className="h-3 w-3" />
           <span>{showUrlInput ? 'Hide URL input' : 'or paste URL'}</span>

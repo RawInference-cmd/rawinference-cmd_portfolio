@@ -22,12 +22,32 @@ import { apiRequest } from '../../lib/api'
 import { notifyPortfolioUpdated } from '../../lib/liveSync'
 import { safeUrl } from '../../lib/url'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { FieldHint } from '../components/FieldHint'
 
 const PLATFORM_LABELS = {
   credly: 'Credly',
   gcp: 'Google Cloud Skills Boost',
   gdev: 'Google Developer Profile',
   linkedin: 'LinkedIn',
+}
+
+const PLATFORM_HINTS = {
+  credly: {
+    hint: 'Public Credly profile URL (fetches your verified badges JSON feed automatically).',
+    example: 'https://www.credly.com/users/vfxrana',
+  },
+  gcp: {
+    hint: 'Public Google Cloud Skills Boost / skills.google profile URL.',
+    example: 'https://www.skills.google/public_profiles/0953bf9a-7ea8-424d-b8ea-1156797677bc',
+  },
+  gdev: {
+    hint: 'Public Google Developer Profile link (uses local headless Chrome/Edge fallback if JS-rendered).',
+    example: 'https://g.dev/vfxrana',
+  },
+  linkedin: {
+    hint: 'Your public LinkedIn URL for reference (use the importer below for badges & roles).',
+    example: 'https://www.linkedin.com/in/your-handle',
+  },
 }
 
 const INPUT_CLASS =
@@ -456,6 +476,7 @@ export function SyncHub({ onChanged }) {
             type="button"
             disabled={syncing || clearingHistory}
             onClick={() => setClearConfirmOpen(true)}
+            title="Removes approved/dismissed history records; keeps live certificates & pending queue intact."
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#CFD8DC] px-3 py-2 text-xs text-[#607D8B] transition hover:border-amber-400 hover:text-amber-700 disabled:opacity-60 dark:border-white/15 dark:text-[#8F93A2] dark:hover:text-amber-300"
           >
             <History className="h-3.5 w-3.5" />
@@ -475,6 +496,13 @@ export function SyncHub({ onChanged }) {
           </button>
         )}
       </div>
+
+      <p className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
+        <strong>Sync Mode:</strong> <em>Skip already synced</em> only stages new items or deleted earlier badges ·{' '}
+        <em>Re-stage / Overwrite</em> queues updates for existing live items ·{' '}
+        <em>Force Overwrite all</em> re-imports dismissed items too.{' '}
+        <strong>Clear Sync History</strong> only clears approved/dismissed logs (never deletes live certificates).
+      </p>
 
       {/* Syncing Progress Hint */}
       {syncing && (
@@ -523,54 +551,62 @@ export function SyncHub({ onChanged }) {
           Public Profile Sources
         </h2>
         <div className="mt-3 space-y-3">
-          {sources.map((src, idx) => (
-            <div key={src.platform} className="space-y-1">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                <span className="font-semibold">
-                  {PLATFORM_LABELS[src.platform] || src.platform}
-                </span>
-                <span className="text-[#607D8B] dark:text-[#8F93A2]">
-                  {src.lastSyncedAt ? `Last synced: ${src.lastSyncedAt}` : 'Never synced'}
-                </span>
+          {sources.map((src, idx) => {
+            const meta = PLATFORM_HINTS[src.platform] || {
+              hint: `Public ${src.platform} profile URL.`,
+              example: 'https://...',
+            }
+            return (
+              <div key={src.platform} className="space-y-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <FieldHint
+                    label={PLATFORM_LABELS[src.platform] || src.platform}
+                    hint={meta.hint}
+                    example={meta.example}
+                  />
+                  <span className="text-[#607D8B] dark:text-[#8F93A2]">
+                    {src.lastSyncedAt ? `Last synced: ${src.lastSyncedAt}` : 'Never synced'}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    type="url"
+                    value={src.profileUrl || ''}
+                    onChange={(e) => {
+                      const next = [...sources]
+                      next[idx] = { ...src, profileUrl: e.target.value }
+                      setSources(next)
+                    }}
+                    placeholder={meta.example}
+                    className="min-w-0 flex-1 rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] px-3 py-2 text-xs dark:border-white/15 dark:bg-[#0F111A]"
+                  />
+                  <button
+                    type="button"
+                    disabled={syncing}
+                    onClick={() => handleSyncAll(src.platform)}
+                    className="cursor-pointer rounded-lg border border-[#CFD8DC] px-3 py-2 text-xs transition hover:border-[#009688] disabled:opacity-60 dark:border-white/15"
+                  >
+                    Sync
+                  </button>
+                  <button
+                    type="button"
+                    disabled={syncing}
+                    onClick={() => handleSyncAll(src.platform, 'force_all')}
+                    title="Force re-sync and stage updates/overwrite"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11px] font-medium text-amber-800 transition hover:bg-amber-100 disabled:opacity-60 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    <span>Force Re-sync</span>
+                  </button>
+                </div>
+                {src.lastMessage && (
+                  <p className={`text-[10px] ${sourceMessageClass(src.lastStatus)}`}>
+                    {src.lastMessage}
+                  </p>
+                )}
               </div>
-              <div className="flex flex-wrap gap-2">
-                <input
-                  type="url"
-                  value={src.profileUrl || ''}
-                  onChange={(e) => {
-                    const next = [...sources]
-                    next[idx] = { ...src, profileUrl: e.target.value }
-                    setSources(next)
-                  }}
-                  placeholder={`https://... (${src.platform} public profile URL)`}
-                  className="min-w-0 flex-1 rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] px-3 py-2 text-xs dark:border-white/15 dark:bg-[#0F111A]"
-                />
-                <button
-                  type="button"
-                  disabled={syncing}
-                  onClick={() => handleSyncAll(src.platform)}
-                  className="cursor-pointer rounded-lg border border-[#CFD8DC] px-3 py-2 text-xs transition hover:border-[#009688] disabled:opacity-60 dark:border-white/15"
-                >
-                  Sync
-                </button>
-                <button
-                  type="button"
-                  disabled={syncing}
-                  onClick={() => handleSyncAll(src.platform, 'force_all')}
-                  title="Force re-sync and stage updates/overwrite"
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11px] font-medium text-amber-800 transition hover:bg-amber-100 disabled:opacity-60 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  <span>Force Re-sync</span>
-                </button>
-              </div>
-              {src.lastMessage && (
-                <p className={`text-[10px] ${sourceMessageClass(src.lastStatus)}`}>
-                  {src.lastMessage}
-                </p>
-              )}
-            </div>
-          ))}
+            )
+          })}
         </div>
       </section>
 
@@ -582,7 +618,7 @@ export function SyncHub({ onChanged }) {
               LinkedIn Export Importer (JSON / TXT / PDF)
             </h2>
             <p className="mt-1 font-sans text-xs text-[#607D8B] dark:text-[#8F93A2]">
-              Upload an exported file or paste LinkedIn JSON / copied PDF text to stage suggestions safely.
+              Upload an exported <code>.json</code>, <code>.txt</code>, or readable <code>.pdf</code> file, or paste copied profile text below. Compressed PDFs should be copied and pasted as plain text.
             </p>
           </div>
           <div>

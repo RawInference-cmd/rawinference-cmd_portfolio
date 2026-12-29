@@ -235,6 +235,8 @@ export function exportLiveSnapshot() {
         continue
       }
       if (!fs.existsSync(srcPath)) continue
+      const srcStat = fs.lstatSync(srcPath)
+      if (!srcStat.isFile() || srcStat.isSymbolicLink()) continue
 
       fs.copyFileSync(srcPath, destPath)
       mediaCount += 1

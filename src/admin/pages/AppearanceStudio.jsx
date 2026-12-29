@@ -14,6 +14,7 @@ import {
 import { apiRequest } from '../../lib/api'
 import { notifyPortfolioUpdated } from '../../lib/liveSync'
 import { FONT_OPTIONS, RADIUS_MAP, THEME_PRESETS } from '../../lib/themeRuntime'
+import { FieldHint } from '../components/FieldHint'
 
 const TOKEN_FIELDS = [
   { key: 'primary', label: 'Primary' },
@@ -210,7 +211,7 @@ export function AppearanceStudio() {
               Theme Presets
             </h2>
             <p className="mt-1 text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
-              Start with a ready-made color palette, then fine-tune below.
+              Pick a starting palette (e.g. <code>Material Ocean Dark</code> or <code>Material Lighter</code>), then fine-tune colors below. Click <strong>Publish Changes</strong> to update the live site.
             </p>
             <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {Object.values(THEME_PRESETS).map((preset) => {
@@ -285,6 +286,9 @@ export function AppearanceStudio() {
                 ))}
               </div>
             </div>
+            <p className="mt-1 text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
+              Toggle <strong>Dark / Light</strong> mode and click any swatch to customize hex values (e.g. Primary <code>#80CBC4</code> for dark or <code>#009688</code> for light).
+            </p>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {TOKEN_FIELDS.map(({ key, label }) => (
                 <label key={key} className="block space-y-1 text-[11px]">
@@ -312,8 +316,12 @@ export function AppearanceStudio() {
               Choose fonts, corner roundness, card appearance, and page layout.
             </p>
             <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label className="space-y-1 text-xs">
-                <span className="text-[#607D8B] dark:text-[#8F93A2]">Heading Font</span>
+              <label className="block space-y-1 text-xs">
+                <FieldHint
+                  label="Heading Font"
+                  hint="Font family used for section headers and titles."
+                  example="JetBrains Mono"
+                />
                 <select
                   value={draft.typography?.headingFont || 'JetBrains Mono'}
                   onChange={(e) =>
@@ -332,8 +340,12 @@ export function AppearanceStudio() {
                 </select>
               </label>
 
-              <label className="space-y-1 text-xs">
-                <span className="text-[#607D8B] dark:text-[#8F93A2]">Body Font</span>
+              <label className="block space-y-1 text-xs">
+                <FieldHint
+                  label="Body Font"
+                  hint="Font family used for descriptions and terminal output."
+                  example="JetBrains Mono"
+                />
                 <select
                   value={draft.typography?.bodyFont || 'JetBrains Mono'}
                   onChange={(e) =>
@@ -352,8 +364,12 @@ export function AppearanceStudio() {
                 </select>
               </label>
 
-              <label className="space-y-1 text-xs">
-                <span className="text-[#607D8B] dark:text-[#8F93A2]">Border Radius</span>
+              <label className="block space-y-1 text-xs">
+                <FieldHint
+                  label="Border Radius"
+                  hint="Controls corner roundness across cards and buttons."
+                  example="Rounded (10px)"
+                />
                 <select
                   value={draft.ui?.radius || 'rounded'}
                   onChange={(e) =>
@@ -367,8 +383,12 @@ export function AppearanceStudio() {
                 </select>
               </label>
 
-              <label className="space-y-1 text-xs">
-                <span className="text-[#607D8B] dark:text-[#8F93A2]">Card Style</span>
+              <label className="block space-y-1 text-xs">
+                <FieldHint
+                  label="Card Style"
+                  hint="Visual treatment for portfolio cards and modals."
+                  example="Bordered"
+                />
                 <select
                   value={draft.ui?.cardStyle || 'bordered'}
                   onChange={(e) =>
@@ -382,8 +402,12 @@ export function AppearanceStudio() {
                 </select>
               </label>
 
-              <label className="space-y-1 text-xs">
-                <span className="text-[#607D8B] dark:text-[#8F93A2]">Layout Variant</span>
+              <label className="block space-y-1 text-xs">
+                <FieldHint
+                  label="Layout Variant"
+                  hint="Switches overall page presentation style."
+                  example="Terminal CLI"
+                />
                 <select
                   value={draft.layoutVariant || 'terminal'}
                   onChange={(e) => setDraft((p) => ({ ...p, layoutVariant: e.target.value }))}
@@ -395,10 +419,12 @@ export function AppearanceStudio() {
                 </select>
               </label>
 
-              <label className="space-y-1 text-xs">
-                <span className="text-[#607D8B] dark:text-[#8F93A2]">
-                  Font Scale ({Number(draft.typography?.baseScale || 1).toFixed(2)}x)
-                </span>
+              <label className="block space-y-1 text-xs">
+                <FieldHint
+                  label={`Font Scale (${Number(draft.typography?.baseScale || 1).toFixed(2)}x)`}
+                  hint="Adjusts base text size across the live preview and public site."
+                  example="1.0 = normal, 1.1 = larger"
+                />
                 <input
                   type="range"
                   min="0.9"
@@ -423,7 +449,7 @@ export function AppearanceStudio() {
               Section Order &amp; Visibility
             </h2>
             <p className="mt-1 text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
-              Reorder sections with the arrows or toggle the eye icon to show or hide them.
+              Use the up/down arrows to reorder homepage sections, or click the eye icon to hide a section without deleting its content.
             </p>
             <ul className="mt-3 space-y-2">
               {draft.sections.map((section, idx) => (

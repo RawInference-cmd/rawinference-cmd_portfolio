@@ -1,4 +1,3 @@
-import heroAvatar from '../assets/hero-avatar.webp'
 import { usePortfolio } from '../lib/PortfolioContext'
 import { safeUrl } from '../lib/url'
 
@@ -55,7 +54,8 @@ export function PrintableCv() {
     socialLinks,
   } = usePortfolio()
 
-  const avatarSrc = safeUrl(profile.avatarUrl) || heroAvatar
+  const avatarSrc = safeUrl(profile.avatarUrl)
+  const githubHref = safeUrl(profile.github)
   const githubDisplay = formatShortUrl(profile.github)
 
   return (
@@ -69,43 +69,62 @@ export function PrintableCv() {
           {/* Executive Header */}
           <header className="flex items-center justify-between gap-4 border-b-2 border-[#00796B] pb-3.5">
             <div className="flex min-w-0 items-center gap-3.5">
-              <img
-                src={avatarSrc}
-                alt={`${profile.name} portrait`}
-                className="h-[68px] w-[68px] shrink-0 rounded-xl border border-slate-300 object-cover object-top"
-              />
+              {avatarSrc && (
+                <img
+                  src={avatarSrc}
+                  alt={profile.name ? `${profile.name} portrait` : 'Portrait'}
+                  className="h-[68px] w-[68px] shrink-0 rounded-xl border border-slate-300 object-cover object-top"
+                />
+              )}
               <div className="min-w-0">
                 <div className="flex flex-wrap items-baseline gap-2">
                   <h1 className="font-cv text-[22px] leading-tight font-bold tracking-tight text-[#0F172A]">
                     {profile.name}
                   </h1>
-                  <span className="rounded bg-[#E0F2F1] px-1.5 py-0.5 font-mono text-[8.5px] font-semibold text-[#00695C]">
-                    @{profile.handle}
-                  </span>
+                  {profile.handle && (
+                    <span className="rounded bg-[#E0F2F1] px-1.5 py-0.5 font-mono text-[8.5px] font-semibold text-[#00695C]">
+                      @{profile.handle}
+                    </span>
+                  )}
                 </div>
-                <p className="mt-0.5 text-[11.5px] font-semibold text-[#00796B]">
-                  {profile.role}
-                </p>
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[8.8px] text-slate-600">
-                  <span>{profile.location}</span>
-                  <span className="text-slate-300">|</span>
-                  <span className="font-medium text-[#00695C]">
-                    {profile.availability}
-                  </span>
-                </div>
+                {profile.role && (
+                  <p className="mt-0.5 text-[11.5px] font-semibold text-[#00796B]">
+                    {profile.role}
+                  </p>
+                )}
+                {(profile.location || profile.availability) && (
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[8.8px] text-slate-600">
+                    {profile.location && <span>{profile.location}</span>}
+                    {profile.location && profile.availability && (
+                      <span className="text-slate-300">|</span>
+                    )}
+                    {profile.availability && (
+                      <span className="font-medium text-[#00695C]">
+                        {profile.availability}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
             <div className="shrink-0 space-y-1 text-right font-mono text-[8.2px] text-slate-600">
-              <div>
-                <a href={`mailto:${profile.email}`}>{profile.email}</a>
-              </div>
-              <div>
-                <a href={safeUrl(profile.github) || '#'}>{githubDisplay}</a>
-              </div>
-              <div className="text-slate-500">
-                Brand: {profile.brand} ({profile.legacyHandle})
-              </div>
+              {profile.email && (
+                <div>
+                  <a href={`mailto:${profile.email}`}>{profile.email}</a>
+                </div>
+              )}
+              {githubHref && (
+                <div>
+                  <a href={githubHref}>{githubDisplay}</a>
+                </div>
+              )}
+              {profile.brand && (
+                <div className="text-slate-500">
+                  Brand: {profile.brand}
+                  {profile.legacyHandle ? ` (${profile.legacyHandle})` : ''}
+                </div>
+              )}
             </div>
           </header>
 

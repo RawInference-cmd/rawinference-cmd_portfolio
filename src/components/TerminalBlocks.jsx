@@ -69,6 +69,7 @@ const DEFAULT_SECTION_ORDER = [
 ]
 
 const EMAIL_ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT || ''
+const CURRENT_YEAR = new Date().getFullYear()
 
 function ProjectGallery({ project }) {
   const shots = Array.isArray(project.screenshots)
@@ -484,9 +485,12 @@ export function TerminalBlocks() {
 
         <div className="px-4 py-5 sm:px-6">
           {experience.length === 0 && education.length === 0 ? (
-            <p className="rounded-md border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
-              No published items yet.
-            </p>
+              <div className="flex flex-col items-center gap-2 rounded-md border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+                <span>No items added yet.</span>
+                <a href="/admin" className="no-print text-[11px] font-medium text-emerald-700 hover:underline dark:text-emerald-400">
+                  Add in Admin Studio
+                </a>
+              </div>
           ) : null}
           <ol className="relative space-y-6">
             {experience.map((item, index) => {
@@ -639,9 +643,12 @@ export function TerminalBlocks() {
 
         <div className="overflow-x-auto px-3 py-4 text-xs leading-relaxed sm:px-6 sm:py-5 sm:text-[13px]">
           {skillCategories.length === 0 ? (
-            <p className="rounded-md border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
-              No published items yet.
-            </p>
+              <div className="flex flex-col items-center gap-2 rounded-md border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+                <span>No items added yet.</span>
+                <a href="/admin" className="no-print text-[11px] font-medium text-emerald-700 hover:underline dark:text-emerald-400">
+                  Add in Admin Studio
+                </a>
+              </div>
           ) : (
             <>
           <div className="text-slate-400 dark:text-slate-500">{'{'}</div>
@@ -773,9 +780,12 @@ export function TerminalBlocks() {
         {/* Directory / Card Grid */}
         <div className="grid grid-cols-1 gap-4 p-4 sm:p-6 md:grid-cols-2">
           {filteredProjects.length === 0 && (
-            <p className="rounded-md border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400 md:col-span-2">
-              No published items yet.
-            </p>
+            <div className="flex flex-col items-center gap-2 rounded-md border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400 md:col-span-2">
+              <span>No items added yet.</span>
+              <a href="/admin" className="no-print text-[11px] font-medium text-emerald-700 hover:underline dark:text-emerald-400">
+                Add in Admin Studio
+              </a>
+            </div>
           )}
           <AnimatePresence mode="popLayout">
             {filteredProjects.map((project) => {
@@ -902,9 +912,12 @@ export function TerminalBlocks() {
 
         <div className="grid grid-cols-1 gap-3.5 p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
           {certificates.length === 0 && (
-            <p className="rounded-md border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400 sm:col-span-2 lg:col-span-3">
-              No published items yet.
-            </p>
+            <div className="flex flex-col items-center gap-2 rounded-md border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400 sm:col-span-2 lg:col-span-3">
+              <span>No items added yet.</span>
+              <a href="/admin" className="no-print text-[11px] font-medium text-emerald-700 hover:underline dark:text-emerald-400">
+                Add in Admin Studio
+              </a>
+            </div>
           )}
           {certificates.map((cert) => {
             const certImgSrc = safeUrl(cert.imageUrl)
@@ -1001,9 +1014,12 @@ export function TerminalBlocks() {
 
         <div className="grid grid-cols-1 gap-3.5 p-4 sm:p-6">
           {filteredNotes.length === 0 && (
-            <p className="rounded-md border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
-              No published items yet.
-            </p>
+              <div className="flex flex-col items-center gap-2 rounded-md border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+                <span>No items added yet.</span>
+                <a href="/admin" className="no-print text-[11px] font-medium text-emerald-700 hover:underline dark:text-emerald-400">
+                  Add in Admin Studio
+                </a>
+              </div>
           )}
           {filteredNotes.map((note) => {
             const noteCoverSrc = safeUrl(note.coverImage)
@@ -1357,7 +1373,10 @@ export function TerminalBlocks() {
         {/* Footer signature */}
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 bg-slate-50/70 px-4 py-3 text-[11px] text-slate-500 dark:border-white/10 dark:bg-[#0F111A]/60 dark:text-slate-400 sm:px-6">
           <span>
-            rawinference-cmd // © 2026 Rana Sen — built with React, Tailwind v4 &amp; Framer Motion
+            {profile.handle || profile.name
+              ? `${profile.handle || 'portfolio'} // © ${CURRENT_YEAR} ${profile.name || profile.handle}`
+              : `© ${CURRENT_YEAR}`}{' '}
+            — built with React, Tailwind v4 &amp; Framer Motion
           </span>
           <a
             href="#top"

@@ -7,12 +7,16 @@ import {
   Loader2,
   Trash2,
 } from 'lucide-react'
+import { FieldHint } from './FieldHint'
 import { safeUrl } from '../../lib/url'
 
 const IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif'
 
 export function ScreenshotsEditor({
   label = 'Gallery Screenshots',
+  hint,
+  example,
+  required = false,
   value = [],
   onChange,
   helperText,
@@ -146,13 +150,18 @@ export function ScreenshotsEditor({
 
   return (
     <div className="space-y-2 text-xs">
-      <div className="flex items-center justify-between gap-2">
-        {label && (
-          <span className="text-[11px] font-medium text-[#607D8B] dark:text-[#8F93A2]">
-            {label}
-          </span>
+      <div className="flex items-start justify-between gap-2">
+        {label ? (
+          <FieldHint
+            label={label}
+            hint={hint}
+            example={example}
+            required={required}
+          />
+        ) : (
+          <span />
         )}
-        <span className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
+        <span className="shrink-0 text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
           {items.length} {items.length === 1 ? 'image' : 'images'}
         </span>
       </div>
