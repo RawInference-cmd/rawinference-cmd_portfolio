@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Loader2, Save } from 'lucide-react'
 import { apiRequest } from '../../lib/api'
 import { notifyPortfolioUpdated } from '../../lib/liveSync'
+import { FieldHint } from '../components/FieldHint'
 import { MediaUploadField } from '../components/MediaUploadField'
 
 export function ProfileEditor({ mode = 'profile', onChanged }) {
@@ -63,53 +64,84 @@ export function ProfileEditor({ mode = 'profile', onChanged }) {
       {mode === 'profile' ? (
         <div className="space-y-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="space-y-1 text-xs">
-              <span className="text-[#607D8B] dark:text-[#8F93A2]">Full Name</span>
+            <label className="block space-y-1 text-xs">
+              <FieldHint
+                label="Full Name"
+                required
+                hint="Displayed as your main Hero heading and Print CV header."
+                example="Rana Sen"
+              />
               <input
                 className={inputClass}
                 value={form.name || ''}
                 onChange={(e) => update('name', e.target.value)}
+                placeholder="Rana Sen"
               />
             </label>
-            <label className="space-y-1 text-xs">
-              <span className="text-[#607D8B] dark:text-[#8F93A2]">Brand / Handle</span>
+            <label className="block space-y-1 text-xs">
+              <FieldHint
+                label="Brand / Handle"
+                hint="Short username shown in the terminal prompt bar."
+                example="rawinference-cmd"
+              />
               <input
                 className={inputClass}
                 value={form.handle || ''}
                 onChange={(e) => update('handle', e.target.value)}
+                placeholder="rawinference-cmd"
               />
             </label>
-            <label className="space-y-1 text-xs">
-              <span className="text-[#607D8B] dark:text-[#8F93A2]">Role Headline</span>
+            <label className="block space-y-1 text-xs">
+              <FieldHint
+                label="Role Headline"
+                hint="Your primary title shown right under your name."
+                example="Full-Stack & AI Agentic Developer"
+              />
               <input
                 className={inputClass}
                 value={form.role || ''}
                 onChange={(e) => update('role', e.target.value)}
+                placeholder="Full-Stack & AI Agentic Developer"
               />
             </label>
-            <label className="space-y-1 text-xs">
-              <span className="text-[#607D8B] dark:text-[#8F93A2]">Location</span>
+            <label className="block space-y-1 text-xs">
+              <FieldHint
+                label="Location"
+                hint="City/region shown in your profile metadata and CV."
+                example="West Bengal, India"
+              />
               <input
                 className={inputClass}
                 value={form.location || ''}
                 onChange={(e) => update('location', e.target.value)}
+                placeholder="West Bengal, India"
               />
             </label>
-            <label className="space-y-1 text-xs sm:col-span-2">
-              <span className="text-[#607D8B] dark:text-[#8F93A2]">Availability Status</span>
+            <label className="block space-y-1 text-xs sm:col-span-2">
+              <FieldHint
+                label="Availability Status"
+                hint="Shown in the status badge at the top of your Hero section."
+                example="Open to Full-Stack & AI Agentic Opportunities"
+              />
               <input
                 className={inputClass}
                 value={form.availability || ''}
                 onChange={(e) => update('availability', e.target.value)}
+                placeholder="Open to opportunities"
               />
             </label>
-            <label className="space-y-1 text-xs sm:col-span-2">
-              <span className="text-[#607D8B] dark:text-[#8F93A2]">About / Summary</span>
+            <label className="block space-y-1 text-xs sm:col-span-2">
+              <FieldHint
+                label="About / Summary"
+                hint="Short 2–3 sentence bio introducing your experience and focus."
+                example="Full-Stack & AI Developer building scalable web apps and agent workflows."
+              />
               <textarea
                 rows={3}
                 className={inputClass}
                 value={form.summary || ''}
                 onChange={(e) => update('summary', e.target.value)}
+                placeholder="Write a brief intro about what you build..."
               />
             </label>
           </div>
@@ -121,6 +153,8 @@ export function ProfileEditor({ mode = 'profile', onChanged }) {
               onChange={(url) => update('avatarUrl', url)}
               accept="image/png,image/jpeg,image/webp,image/gif"
               kind="image"
+              hint="Square portrait shown in the Hero frame and Print CV."
+              example="portrait.webp (PNG, JPG, WebP, or GIF, max 5 MB)"
               helperText="Upload a square portrait (PNG, JPG, WebP, or GIF, up to 5 MB)."
             />
             <MediaUploadField
@@ -129,6 +163,8 @@ export function ProfileEditor({ mode = 'profile', onChanged }) {
               onChange={(url) => update('resumeUrl', url)}
               accept="application/pdf"
               kind="pdf"
+              hint="Adds a downloadable resume button in your Hero section."
+              example="rana-sen-cv.pdf (max 5 MB)"
               helperText="Upload your latest resume PDF for visitors to download."
             />
           </div>
@@ -136,37 +172,57 @@ export function ProfileEditor({ mode = 'profile', onChanged }) {
       ) : (
         <div className="space-y-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="space-y-1 text-xs">
-              <span className="text-[#607D8B] dark:text-[#8F93A2]">Contact Email</span>
+            <label className="block space-y-1 text-xs">
+              <FieldHint
+                label="Contact Email"
+                hint="Used in the Contact section, CLI email command, and Print CV."
+                example="hello@rawinference-cmd.cv"
+              />
               <input
                 className={inputClass}
                 value={form.email || ''}
                 onChange={(e) => update('email', e.target.value)}
+                placeholder="hello@example.com"
               />
             </label>
-            <label className="space-y-1 text-xs">
-              <span className="text-[#607D8B] dark:text-[#8F93A2]">GitHub Profile Link</span>
+            <label className="block space-y-1 text-xs">
+              <FieldHint
+                label="GitHub Profile Link"
+                hint="Full URL to your GitHub profile."
+                example="https://github.com/RawInference-cmd"
+              />
               <input
                 className={inputClass}
                 value={form.github || ''}
                 onChange={(e) => update('github', e.target.value)}
+                placeholder="https://github.com/username"
               />
             </label>
-            <label className="space-y-1 text-xs sm:col-span-2">
-              <span className="text-[#607D8B] dark:text-[#8F93A2]">Page Title (for search &amp; browser tab)</span>
+            <label className="block space-y-1 text-xs sm:col-span-2">
+              <FieldHint
+                label="Page Title (for search & browser tab)"
+                hint="Shown in browser tabs, Google search results, and link previews."
+                example="Rana Sen — Full-Stack & AI Agentic Developer"
+              />
               <input
                 className={inputClass}
                 value={form.seo?.title || ''}
                 onChange={(e) => updateSeo('title', e.target.value)}
+                placeholder="Your Name — Role"
               />
             </label>
-            <label className="space-y-1 text-xs sm:col-span-2">
-              <span className="text-[#607D8B] dark:text-[#8F93A2]">Search Description</span>
+            <label className="block space-y-1 text-xs sm:col-span-2">
+              <FieldHint
+                label="Search Description"
+                hint="Short 150-character summary shown under the title in search engines."
+                example="Portfolio and CV of Rana Sen, building React, Go, and AI agent apps."
+              />
               <textarea
                 rows={2}
                 className={inputClass}
                 value={form.seo?.description || ''}
                 onChange={(e) => updateSeo('description', e.target.value)}
+                placeholder="Brief description for search results and social previews"
               />
             </label>
           </div>
@@ -178,6 +234,8 @@ export function ProfileEditor({ mode = 'profile', onChanged }) {
               onChange={(url) => updateSeo('ogImage', url)}
               accept="image/png,image/jpeg,image/webp,image/gif"
               kind="image"
+              hint="Card preview shown when sharing your link on LinkedIn, X, or WhatsApp."
+              example="og-preview.png (1200×630 recommended)"
               helperText="Preview image shown when your portfolio link is shared on social apps (1200×630 recommended)."
             />
           </div>

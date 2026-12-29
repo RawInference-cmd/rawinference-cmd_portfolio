@@ -17,6 +17,7 @@ import { apiRequest } from '../../lib/api'
 import { notifyPortfolioUpdated } from '../../lib/liveSync'
 import { safeUrl } from '../../lib/url'
 import { ConfirmDialog } from './ConfirmDialog'
+import { FieldHint } from './FieldHint'
 import { MediaUploadField } from './MediaUploadField'
 import { ScreenshotsEditor } from './ScreenshotsEditor'
 import { ToastBar } from './ToastBar'
@@ -726,14 +727,22 @@ export function ResourceEditor({
 
                 if (field.type === 'checkbox') {
                   return (
-                    <label key={field.name} className="flex items-center gap-2 text-xs">
+                    <label
+                      key={field.name}
+                      className="flex items-start gap-2.5 rounded-lg border border-[#CFD8DC]/70 bg-[#FAFAFA] px-3 py-2 text-xs dark:border-white/10 dark:bg-[#0F111A]/60"
+                    >
                       <input
                         type="checkbox"
                         checked={Boolean(value)}
                         onChange={(e) => setVal(e.target.checked)}
-                        className="accent-[#009688]"
+                        className="mt-0.5 shrink-0 accent-[#009688]"
                       />
-                      <span>{field.label}</span>
+                      <FieldHint
+                        label={field.label}
+                        hint={field.hint}
+                        example={field.example}
+                        required={field.required}
+                      />
                     </label>
                   )
                 }
@@ -743,6 +752,9 @@ export function ResourceEditor({
                     <MediaUploadField
                       key={field.name}
                       label={field.label}
+                      hint={field.hint}
+                      example={field.example}
+                      required={field.required}
                       value={value}
                       onChange={setVal}
                       accept={field.accept}
@@ -757,6 +769,9 @@ export function ResourceEditor({
                     <ScreenshotsEditor
                       key={field.name}
                       label={field.label}
+                      hint={field.hint}
+                      example={field.example}
+                      required={field.required}
                       value={value}
                       onChange={setVal}
                       helperText={field.helperText}
@@ -765,10 +780,13 @@ export function ResourceEditor({
                 }
 
                 return (
-                  <label key={field.name} className="block space-y-1 text-xs">
-                    <span className="text-[11px] font-medium text-[#607D8B] dark:text-[#8F93A2]">
-                      {field.label}
-                    </span>
+                  <label key={field.name} className="block space-y-1.5 text-xs">
+                    <FieldHint
+                      label={field.label}
+                      hint={field.hint}
+                      example={field.example}
+                      required={field.required}
+                    />
                     {field.type === 'textarea' || field.type === 'lines' ? (
                       <textarea
                         rows={field.rows || 3}
