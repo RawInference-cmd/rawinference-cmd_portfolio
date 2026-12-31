@@ -10,6 +10,9 @@
     "seed": "node server/seed.js",
     "export-live": "node server/export-snapshot.js",
     "deploy-live": "node server/export-snapshot.js && npx oxlint src server && npm run build",
+    "cf:dev": "npm run build && npx wrangler dev",
+    "cf:db:init:local": "npx wrangler d1 execute rawinference-portfolio-db --local --file=worker/schema.sql",
+    "cf:hash": "node worker/hash-password.js",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview"

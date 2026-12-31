@@ -109,7 +109,9 @@ export function AdminApp() {
       const mediaCount = res?.mediaCount ?? 0
       setExportStatus({
         type: 'success',
-        text: `Exported public/portfolio-live.json (${mediaCount} media file${mediaCount === 1 ? '' : 's'}). Run git add, commit & push to update https://portfolio.rawinference-cmd.cv!`,
+        text:
+          res?.message ||
+          `Exported public/portfolio-live.json (${mediaCount} media file${mediaCount === 1 ? '' : 's'}). Run git add, commit & push to update https://portfolio.rawinference-cmd.cv!`,
       })
     } catch (err) {
       setExportStatus({
