@@ -931,9 +931,10 @@ export async function handleApiRequest(request, env) {
         if (!s?.platform || !Object.hasOwn(ALLOWED_SYNC_HOSTS, s.platform)) continue
         const profileUrl = clampString(s.profileUrl || '', 500)
         if (profileUrl) {
-          const check = validateSyncUrl(profileUrl, s.platform)
-          if (!check.ok) {
-            return errorResponse(`Invalid ${s.platform} URL: ${check.error}`, 400)
+          try {
+            validateSyncUrl(profileUrl, s.platform)
+          } catch (err) {
+            return errorResponse(`Invalid ${s.platform} URL: ${err.message}`, 400)
           }
         }
         stmts.push(
