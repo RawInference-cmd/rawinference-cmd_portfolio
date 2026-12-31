@@ -1,8 +1,8 @@
 {
   "profile": {
-    "name": "",
-    "handle": "",
-    "brand": "",
+    "name": "Rana Sen",
+    "handle": "rawinference-cmd",
+    "brand": "rawinference-cmd",
     "brandPrompt": "",
     "legacyHandle": "",
     "role": "",
@@ -14,7 +14,7 @@
     "email": "",
     "github": "",
     "website": "",
-    "avatarUrl": "",
+    "avatarUrl": "/media/c475c454-d2a0-449d-beb0-4e71ca6c6399.webp",
     "resumeUrl": "",
     "ctaPrimary": {},
     "ctaSecondary": {},
@@ -30,15 +30,15 @@
   "languages": [],
   "stats": [],
   "theme": {
-    "presetName": "Material Ocean Dark",
-    "mode": "dark",
+    "presetName": "Material Lighter",
+    "mode": "light",
     "tokens": {
-      "primary": "#80CBC4",
-      "secondary": "#82AAFF",
-      "accent": "#C792EA",
-      "background": "#0F111A",
-      "surface": "#161925",
-      "text": "#EEFFFF"
+      "primary": "#009688",
+      "secondary": "#1E88E5",
+      "accent": "#8E24AA",
+      "background": "#FAFAFA",
+      "surface": "#FFFFFF",
+      "text": "#37474F"
     },
     "typography": {
       "headingFont": "JetBrains Mono",
@@ -51,13 +51,48 @@
     },
     "layoutVariant": "terminal",
     "sections": [
-      { "id": "summary", "label": "Summary", "visible": true, "order": 0 },
-      { "id": "experience", "label": "Experience", "visible": true, "order": 1 },
-      { "id": "skills", "label": "Skills", "visible": true, "order": 2 },
-      { "id": "projects", "label": "Projects", "visible": true, "order": 3 },
-      { "id": "certificates", "label": "Certificates", "visible": true, "order": 4 },
-      { "id": "notes", "label": "Notes", "visible": true, "order": 5 },
-      { "id": "contact", "label": "Contact", "visible": true, "order": 6 }
+      {
+        "id": "summary",
+        "label": "Summary",
+        "visible": true,
+        "order": 0
+      },
+      {
+        "id": "experience",
+        "label": "Experience",
+        "visible": true,
+        "order": 1
+      },
+      {
+        "id": "skills",
+        "label": "Skills",
+        "visible": true,
+        "order": 2
+      },
+      {
+        "id": "projects",
+        "label": "Projects",
+        "visible": true,
+        "order": 3
+      },
+      {
+        "id": "certificates",
+        "label": "Certificates",
+        "visible": true,
+        "order": 4
+      },
+      {
+        "id": "notes",
+        "label": "Notes",
+        "visible": true,
+        "order": 5
+      },
+      {
+        "id": "contact",
+        "label": "Contact",
+        "visible": true,
+        "order": 6
+      }
     ]
   }
 }
