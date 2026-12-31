@@ -1,9 +1,20 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "rawinference-cmd-portfolio",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-29",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/uploads/*"]
+  },
+  // Replace database_id after running: npx wrangler d1 create rawinference-portfolio-db
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "portfolio_rawinference-cmd",
+      "database_id": "3ad67be5-cfac-414e-a991-5ae48e43f97b"
+    }
+  ]
 }

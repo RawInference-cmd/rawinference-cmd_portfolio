@@ -53,12 +53,12 @@ export function LoginView({ configured = true, onSuccess }) {
 
         {!configured && (
           <div className="mb-5 rounded-lg border border-[#FFCC80] bg-[#FFF3E0] p-3 text-xs text-[#E65100] dark:border-[#FFCB6B]/30 dark:bg-[#FFCB6B]/10 dark:text-[#FFCB6B]">
-            <p className="font-semibold">[WARN] Local .env not configured</p>
+            <p className="font-semibold">[WARN] Admin sign-in not configured yet</p>
             <p className="mt-1 font-sans text-[11px] leading-relaxed opacity-90">
-              Copy <code>.env.example</code> to <code>.env</code> and set{' '}
-              <code>ADMIN_USERNAME</code>, <code>ADMIN_PASSWORD</code> (or{' '}
-              <code>ADMIN_PASSWORD_HASH</code>), and <code>SESSION_SECRET</code>, then restart{' '}
-              <code>npm run server</code>.
+              Set <code>ADMIN_USERNAME</code>, <code>ADMIN_PASSWORD</code> (or{' '}
+              <code>ADMIN_PASSWORD_HASH</code>), and <code>SESSION_SECRET</code> in your local{' '}
+              <code>.env</code> (for <code>npm run server</code>) or as Cloudflare Worker secrets
+              (for live <code>/admin</code>).
             </p>
           </div>
         )}
