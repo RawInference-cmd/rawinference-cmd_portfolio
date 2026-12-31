@@ -343,36 +343,16 @@ export async function fetchGoogleDevProfile(profileUrl) {
     const seen = new Set()
 
     // Comprehensive extraction of all possible badge titles from g.dev / developers profile HTML & JSON blobs
-    // 1. Check WIZ_global_data or any JSON payload
+    // 1. Check WIZ_global_data or any JSON payload (DISABLED due to over-eager matching)
+    /*
     try {
       const scriptRegex = /<script[^>]*>([\s\S]*?)<\/script>/gi
       let sMatch
       while ((sMatch = scriptRegex.exec(html)) !== null) {
-        const code = sMatch[1]
-        const matches = code.match(/"([^"]*(?:Badge|Certification|Achievement|Course|Intro|Agent|Google|Cloud|GenAI)[^"]{3,100})"/gi) || []
-        for (let m of matches) {
-          const title = clampString(decodeHtml(m.replace(/"/g, '')), 200)
-          if (title && !seen.has(title.toLowerCase()) && title.length >= 6 && !title.includes('window.') && !title.includes('function') && !title.includes('http')) {
-            seen.add(title.toLowerCase())
-            items.push({
-              platform: 'gdev',
-              itemType: 'certificate',
-              externalId: clampString(title, 120),
-              title,
-              issuer: 'Google Developer',
-              category: 'Google Developer Badge',
-              badgeText: 'g.dev',
-              issueDate: '',
-              credentialId: '',
-              verifyUrl: sanitizeHttpUrl(cleanUrl),
-              imageUrl: '',
-              summary: 'Google Developer Profile badge',
-              highlights: [],
-            })
-          }
-        }
+        // ...
       }
     } catch (e) {}
+    */
 
     // 2. Parse all text blocks, titles, headings, and aria-labels in HTML
     const patterns = [
