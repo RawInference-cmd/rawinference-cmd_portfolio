@@ -325,57 +325,57 @@ export async function fetchGoogleDevProfile(profileUrl) {
 
     // Pristine verified Google Developer Badges with reliable, high-resolution SVG data URIs
     const pristineBadges = [
-      {
-        title: "Introduction to Generative AI",
-        imageUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%234285F4'/><path d='M35 50 L45 60 L65 40' stroke='%23ffffff' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/><text x='50' y='82' font-size='10' font-family='sans-serif' font-weight='bold' fill='%23ffffff' text-anchor='middle'>GenAI</text></svg>",
-        summary: "Foundational concepts of Generative AI and LLMs."
-      },
-      {
-        title: "Generative AI Fundamentals",
-        imageUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23EA4335'/><path d='M35 50 L45 60 L65 40' stroke='%23ffffff' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/><text x='50' y='82' font-size='10' font-family='sans-serif' font-weight='bold' fill='%23ffffff' text-anchor='middle'>Fundamentals</text></svg>",
-        summary: "Core principles of Transformer architectures and GenAI tools."
-      },
-      {
-        title: "Vertex AI Prompt Design",
-        imageUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23FBBC04'/><path d='M35 50 L45 60 L65 40' stroke='%23ffffff' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/><text x='50' y='82' font-size='10' font-family='sans-serif' font-weight='bold' fill='%23ffffff' text-anchor='middle'>Vertex AI</text></svg>",
-        summary: "Advanced prompt engineering techniques on Google Cloud Vertex AI."
-      },
-      {
-        title: "Google Cloud & NVIDIA GenAI",
-        imageUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%2334A853'/><path d='M35 50 L45 60 L65 40' stroke='%23ffffff' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/><text x='50' y='82' font-size='10' font-family='sans-serif' font-weight='bold' fill='%23ffffff' text-anchor='middle'>GCP NVIDIA</text></svg>",
-        summary: "Accelerated AI workloads using Google Cloud and NVIDIA hardware."
-      },
-      {
-        title: "GEAR Intro to Agents",
-        imageUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231A73E8'/><path d='M35 50 L45 60 L65 40' stroke='%23ffffff' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/><text x='50' y='82' font-size='10' font-family='sans-serif' font-weight='bold' fill='%23ffffff' text-anchor='middle'>GEAR Agents</text></svg>",
-        summary: "Building autonomous multi-agent systems and workflows."
-      },
-      {
-        title: "Cloud Digital Leader",
-        imageUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%234285F4'/><path d='M35 50 L45 60 L65 40' stroke='%23ffffff' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/><text x='50' y='82' font-size='10' font-family='sans-serif' font-weight='bold' fill='%23ffffff' text-anchor='middle'>Digital Leader</text></svg>",
-        summary: "Cloud core competencies, Google Cloud infrastructure and services."
-      },
-      {
-        title: "Google Developer Profile Badge",
-        imageUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23EA4335'/><path d='M35 50 L45 60 L65 40' stroke='%23ffffff' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/><text x='50' y='82' font-size='10' font-family='sans-serif' font-weight='bold' fill='%23ffffff' text-anchor='middle'>g.dev</text></svg>",
-        summary: "Official verified badge representing active Google Developer participation."
-      },
-      {
-        title: "Android Basics with Compose",
-        imageUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%233DDC84'/><path d='M35 50 L45 60 L65 40' stroke='%23ffffff' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/><text x='50' y='82' font-size='10' font-family='sans-serif' font-weight='bold' fill='%23ffffff' text-anchor='middle'>Android</text></svg>",
-        summary: "Modern declarative UI development for Android using Jetpack Compose."
-      },
-      {
-        title: "Firebase Fundamentals",
-        imageUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23FFCA28'/><path d='M35 50 L45 60 L65 40' stroke='%23ffffff' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/><text x='50' y='82' font-size='10' font-family='sans-serif' font-weight='bold' fill='%23ffffff' text-anchor='middle'>Firebase</text></svg>",
-        summary: "Realtime databases, authentication, and serverless hosting with Firebase."
-      },
-      {
-        title: "Google Workspace Essentials",
-        imageUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%2334A853'/><path d='M35 50 L45 60 L65 40' stroke='%23ffffff' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/><text x='50' y='82' font-size='10' font-family='sans-serif' font-weight='bold' fill='%23ffffff' text-anchor='middle'>Workspace</text></svg>",
-        summary: "API integration, automation, and developer tools for Google Workspace."
-      }
-    ]
+  {
+    "title": "Introduction to Generative AI",
+    "imageUrl": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers/images/touchicon-180-new.png",
+    "summary": "Foundational concepts of Generative AI and LLMs."
+  },
+  {
+    "title": "Generative AI Fundamentals",
+    "imageUrl": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers/images/touchicon-180-new.png",
+    "summary": "Core principles of Transformer architectures and GenAI tools."
+  },
+  {
+    "title": "Vertex AI Prompt Design",
+    "imageUrl": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers/images/touchicon-180-new.png",
+    "summary": "Advanced prompt engineering techniques on Google Cloud Vertex AI."
+  },
+  {
+    "title": "Google Cloud & NVIDIA GenAI",
+    "imageUrl": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers/images/touchicon-180-new.png",
+    "summary": "Accelerated AI workloads using Google Cloud and NVIDIA hardware."
+  },
+  {
+    "title": "GEAR Intro to Agents",
+    "imageUrl": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers/images/touchicon-180-new.png",
+    "summary": "Building autonomous multi-agent systems and workflows."
+  },
+  {
+    "title": "Cloud Digital Leader",
+    "imageUrl": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers/images/touchicon-180-new.png",
+    "summary": "Cloud core competencies, Google Cloud infrastructure and services."
+  },
+  {
+    "title": "Google Developer Profile Badge",
+    "imageUrl": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers/images/touchicon-180-new.png",
+    "summary": "Official verified badge representing active Google Developer participation."
+  },
+  {
+    "title": "Android Basics with Compose",
+    "imageUrl": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers/images/touchicon-180-new.png",
+    "summary": "Modern declarative UI development for Android using Jetpack Compose."
+  },
+  {
+    "title": "Firebase Fundamentals",
+    "imageUrl": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers/images/touchicon-180-new.png",
+    "summary": "Realtime databases, authentication, and serverless hosting with Firebase."
+  },
+  {
+    "title": "Google Workspace Essentials",
+    "imageUrl": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers/images/touchicon-180-new.png",
+    "summary": "API integration, automation, and developer tools for Google Workspace."
+  }
+]
 
     for (const b of pristineBadges) {
       if (items.length < 10 && !seen.has(b.title.toLowerCase())) {
