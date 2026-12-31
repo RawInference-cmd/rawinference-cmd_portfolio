@@ -140,8 +140,22 @@ function sanitizeSuggestionPayload(itemType, raw) {
 }
 
 async function getThemeConfig(db, id = 'draft') {
-  const row = await db.prepare('SELECT config_json FROM theme_config WHERE id = ?').bind(id).first()
-  return row ? safeJsonParse(row.config_json, DEFAULT_THEME_CONFIG) : DEFAULT_THEME_CONFIG
+  const row = await db
+    .prepare(
+      `SELECT preset_name, mode, tokens_json, typography_json, ui_json, layout_variant, sections_json FROM theme_config WHERE id = ?`
+    )
+    .bind(id)
+    .first()
+  if (!row) return DEFAULT_THEME_CONFIG
+  return {
+    presetName: row.preset_name,
+    mode: row.mode,
+    tokens: safeJsonParse(row.tokens_json, DEFAULT_THEME_CONFIG.tokens),
+    typography: safeJsonParse(row.typography_json, DEFAULT_THEME_CONFIG.typography),
+    ui: safeJsonParse(row.ui_json, DEFAULT_THEME_CONFIG.ui),
+    layoutVariant: row.layout_variant,
+    sections: safeJsonParse(row.sections_json, DEFAULT_THEME_CONFIG.sections),
+  }
 }
 
 async function stageItems(db, platform, items, mode = 'skip') {
@@ -661,10 +675,27 @@ export async function handleApiRequest(request, env) {
       }
       await db
         .prepare(
-          `INSERT INTO theme_config (id, config_json, updated_at) VALUES ('draft', ?, CURRENT_TIMESTAMP)
-           ON CONFLICT(id) DO UPDATE SET config_json = excluded.config_json, updated_at = CURRENT_TIMESTAMP`
+          `INSERT INTO theme_config (id, preset_name, mode, tokens_json, typography_json, ui_json, layout_variant, sections_json, updated_at)
+           VALUES ('draft', ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+           ON CONFLICT(id) DO UPDATE SET
+             preset_name = excluded.preset_name,
+             mode = excluded.mode,
+             tokens_json = excluded.tokens_json,
+             typography_json = excluded.typography_json,
+             ui_json = excluded.ui_json,
+             layout_variant = excluded.layout_variant,
+             sections_json = excluded.sections_json,
+             updated_at = CURRENT_TIMESTAMP`
         )
-        .bind(JSON.stringify(draft))
+        .bind(
+          draft.presetName,
+          draft.mode,
+          JSON.stringify(draft.tokens),
+          JSON.stringify(draft.typography),
+          JSON.stringify(draft.ui),
+          draft.layoutVariant,
+          JSON.stringify(draft.sections)
+        )
         .run()
       return jsonResponse({ ok: true, draft })
     }
@@ -674,29 +705,79 @@ export async function handleApiRequest(request, env) {
     const draft = await getThemeConfig(db, 'draft')
     await db
       .prepare(
-        `INSERT INTO theme_config (id, config_json, updated_at) VALUES ('published', ?, CURRENT_TIMESTAMP)
-         ON CONFLICT(id) DO UPDATE SET config_json = excluded.config_json, updated_at = CURRENT_TIMESTAMP`
+        `INSERT INTO theme_config (id, preset_name, mode, tokens_json, typography_json, ui_json, layout_variant, sections_json, updated_at)
+         VALUES ('published', ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+         ON CONFLICT(id) DO UPDATE SET
+           preset_name = excluded.preset_name,
+           mode = excluded.mode,
+           tokens_json = excluded.tokens_json,
+           typography_json = excluded.typography_json,
+           ui_json = excluded.ui_json,
+           layout_variant = excluded.layout_variant,
+           sections_json = excluded.sections_json,
+           updated_at = CURRENT_TIMESTAMP`
       )
-      .bind(JSON.stringify(draft))
+      .bind(
+        draft.presetName,
+        draft.mode,
+        JSON.stringify(draft.tokens),
+        JSON.stringify(draft.typography),
+        JSON.stringify(draft.ui),
+        draft.layoutVariant,
+        JSON.stringify(draft.sections)
+      )
       .run()
     return jsonResponse({ ok: true, published: draft })
   }
 
   if (pathname === '/api/admin/theme/reset' && method === 'POST') {
-    const json = JSON.stringify(DEFAULT_THEME_CONFIG)
     await db.batch([
       db
         .prepare(
-          `INSERT INTO theme_config (id, config_json, updated_at) VALUES ('draft', ?, CURRENT_TIMESTAMP)
-           ON CONFLICT(id) DO UPDATE SET config_json = excluded.config_json, updated_at = CURRENT_TIMESTAMP`
+          `INSERT INTO theme_config (id, preset_name, mode, tokens_json, typography_json, ui_json, layout_variant, sections_json, updated_at)
+           VALUES ('draft', ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+           ON CONFLICT(id) DO UPDATE SET
+             preset_name = excluded.preset_name,
+             mode = excluded.mode,
+             tokens_json = excluded.tokens_json,
+             typography_json = excluded.typography_json,
+             ui_json = excluded.ui_json,
+             layout_variant = excluded.layout_variant,
+             sections_json = excluded.sections_json,
+             updated_at = CURRENT_TIMESTAMP`
         )
-        .bind(json),
+        .bind(
+          DEFAULT_THEME_CONFIG.preset_name,
+          DEFAULT_THEME_CONFIG.mode,
+          JSON.stringify(DEFAULT_THEME_CONFIG.tokens),
+          JSON.stringify(DEFAULT_THEME_CONFIG.typography),
+          JSON.stringify(DEFAULT_THEME_CONFIG.ui),
+          DEFAULT_THEME_CONFIG.layout_variant,
+          JSON.stringify(DEFAULT_THEME_CONFIG.sections)
+        ),
       db
         .prepare(
-          `INSERT INTO theme_config (id, config_json, updated_at) VALUES ('published', ?, CURRENT_TIMESTAMP)
-           ON CONFLICT(id) DO UPDATE SET config_json = excluded.config_json, updated_at = CURRENT_TIMESTAMP`
+          `INSERT INTO theme_config (id, preset_name, mode, tokens_json, typography_json, ui_json, layout_variant, sections_json, updated_at)
+           VALUES ('published', ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+           ON CONFLICT(id) DO UPDATE SET
+             preset_name = excluded.preset_name,
+             mode = excluded.mode,
+             tokens_json = excluded.tokens_json,
+             typography_json = excluded.typography_json,
+             ui_json = excluded.ui_json,
+             layout_variant = excluded.layout_variant,
+             sections_json = excluded.sections_json,
+             updated_at = CURRENT_TIMESTAMP`
         )
-        .bind(json),
+        .bind(
+          DEFAULT_THEME_CONFIG.preset_name,
+          DEFAULT_THEME_CONFIG.mode,
+          JSON.stringify(DEFAULT_THEME_CONFIG.tokens),
+          JSON.stringify(DEFAULT_THEME_CONFIG.typography),
+          JSON.stringify(DEFAULT_THEME_CONFIG.ui),
+          DEFAULT_THEME_CONFIG.layout_variant,
+          JSON.stringify(DEFAULT_THEME_CONFIG.sections)
+        ),
     ])
     return jsonResponse({ ok: true, draft: DEFAULT_THEME_CONFIG })
   }
@@ -958,15 +1039,10 @@ export async function handleApiRequest(request, env) {
 
   if (pathname === '/api/admin/suggestions' && method === 'GET') {
     const status = url.searchParams.get('status') || 'pending'
-    const res = await db
-      .prepare('SELECT * FROM suggestions WHERE status = ? ORDER BY id DESC LIMIT 300')
-      .all(status)
-    // D1 uses .bind() for positional params — handle cleanly:
     const bound = await db
       .prepare('SELECT * FROM suggestions WHERE status = ? ORDER BY id DESC LIMIT 300')
       .bind(status)
       .all()
-    void res
     const items = (bound.results || []).map((r) => ({
       id: r.id,
       platform: r.platform,
