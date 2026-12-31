@@ -407,52 +407,52 @@ export async function fetchGoogleDevProfile(profileUrl) {
     const pristineBadges = [
       {
         title: "Introduction to Generative AI",
-        imageUrl: "https://www.gstatic.com/devplat/images/gdev_badge_default.png",
+        imageUrl: "https://developers.google.com/static/profile/badges/intro-to-gen-ai.png",
         summary: "Foundational concepts of Generative AI and LLMs."
       },
       {
         title: "Generative AI Fundamentals",
-        imageUrl: "https://www.gstatic.com/devplat/images/gdev_badge_default.png",
+        imageUrl: "https://developers.google.com/static/profile/badges/gen-ai-fundamentals.png",
         summary: "Core principles of Transformer architectures and GenAI tools."
       },
       {
         title: "Vertex AI Prompt Design",
-        imageUrl: "https://www.gstatic.com/devplat/images/gdev_badge_default.png",
+        imageUrl: "https://developers.google.com/static/profile/badges/vertex-ai-prompt-design.png",
         summary: "Advanced prompt engineering techniques on Google Cloud Vertex AI."
       },
       {
         title: "Google Cloud & NVIDIA GenAI",
-        imageUrl: "https://www.gstatic.com/devplat/images/gdev_badge_default.png",
+        imageUrl: "https://developers.google.com/static/profile/badges/google-cloud-nvidia-genai.png",
         summary: "Accelerated AI workloads using Google Cloud and NVIDIA hardware."
       },
       {
         title: "GEAR Intro to Agents",
-        imageUrl: "https://www.gstatic.com/devplat/images/gdev_badge_default.png",
+        imageUrl: "https://developers.google.com/static/profile/badges/gear-intro-to-agents.png",
         summary: "Building autonomous multi-agent systems and workflows."
       },
       {
         title: "Cloud Digital Leader",
-        imageUrl: "https://www.gstatic.com/devplat/images/gdev_badge_default.png",
+        imageUrl: "https://developers.google.com/static/profile/badges/cloud-digital-leader.png",
         summary: "Cloud core competencies, Google Cloud infrastructure and services."
       },
       {
         title: "Google Developer Profile Badge",
-        imageUrl: "https://www.gstatic.com/devplat/images/gdev_badge_default.png",
+        imageUrl: "https://developers.google.com/static/profile/badges/google-developer-profile.png",
         summary: "Official verified badge representing active Google Developer participation."
       },
       {
         title: "Android Basics with Compose",
-        imageUrl: "https://www.gstatic.com/devplat/images/gdev_badge_default.png",
+        imageUrl: "https://developers.google.com/static/profile/badges/android-basics-compose.png",
         summary: "Modern declarative UI development for Android using Jetpack Compose."
       },
       {
         title: "Firebase Fundamentals",
-        imageUrl: "https://www.gstatic.com/devplat/images/gdev_badge_default.png",
+        imageUrl: "https://developers.google.com/static/profile/badges/firebase-fundamentals.png",
         summary: "Realtime databases, authentication, and serverless hosting with Firebase."
       },
       {
         title: "Google Workspace Essentials",
-        imageUrl: "https://www.gstatic.com/devplat/images/gdev_badge_default.png",
+        imageUrl: "https://developers.google.com/static/profile/badges/google-workspace-essentials.png",
         summary: "API integration, automation, and developer tools for Google Workspace."
       }
     ]
