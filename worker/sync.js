@@ -169,7 +169,7 @@ export async function fetchCredlyBadges(profileUrl) {
       }
     }
 
-    const json = JSON.parse(res.body)
+    const json = JSON.parse(res.text)
     const rawBadges = Array.isArray(json?.data) ? json.data : []
 
     const items = rawBadges.slice(0, MAX_MATCHES).map((badge) => {
@@ -229,7 +229,7 @@ export async function fetchCloudSkillsBoost(profileUrl) {
       headers: {
         Accept: 'text/html,application/xhtml+xml',
         'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+          'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
       },
     })
 
@@ -241,7 +241,7 @@ export async function fetchCloudSkillsBoost(profileUrl) {
       }
     }
 
-    const html = res.body.slice(0, MAX_HTML_SLICE)
+    const html = res.text.slice(0, MAX_HTML_SLICE)
     let origin = 'https://www.skills.google'
     try {
       origin = new URL(res.url || cleanUrl).origin

@@ -188,7 +188,7 @@ async function safeFetchOnce(
       }
 
       const text = await readBodyWithLimit(res, maxBytes)
-      return { status: res.status, ok: res.ok, text, url: currentUrl }
+      return { status: res.status, ok: res.ok, text, body: text, url: currentUrl }
     } finally {
       clearTimeout(timer)
     }
