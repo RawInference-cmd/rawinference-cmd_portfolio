@@ -188,7 +188,7 @@ export async function fetchCredlyBadges(profileUrl) {
         issuer,
         category: clampString(tpl.type_category || 'Verified Badge', 80),
         badgeText: 'Credly',
-        issueDate: clampString(badge?.issued_at_date || badge?.issued_at?.slice(0, 10) || '', 40),
+        issueDate: clampString(badge?.issued_at_date || (badge?.issued_at ? String(badge.issued_at).slice(0, 10) : ''), 40),
         credentialId: clampString(badge?.id || '', 120),
         verifyUrl,
         imageUrl: sanitizeHttpUrl(tpl.image_url || badge?.image_url || ''),
