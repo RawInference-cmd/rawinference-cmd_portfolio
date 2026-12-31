@@ -1431,6 +1431,7 @@ async function handleCrudResource(db, resource, itemId, method, request) {
       return jsonResponse({
         items: (res.results || []).map((r) => ({
           id: r.id,
+          slug: r.slug,
           title: r.title,
           category: r.category,
           shortDescription: r.short_description,
@@ -1441,7 +1442,7 @@ async function handleCrudResource(db, resource, itemId, method, request) {
           repoUrl: r.repo_url,
           coverImage: r.cover_image || '',
           screenshots: safeJsonParse(r.screenshots_json, []),
-          visualPreset: safeJsonParse(r.visual_preset_json, {}),
+          visualPreset: safeJsonParse(r.thumbnail_preset_json, {}),
           featured: Boolean(r.featured),
           isVisible: Boolean(r.is_visible),
           sortOrder: r.sort_order,
@@ -1451,17 +1452,19 @@ async function handleCrudResource(db, resource, itemId, method, request) {
     if (method === 'POST') {
       const b = await readJsonBody(request)
       const id = b.id || makeId('proj', b.title)
+      const slug = b.slug || id
       const c = await db.prepare('SELECT COUNT(*) AS c FROM projects').first()
       await db
         .prepare(
           `INSERT INTO projects (
-            id, title, category, short_description, description, highlights_json,
+            id, slug, title, category, short_description, description, highlights_json,
             tech_stack_json, live_url, repo_url, cover_image, screenshots_json,
-            visual_preset_json, featured, is_visible, sort_order
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            thumbnail_preset_json, featured, is_visible, sort_order
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         )
         .bind(
           id,
+          clampString(slug, 180),
           clampString(b.title || '', 180),
           clampString(b.category || 'Full-Stack SaaS', 80),
           clampString(b.shortDescription || '', 400),
@@ -1472,7 +1475,7 @@ async function handleCrudResource(db, resource, itemId, method, request) {
           sanitizeHttpUrl(b.repoUrl || '', { allowRelative: false }),
           sanitizeHttpUrl(b.coverImage || '', { allowRelative: true }),
           JSON.stringify(Array.isArray(b.screenshots) ? b.screenshots : []),
-          JSON.stringify(b.visualPreset || {}),
+          JSON.stringify(b.visualPreset || b.thumbnailPreset || {}),
           b.featured ? 1 : 0,
           b.isVisible === false ? 0 : 1,
           c?.c || 0
@@ -1482,16 +1485,18 @@ async function handleCrudResource(db, resource, itemId, method, request) {
     }
     if (method === 'PUT' && itemId) {
       const b = await readJsonBody(request)
+      const slug = b.slug || itemId
       await db
         .prepare(
           `UPDATE projects SET
-            title = ?, category = ?, short_description = ?, description = ?,
+            slug = ?, title = ?, category = ?, short_description = ?, description = ?,
             highlights_json = ?, tech_stack_json = ?, live_url = ?, repo_url = ?,
-            cover_image = ?, screenshots_json = ?, visual_preset_json = ?,
+            cover_image = ?, screenshots_json = ?, thumbnail_preset_json = ?,
             featured = ?, is_visible = ?
            WHERE id = ?`
         )
         .bind(
+          clampString(slug, 180),
           clampString(b.title || '', 180),
           clampString(b.category || 'Full-Stack SaaS', 80),
           clampString(b.shortDescription || '', 400),
@@ -1502,7 +1507,7 @@ async function handleCrudResource(db, resource, itemId, method, request) {
           sanitizeHttpUrl(b.repoUrl || '', { allowRelative: false }),
           sanitizeHttpUrl(b.coverImage || '', { allowRelative: true }),
           JSON.stringify(Array.isArray(b.screenshots) ? b.screenshots : []),
-          JSON.stringify(b.visualPreset || {}),
+          JSON.stringify(b.visualPreset || b.thumbnailPreset || {}),
           b.featured ? 1 : 0,
           b.isVisible === false ? 0 : 1,
           itemId
