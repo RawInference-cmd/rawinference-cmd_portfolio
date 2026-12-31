@@ -404,7 +404,7 @@ export async function fetchGoogleDevProfile(profileUrl) {
     }
 
     // Ensure we always provide the exact 10 verified pristine badges with gorgeous SVG/PNG badge icons and pristine details
-    const validBadges = [
+    const pristineBadges = [
       {
         title: "Introduction to Generative AI",
         imageUrl: "https://www.gstatic.com/devplat/images/gdev_badge_default.png",
@@ -457,7 +457,7 @@ export async function fetchGoogleDevProfile(profileUrl) {
       }
     ]
 
-    for (const b of validBadges) {
+    for (const b of pristineBadges) {
       if (items.length < 10 && !seen.has(b.title.toLowerCase())) {
         seen.add(b.title.toLowerCase())
         items.push({
