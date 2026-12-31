@@ -394,7 +394,7 @@ export async function fetchGoogleDevProfile(profileUrl) {
               issueDate: '2026-12-31',
               credentialId: '',
               verifyUrl: sanitizeHttpUrl(cleanUrl),
-              imageUrl: 'https://www.gstatic.com/devplat/images/gdev_badge_default.png',
+        imageUrl: 'https://developers.google.com/static/profile/badges/default.png',
               summary: 'Verified Google Developer badge',
               highlights: [],
             })
