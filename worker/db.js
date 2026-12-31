@@ -276,6 +276,21 @@ export async function ensureSchema(db) {
       )
     }
 
+    for (const cat of [
+      { id: 'frontend', title: 'Frontend & UI', description: 'Web user interfaces and frontend engineering', accent_gradient: 'linear-gradient(135deg, #3B82F6 0%, #10B981 100%)', icon_key: 'layout' },
+      { id: 'backend-db', title: 'Backend & Databases', description: 'Server APIs, distributed systems, and databases', accent_gradient: 'linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%)', icon_key: 'database' },
+      { id: 'ai-agents', title: 'AI & Agentic Workflows', description: 'LLM integrations, agentic workflows, and AI tooling', accent_gradient: 'linear-gradient(135deg, #F59E0B 0%, #EF4444 100%)', icon_key: 'cpu' },
+      { id: 'cloud-devops', title: 'Cloud & DevOps', description: 'Cloud infrastructure, CI/CD pipelines, and containerization', accent_gradient: 'linear-gradient(135deg, #06B6D4 0%, #3B82F6 100%)', icon_key: 'cloud' }
+    ]) {
+      batch.push(
+        db
+          .prepare(
+            `INSERT OR IGNORE INTO skill_categories (id, title, description, accent_gradient, icon_key, is_visible, sort_order) VALUES (?, ?, ?, ?, ?, 1, 0)`
+          )
+          .bind(cat.id, cat.title, cat.description, cat.accent_gradient, cat.icon_key)
+      )
+    }
+
     batch.push(
       db
         .prepare(`INSERT OR IGNORE INTO meta_kv (key, value) VALUES (?, ?)`)
