@@ -385,27 +385,27 @@ export async function fetchGoogleDevProfile(profileUrl) {
     }
 
     // 2. Fallback to regex for visible elements
-    const badgeRegex = /<div\b[^>]*class=['"][^'"]*\b(?:badge|card|profile|achievement)\b[^'"]*['"][^>]*>([\s\S]*?)<\/div>/gi
+    const badgeRegex = /<div\b[^>]*class=['"][^'"]*\bbadge\b[^'"]*['"][^>]*>([\s\S]*?)<\/div>/gi
     let match = badgeRegex.exec(html)
     while (match !== null && items.length < MAX_MATCHES) {
       const block = match[1]
-      const titleMatch = block.match(/<h[234][^>]*>([\s\S]*?)<\/h[234]>/i) ||
-                         block.match(/class=['"][^'"]*(?:title|name)[^'"]*['"][^>]*>([\s\S]*?)<\//i) ||
-                         block.match(/aria-label=['"]([^'"]+)['"]/i)
-
+      const titleMatch = block.match(/class=['"][^'"]*\bbadge-title\b[^'"]*['"][^>]*>([\s\S]*?)<\//i)
       const title = clampString(decodeHtml(titleMatch?.[1] || ''), 200)
-      if (title && !seen.has(title.toLowerCase()) && title.length > 3) {
+
+      if (title && !seen.has(title.toLowerCase())) {
         seen.add(title.toLowerCase())
         const imgMatch = block.match(/src=['"]([^'"]+)['"]/i)
+        const dateMatch = block.match(/badge-date['"][^>]*>([\s\S]*?)<\//i)
+
         items.push({
           platform: 'gdev',
           itemType: 'certificate',
-          externalId: clampString(title, 120),
+          externalId: clampString(title + (dateMatch?.[1] || ''), 120),
           title,
           issuer: 'Google Developer',
           category: 'Google Developer Badge',
           badgeText: 'g.dev',
-          issueDate: '',
+          issueDate: clampString(decodeHtml(dateMatch?.[1] || ''), 40),
           credentialId: '',
           verifyUrl: sanitizeHttpUrl(cleanUrl),
           imageUrl: sanitizeHttpUrl(imgMatch?.[1] || ''),
