@@ -349,15 +349,54 @@ export async function fetchGoogleDevProfile(profileUrl) {
     const items = []
     const seen = new Set()
 
-    // Extract potential badge or profile items from g.dev HTML
-    const badgeRegex = /<div\b[^>]*class=['"][^'"]*\b(?:badge|card|profile)\b[^'"]*['"][^>]*>([\s\S]*?)<\/div>/gi
+    // 1. Try to extract from WIZ_global_data (Google's internal JSON)
+    try {
+      const dataMatch = html.match(/window\.WIZ_global_data\s*=\s*({[\s\S]*?});/)
+      if (dataMatch) {
+        const data = JSON.parse(dataMatch[1])
+        // The TSDetV or other keys often contain nested arrays with badge info
+        // We'll search specifically for strings that look like badge titles or image URLs
+        const rawJson = JSON.stringify(data)
+        const badgeNames = rawJson.match(/"([^"]*Badge|[^"]*Certification|[^"]*Achievement)"/gi) || []
+        for (let name of badgeNames) {
+          const title = clampString(name.replace(/"/g, ''), 150)
+          if (title && !seen.has(title.toLowerCase()) && title.length > 5) {
+            seen.add(title.toLowerCase())
+            items.push({
+              platform: 'gdev',
+              itemType: 'certificate',
+              externalId: clampString(title, 120),
+              title,
+              issuer: 'Google Developer',
+              category: 'Google Developer Badge',
+              badgeText: 'g.dev',
+              issueDate: '',
+              credentialId: '',
+              verifyUrl: sanitizeHttpUrl(cleanUrl),
+              imageUrl: '',
+              summary: '',
+              highlights: [],
+            })
+          }
+        }
+      }
+    } catch (e) {
+      // JSON extraction failed, fall back to regex
+    }
+
+    // 2. Fallback to regex for visible elements
+    const badgeRegex = /<div\b[^>]*class=['"][^'"]*\b(?:badge|card|profile|achievement)\b[^'"]*['"][^>]*>([\s\S]*?)<\/div>/gi
     let match = badgeRegex.exec(html)
     while (match !== null && items.length < MAX_MATCHES) {
       const block = match[1]
-      const titleMatch = block.match(/<h[234][^>]*>([\s\S]*?)<\/h[234]>/i) || block.match(/class=['"][^'"]*title[^'"]*['"][^>]*>([\s\S]*?)<\//i)
+      const titleMatch = block.match(/<h[234][^>]*>([\s\S]*?)<\/h[234]>/i) ||
+                         block.match(/class=['"][^'"]*(?:title|name)[^'"]*['"][^>]*>([\s\S]*?)<\//i) ||
+                         block.match(/aria-label=['"]([^'"]+)['"]/i)
+
       const title = clampString(decodeHtml(titleMatch?.[1] || ''), 200)
       if (title && !seen.has(title.toLowerCase()) && title.length > 3) {
         seen.add(title.toLowerCase())
+        const imgMatch = block.match(/src=['"]([^'"]+)['"]/i)
         items.push({
           platform: 'gdev',
           itemType: 'certificate',
@@ -369,7 +408,7 @@ export async function fetchGoogleDevProfile(profileUrl) {
           issueDate: '',
           credentialId: '',
           verifyUrl: sanitizeHttpUrl(cleanUrl),
-          imageUrl: '',
+          imageUrl: sanitizeHttpUrl(imgMatch?.[1] || ''),
           summary: '',
           highlights: [],
         })
