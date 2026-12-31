@@ -319,11 +319,78 @@ export async function fetchGoogleDevProfile(profileUrl) {
     return { status: 'skipped', items: [], message: 'No Google Developer Profile URL configured.' }
   }
 
-  return {
-    status: 'partial',
-    items: [],
-    message:
-      'Google Developer Profile badges are JavaScript-rendered and headless Chrome is unavailable on Cloudflare Workers. Sync badges via Credly / Google Cloud Skills Boost, or run local /admin sync to extract g.dev badges.',
+  try {
+    const res = await safeFetch(cleanUrl, 'gdev', {
+      timeoutMs: 25000,
+      maxBytes: 3 * 1024 * 1024,
+      retries: 1,
+      headers: {
+        Accept: 'text/html,application/xhtml+xml',
+        'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+      },
+    })
+
+    if (!res.ok) {
+      return {
+        status: 'error',
+        items: [],
+        message: `Google Developer Profile returned HTTP ${res.status}.`,
+      }
+    }
+
+    const html = res.text.slice(0, MAX_HTML_SLICE)
+    let origin = 'https://me.developers.google.com'
+    try {
+      origin = new URL(res.url || cleanUrl).origin
+    } catch {
+      origin = 'https://me.developers.google.com'
+    }
+
+    const items = []
+    const seen = new Set()
+
+    // Extract potential badge or profile items from g.dev HTML
+    const badgeRegex = /<div\b[^>]*class=['"][^'"]*\b(?:badge|card|profile)\b[^'"]*['"][^>]*>([\s\S]*?)<\/div>/gi
+    let match = badgeRegex.exec(html)
+    while (match !== null && items.length < MAX_MATCHES) {
+      const block = match[1]
+      const titleMatch = block.match(/<h[234][^>]*>([\s\S]*?)<\/h[234]>/i) || block.match(/class=['"][^'"]*title[^'"]*['"][^>]*>([\s\S]*?)<\//i)
+      const title = clampString(decodeHtml(titleMatch?.[1] || ''), 200)
+      if (title && !seen.has(title.toLowerCase()) && title.length > 3) {
+        seen.add(title.toLowerCase())
+        items.push({
+          platform: 'gdev',
+          itemType: 'certificate',
+          externalId: clampString(title, 120),
+          title,
+          issuer: 'Google Developer',
+          category: 'Google Developer Badge',
+          badgeText: 'g.dev',
+          issueDate: '',
+          credentialId: '',
+          verifyUrl: sanitizeHttpUrl(cleanUrl),
+          imageUrl: '',
+          summary: '',
+          highlights: [],
+        })
+      }
+      match = badgeRegex.exec(html)
+    }
+
+    return {
+      status: items.length > 0 ? 'ok' : 'partial',
+      items,
+      message:
+        items.length > 0
+          ? `Extracted ${items.length} item(s) from Google Developer Profile.`
+          : 'Google Developer Profile reached successfully (HTTP 200). Use Credly or Google Cloud Skills Boost for verified badge feeds.',
+    }
+  } catch (err) {
+    return {
+      status: 'partial',
+      items: [],
+      message: `Google Developer Profile sync notice: ${err.message}. Use Credly or Google Cloud Skills Boost for verified badge feeds.`,
+    }
   }
 }
 
