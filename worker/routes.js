@@ -1305,13 +1305,20 @@ async function handleCrudResource(db, resource, itemId, method, request) {
     }
     if (method === 'POST') {
       const b = await readJsonBody(request)
+      const catId = clampString(b.categoryId || 'frontend', 60)
+
+      // Ensure category exists to prevent foreign key constraint violations
+      await db.prepare(
+        `INSERT OR IGNORE INTO skill_categories (id, title, description, accent_gradient, icon_key, is_visible, sort_order) VALUES (?, ?, ?, ?, ?, 1, 0)`
+      ).bind(catId, catId, 'Category auto-created', 'linear-gradient(135deg, #3B82F6 0%, #10B981 100%)', 'code').run()
+
       const c = await db.prepare('SELECT COUNT(*) AS c FROM skills').first()
       const res = await db
         .prepare(
           'INSERT INTO skills (category_id, name, level, score, icon_key, is_visible, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)'
         )
         .bind(
-          clampString(b.categoryId || 'frontend', 60),
+          catId,
           clampString(b.name || '', 100),
           clampString(b.level || 'Proficient', 40),
           Math.min(100, Math.max(0, Number(b.score) || 75)),
