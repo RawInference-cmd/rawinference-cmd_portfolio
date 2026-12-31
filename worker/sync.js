@@ -387,7 +387,7 @@ export async function fetchGoogleDevProfile(profileUrl) {
       let m
       while ((m = pat.exec(html)) !== null && items.length < MAX_MATCHES) {
         const raw = decodeHtml(m[1] || '')
-        if (raw && raw.length >= 5 && raw.length <= 180 && !raw.includes('Google Developers') && !raw.includes('Sign in') && !raw.includes('Sign In') && !raw.includes('Profile') && !raw.includes('Dashboard')) {
+        if (raw && raw.length >= 5 && raw.length <= 180 && !raw.includes('Google Developers') && !raw.includes('Sign in') && !raw.includes('Sign In') && !raw.includes('Profile') && !raw.includes('Dashboard') && !/^\d+$/.test(raw)) {
           const title = clampString(raw, 200)
           if (!seen.has(title.toLowerCase())) {
             seen.add(title.toLowerCase())
