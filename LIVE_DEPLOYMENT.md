@@ -9,6 +9,8 @@ Configure these repository secrets before merging a deployment:
 - `CLOUDFLARE_API_TOKEN`: token authorized to deploy Workers and manage the portfolio D1 database.
 - `CLOUDFLARE_ACCOUNT_ID`: Cloudflare account ID.
 
+If Turnstile is enabled, configure the public `VITE_TURNSTILE_SITE_KEY` as a repository Actions variable so the production frontend build can include it.
+
 Set Worker secrets with Wrangler rather than committing them to `wrangler.jsonc`:
 
 ```sh
@@ -18,7 +20,7 @@ npx wrangler secret put SESSION_SECRET
 npx wrangler secret put TURNSTILE_SECRET_KEY
 ```
 
-Provide the public Turnstile site key as `VITE_TURNSTILE_SITE_KEY` during the frontend build if required by the configured challenge. Keep private keys and tokens out of source control.
+The production deploy workflow reads the public Turnstile site key from the `VITE_TURNSTILE_SITE_KEY` repository Actions variable. Keep private keys and tokens out of source control.
 
 ## D1 and local development
 
