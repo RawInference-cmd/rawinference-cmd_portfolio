@@ -4,13 +4,36 @@ import { safeFetch } from '../safeFetch.js'
 const MAX_HTML_SLICE = 1024 * 1024
 const MAX_MATCHES = 150
 
-function decodeHtml(str) {
-  return String(str || '')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
+const HTML_ENTITIES = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  '#39': "'",
+  '#x27': "'",
+  nbsp: '\u00a0',
+}
+
+export function decodeHtml(value) {
+  return String(value || '')
+    .replace(
+      /&(?:amp|lt|gt|quot|apos|#39|#x27|nbsp|#\d+|#x[\da-f]+);/gi,
+      (entity) => {
+        const name = entity.slice(1, -1).toLowerCase()
+        if (Object.prototype.hasOwnProperty.call(HTML_ENTITIES, name)) {
+          return HTML_ENTITIES[name]
+        }
+
+        const codePoint = name[1] === 'x'
+          ? Number.parseInt(name.slice(2), 16)
+          : Number.parseInt(name.slice(1), 10)
+        if (codePoint > 0x10ffff || (codePoint >= 0xd800 && codePoint <= 0xdfff)) {
+          return entity
+        }
+        return String.fromCodePoint(codePoint)
+      },
+    )
     .replace(/\s+/g, ' ')
     .trim()
 }
