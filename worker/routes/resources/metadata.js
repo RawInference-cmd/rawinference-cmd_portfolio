@@ -16,7 +16,7 @@ export async function handleMetadata(db, resource, itemId, method, request) {
       })
     }
     if (method === 'POST') {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, ['id', 'name', 'level', 'isVisible'])
       const id = b.id || makeId('lang', b.name)
       const c = await db.prepare('SELECT COUNT(*) AS c FROM languages').first()
       await db
@@ -34,7 +34,7 @@ export async function handleMetadata(db, resource, itemId, method, request) {
       return jsonResponse({ ok: true, id }, 201)
     }
     if (method === 'PUT' && itemId) {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, ['name', 'level', 'isVisible'])
       await db
         .prepare('UPDATE languages SET name = ?, level = ?, is_visible = ? WHERE id = ?')
         .bind(
@@ -67,7 +67,7 @@ export async function handleMetadata(db, resource, itemId, method, request) {
       })
     }
     if (method === 'POST') {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, ['id', 'value', 'label', 'detail', 'isVisible'])
       const id = b.id || makeId('stat', b.label)
       const c = await db.prepare('SELECT COUNT(*) AS c FROM stats').first()
       await db
@@ -86,7 +86,7 @@ export async function handleMetadata(db, resource, itemId, method, request) {
       return jsonResponse({ ok: true, id }, 201)
     }
     if (method === 'PUT' && itemId) {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, ['value', 'label', 'detail', 'isVisible'])
       await db
         .prepare('UPDATE stats SET value = ?, label = ?, detail = ?, is_visible = ? WHERE id = ?')
         .bind(

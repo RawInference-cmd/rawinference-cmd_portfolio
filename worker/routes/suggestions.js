@@ -158,7 +158,7 @@ export async function handleSuggestionRoutes(request, env) {
   }
 
   if (pathname === '/api/admin/suggestions/bulk' && method === 'POST') {
-    const { action, ids } = await readJsonBody(request)
+    const { action, ids } = await readJsonBody(request, 200 * 1024, ['action', 'ids'])
     if (!['approve', 'dismiss'].includes(action)) {
       return errorResponse('Invalid action.', 400)
     }
@@ -203,7 +203,7 @@ export async function handleSuggestionRoutes(request, env) {
   if (approveMatch && method === 'POST') {
     const id = parsePositiveId(approveMatch[1])
     if (!id) return errorResponse('Invalid suggestion ID.', 400)
-    const body = await readJsonBody(request)
+    const body = await readJsonBody(request, 200 * 1024, ['payload'])
     const row = await db
       .prepare("SELECT * FROM suggestions WHERE id = ? AND status = 'pending'")
       .bind(id)

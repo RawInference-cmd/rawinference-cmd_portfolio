@@ -22,7 +22,7 @@ export async function handleBasics(db, resource, itemId, method, request) {
       })
     }
     if (method === 'POST') {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, ['id', 'label', 'handle', 'url', 'iconKey', 'isVisible'])
       const id = b.id || makeId('social', b.label)
       const c = await db.prepare('SELECT COUNT(*) AS c FROM social_links').first()
       await db
@@ -42,7 +42,7 @@ export async function handleBasics(db, resource, itemId, method, request) {
       return jsonResponse({ ok: true, id }, 201)
     }
     if (method === 'PUT' && itemId) {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, ['label', 'handle', 'url', 'iconKey', 'isVisible'])
       await db
         .prepare(
           'UPDATE social_links SET label = ?, handle = ?, url = ?, icon_key = ?, is_visible = ? WHERE id = ?'
@@ -80,7 +80,7 @@ export async function handleBasics(db, resource, itemId, method, request) {
       })
     }
     if (method === 'POST') {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, ['id', 'title', 'description', 'accentGradient', 'iconKey', 'isVisible'])
       const id = b.id || makeId('cat', b.title)
       const c = await db.prepare('SELECT COUNT(*) AS c FROM skill_categories').first()
       await db
@@ -100,7 +100,7 @@ export async function handleBasics(db, resource, itemId, method, request) {
       return jsonResponse({ ok: true, id }, 201)
     }
     if (method === 'PUT' && itemId) {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, ['title', 'description', 'accentGradient', 'iconKey', 'isVisible'])
       await db
         .prepare(
           'UPDATE skill_categories SET title = ?, description = ?, accent_gradient = ?, icon_key = ?, is_visible = ? WHERE id = ?'

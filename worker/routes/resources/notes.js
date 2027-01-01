@@ -28,7 +28,10 @@ export async function handleNotes(db, resource, itemId, method, request) {
       })
     }
     if (method === 'POST') {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, [
+        'id', 'slug', 'title', 'date', 'readTime', 'tags', 'summary', 'coverImage',
+        'content', 'isVisible',
+      ])
       const id = b.id || makeId('note', b.title)
       const c = await db.prepare('SELECT COUNT(*) AS c FROM notes').first()
       await db
@@ -55,7 +58,10 @@ export async function handleNotes(db, resource, itemId, method, request) {
       return jsonResponse({ ok: true, id }, 201)
     }
     if (method === 'PUT' && itemId) {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, [
+        'slug', 'title', 'date', 'readTime', 'tags', 'summary', 'coverImage', 'content',
+        'isVisible',
+      ])
       await db
         .prepare(
           `UPDATE notes SET

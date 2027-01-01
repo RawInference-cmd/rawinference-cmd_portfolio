@@ -67,7 +67,11 @@ export async function handleAdminResourceRoutes(request, env) {
       return jsonResponse({ profile: rowToProfile(row) })
     }
     if (method === 'PUT') {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, [
+        'name', 'handle', 'brand', 'brandPrompt', 'legacyHandle', 'role', 'location',
+        'availability', 'tagline', 'summary', 'bio', 'email', 'github', 'website',
+        'avatarUrl', 'resumeUrl', 'ctaPrimary', 'ctaSecondary', 'seo',
+      ])
       await db
         .prepare(
           `UPDATE profile SET
@@ -105,7 +109,7 @@ export async function handleAdminResourceRoutes(request, env) {
   }
 
   if (pathname === '/api/admin/reorder' && method === 'POST') {
-    const { table, orderedIds } = await readJsonBody(request)
+    const { table, orderedIds } = await readJsonBody(request, 200 * 1024, ['table', 'orderedIds'])
     if (
       typeof table !== 'string' ||
       !Object.hasOwn(REORDER_TABLES, table) ||
@@ -124,7 +128,7 @@ export async function handleAdminResourceRoutes(request, env) {
   }
 
   if (pathname === '/api/admin/bulk' && method === 'POST') {
-    const { table, action, ids } = await readJsonBody(request)
+    const { table, action, ids } = await readJsonBody(request, 200 * 1024, ['table', 'action', 'ids'])
     if (typeof table !== 'string' || !Object.hasOwn(REORDER_TABLES, table)) {
       return errorResponse('Invalid table.', 400)
     }

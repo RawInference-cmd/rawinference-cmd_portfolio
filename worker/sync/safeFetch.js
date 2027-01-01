@@ -1,6 +1,7 @@
 import { validateSyncUrl } from '../security.js'
 
-export async function readBodyWithLimit(response, maxBytes = 1024 * 1024) {
+export async function readBodyWithLimit(response, maxBytes = 2 * 1024 * 1024) {
+  maxBytes = Math.min(2 * 1024 * 1024, Math.max(1, Number(maxBytes) || 2 * 1024 * 1024))
   const contentLength = Number(response.headers.get('content-length') || 0)
   if (contentLength > maxBytes) {
     throw new Error(`Upstream response exceeded max allowed size (${maxBytes} bytes).`)
@@ -19,7 +20,7 @@ export async function readBodyWithLimit(response, maxBytes = 1024 * 1024) {
     if (done) break
     total += value.byteLength
     if (total > maxBytes) {
-      await reader.cancel()
+      await reader.cancel('Upstream response exceeded byte limit.')
       throw new Error(`Upstream response exceeded max allowed size (${maxBytes} bytes).`)
     }
     chunks.push(value)
@@ -58,7 +59,7 @@ async function safeFetchOnce(
     const res = await fetch(currentUrl, {
       method,
       headers,
-      redirect: 'manual',
+      redirect: 'error',
       signal: controller.signal,
     })
 
@@ -83,11 +84,13 @@ export async function safeFetch(
   {
     method = 'GET',
     headers = {},
-    timeoutMs = 30000,
+    timeoutMs = 8000,
     maxBytes = 2 * 1024 * 1024,
     retries = 1,
   } = {}
 ) {
+  timeoutMs = Math.min(8000, Math.max(1, Number(timeoutMs) || 8000))
+  maxBytes = Math.min(2 * 1024 * 1024, Math.max(1, Number(maxBytes) || 2 * 1024 * 1024))
   const maxAttempts = Math.max(1, 1 + Math.max(0, Number(retries) || 0))
   let lastResult = null
 

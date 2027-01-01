@@ -34,7 +34,11 @@ export async function handleCertificates(db, resource, itemId, method, request) 
       })
     }
     if (method === 'POST') {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, [
+        'id', 'title', 'issuer', 'category', 'badgeText', 'issueDate', 'credentialId',
+        'verifyUrl', 'imageUrl', 'sourcePlatform', 'externalId', 'summary', 'highlights',
+        'visualPreset', 'isVisible',
+      ])
       const id = b.id || makeId('cert', b.title)
       const c = await db.prepare('SELECT COUNT(*) AS c FROM certificates').first()
       await db
@@ -67,7 +71,11 @@ export async function handleCertificates(db, resource, itemId, method, request) 
       return jsonResponse({ ok: true, id }, 201)
     }
     if (method === 'PUT' && itemId) {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, [
+        'title', 'issuer', 'category', 'badgeText', 'issueDate', 'credentialId',
+        'verifyUrl', 'imageUrl', 'sourcePlatform', 'externalId', 'summary', 'highlights',
+        'visualPreset', 'isVisible',
+      ])
       await db
         .prepare(
           `UPDATE certificates SET

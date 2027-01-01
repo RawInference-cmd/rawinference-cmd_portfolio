@@ -28,7 +28,7 @@ export async function handleTimeline(db, resource, itemId, method, request) {
       })
     }
     if (method === 'POST') {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, ['id', 'kind', 'role', 'organization', 'period', 'location', 'type', 'summary', 'highlights', 'stack', 'isVisible'])
       const id = b.id || `${makeId('tl', b.role)}-${crypto.randomUUID().slice(0, 4)}`
       const c = await db.prepare('SELECT COUNT(*) AS c FROM timeline_items').first()
       await db
@@ -56,7 +56,7 @@ export async function handleTimeline(db, resource, itemId, method, request) {
       return jsonResponse({ ok: true, id }, 201)
     }
     if (method === 'PUT' && itemId) {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, ['kind', 'role', 'organization', 'period', 'location', 'type', 'summary', 'highlights', 'stack', 'isVisible'])
       await db
         .prepare(
           `UPDATE timeline_items SET

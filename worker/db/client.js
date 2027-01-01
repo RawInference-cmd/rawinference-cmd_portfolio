@@ -11,6 +11,10 @@ export async function ensureSchema(db) {
 
   try {
     await db.batch(SCHEMA_STATEMENTS.map((sql) => db.prepare(sql)))
+    const auditColumns = await db.prepare('PRAGMA table_info(audit_logs)').all()
+    if (!(auditColumns.results || []).some((column) => column.name === 'ip_hash')) {
+      await db.prepare('ALTER TABLE audit_logs ADD COLUMN ip_hash TEXT').run()
+    }
     await seedDatabase(db)
     schemaReady = true
   } catch (err) {
@@ -21,8 +25,7 @@ export async function ensureSchema(db) {
 
 export async function consumeRateLimit(db, key, limit, windowSeconds) {
   await db
-    .prepare('DELETE FROM rate_limits WHERE window_started_at + ? <= unixepoch()')
-    .bind(windowSeconds)
+    .prepare('DELETE FROM rate_limits WHERE window_started_at + 900 <= unixepoch()')
     .run()
   const row = await db
     .prepare(

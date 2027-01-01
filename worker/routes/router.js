@@ -1,6 +1,10 @@
 import { getSession } from '../auth.js'
 import {
+  checkRateLimit,
   errorResponse,
+  isSecureRequest,
+  isAllowedTransport,
+  requireCsrfToken,
   requireSameOrigin,
 } from '../security.js'
 import { handleHealth } from './health.js'
@@ -8,7 +12,7 @@ import { handlePublicRoutes } from './public.js'
 import { handleAuthRoutes } from './auth.js'
 import { handleAdminResourceRoutes, handleAdminRoutes } from './admin.js'
 import { handleAuditLogs } from './auditLogs.js'
-import { checkSyncRateLimit, handleSyncRoutes } from './sync.js'
+import { handleSyncRoutes } from './sync.js'
 import { handleSuggestionRoutes } from './suggestions.js'
 import { handleThemeRoutes } from './theme.js'
 import { handleMediaRoutes } from './media.js'
@@ -18,25 +22,28 @@ export async function handleApiRequest(request, env) {
   const url = new URL(request.url)
   const pathname = url.pathname.replace(/\/+$/, '') || '/'
   const method = request.method.toUpperCase()
-  const isHttps = url.protocol === 'https:'
   const db = env.DB
+
+  if (!isAllowedTransport(request, env)) return errorResponse('HTTPS is required.', 403)
 
   if (pathname.startsWith('/uploads/')) {
     const mediaResponse = await handleMediaRoutes(request, env)
     if (mediaResponse) return mediaResponse
   }
 
-  // Same-origin CSRF guard on mutating /api/* requests
-  if (pathname.startsWith('/api/') && method !== 'GET' && method !== 'HEAD') {
-    const csrfErr = requireSameOrigin(request)
-    if (csrfErr) return csrfErr
+  if (pathname.startsWith('/api/')) {
+    const originError = requireSameOrigin(request, env)
+    if (originError) return originError
+    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && !(await requireCsrfToken(request, env))) {
+      return errorResponse('A valid X-CSRF-Token header is required.', 403)
+    }
   }
 
   const healthResponse = await handleHealth(request, env)
   if (healthResponse) return healthResponse
   const publicResponse = await handlePublicRoutes(request, env)
   if (publicResponse) return publicResponse
-  const authResponse = await handleAuthRoutes(request, env, isHttps)
+  const authResponse = await handleAuthRoutes(request, env, isSecureRequest(request))
   if (authResponse) return authResponse
 
   // ── Require Auth for /api/admin/* ────────────────────────────
@@ -49,8 +56,17 @@ export async function handleApiRequest(request, env) {
     return errorResponse('Authentication required.', 401)
   }
 
-  const syncLimitResponse = await checkSyncRateLimit(request, env, session.username)
-  if (syncLimitResponse) return syncLimitResponse
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+    const isSync = pathname.startsWith('/api/admin/sync/')
+    const allowed = await checkRateLimit(
+      db,
+      request,
+      isSync ? 'sync' : 'mutation',
+      isSync ? 10 : 120,
+      60
+    )
+    if (!allowed) return errorResponse('Rate limit exceeded. Please wait and try again.', 429)
+  }
   const adminResponse = await handleAdminRoutes(request, env)
   if (adminResponse) return adminResponse
   const adminResourceResponse = await handleAdminResourceRoutes(request, env)

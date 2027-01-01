@@ -1,6 +1,7 @@
 import { safeJsonParse } from '../db/client.js'
 import { DEFAULT_THEME_CONFIG } from '../db/seed.js'
-import { clampString, jsonResponse } from '../security.js'
+import { clampString, jsonResponse, validateThemeColor } from '../security.js'
+import { readJsonBody } from './resources/helpers.js'
 
 function themeFromRow(row) {
   if (!row) return DEFAULT_THEME_CONFIG
@@ -26,7 +27,7 @@ function sanitizeDraft(body) {
   if (body.tokens && typeof body.tokens === 'object' && !Array.isArray(body.tokens)) {
     for (const key of Object.keys(tokens)) {
       const value = body.tokens[key]
-      if (typeof value === 'string' && /^#[0-9a-f]{3,8}$/i.test(value.trim())) {
+      if (validateThemeColor(value)) {
         tokens[key] = value.trim()
       }
     }
@@ -107,7 +108,9 @@ export async function handleThemeRoutes(request, env) {
     return jsonResponse({ draft: await readTheme(db, 'draft') })
   }
   if (path === '/api/admin/theme/draft' && method === 'PUT') {
-    const body = await request.json()
+    const body = await readJsonBody(request, 200 * 1024, [
+      'presetName', 'mode', 'tokens', 'typography', 'ui', 'layoutVariant', 'sections',
+    ])
     const draft = sanitizeDraft(body && typeof body === 'object' ? body : {})
     await writeTheme(db, 'draft', draft)
     return jsonResponse({ ok: true, draft })

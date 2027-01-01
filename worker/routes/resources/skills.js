@@ -21,7 +21,7 @@ export async function handleSkills(db, resource, itemId, method, request) {
       })
     }
     if (method === 'POST') {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, ['categoryId', 'name', 'level', 'score', 'iconKey', 'isVisible'])
       const catId = clampString(b.categoryId || 'frontend', 60)
 
       // Ensure category exists to prevent foreign key constraint violations
@@ -47,7 +47,7 @@ export async function handleSkills(db, resource, itemId, method, request) {
       return jsonResponse({ ok: true, id: res?.meta?.last_row_id || 0 }, 201)
     }
     if (method === 'PUT' && itemId) {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, ['categoryId', 'name', 'level', 'score', 'iconKey', 'isVisible'])
       await db
         .prepare(
           'UPDATE skills SET category_id = ?, name = ?, level = ?, score = ?, icon_key = ?, is_visible = ? WHERE id = ?'

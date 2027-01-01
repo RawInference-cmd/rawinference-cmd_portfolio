@@ -186,6 +186,7 @@ export const SCHEMA_STATEMENTS = [
     actor TEXT NOT NULL,
     action TEXT NOT NULL,
     resource TEXT NOT NULL,
+    ip_hash TEXT,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
   )`,
   `CREATE TABLE IF NOT EXISTS rate_limits (

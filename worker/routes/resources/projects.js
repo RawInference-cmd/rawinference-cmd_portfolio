@@ -4,6 +4,7 @@ import {
   jsonResponse,
   sanitizeHttpUrl,
   sanitizeMediaUrl,
+  sanitizeMediaList,
   sanitizeStringArray,
 } from '../../security.js'
 import { makeId, readJsonBody } from './helpers.js'
@@ -34,7 +35,11 @@ export async function handleProjects(db, resource, itemId, method, request) {
       })
     }
     if (method === 'POST') {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, [
+        'id', 'slug', 'title', 'category', 'shortDescription', 'description', 'highlights',
+        'techStack', 'liveUrl', 'repoUrl', 'coverImage', 'screenshots', 'visualPreset',
+        'thumbnailPreset', 'featured', 'isVisible',
+      ])
       const id = b.id || makeId('proj', b.title)
       const slug = b.slug || id
       const c = await db.prepare('SELECT COUNT(*) AS c FROM projects').first()
@@ -58,7 +63,7 @@ export async function handleProjects(db, resource, itemId, method, request) {
           sanitizeHttpUrl(b.liveUrl || '', { allowRelative: false }),
           sanitizeHttpUrl(b.repoUrl || '', { allowRelative: false }),
           sanitizeMediaUrl(b.coverImage || ''),
-          JSON.stringify(Array.isArray(b.screenshots) ? b.screenshots : []),
+          JSON.stringify(sanitizeMediaList(b.screenshots)),
           JSON.stringify(
             b.visualPreset ||
               b.thumbnailPreset || {
@@ -74,7 +79,11 @@ export async function handleProjects(db, resource, itemId, method, request) {
       return jsonResponse({ ok: true, id }, 201)
     }
     if (method === 'PUT' && itemId) {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, [
+        'slug', 'title', 'category', 'shortDescription', 'description', 'highlights',
+        'techStack', 'liveUrl', 'repoUrl', 'coverImage', 'screenshots', 'visualPreset',
+        'thumbnailPreset', 'featured', 'isVisible',
+      ])
       const slug = b.slug || itemId
       await db
         .prepare(
@@ -96,7 +105,7 @@ export async function handleProjects(db, resource, itemId, method, request) {
           sanitizeHttpUrl(b.liveUrl || '', { allowRelative: false }),
           sanitizeHttpUrl(b.repoUrl || '', { allowRelative: false }),
           sanitizeMediaUrl(b.coverImage || ''),
-          JSON.stringify(Array.isArray(b.screenshots) ? b.screenshots : []),
+          JSON.stringify(sanitizeMediaList(b.screenshots)),
           JSON.stringify(b.visualPreset || b.thumbnailPreset || {}),
           b.featured ? 1 : 0,
           b.isVisible === false ? 0 : 1,

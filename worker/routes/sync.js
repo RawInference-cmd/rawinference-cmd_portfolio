@@ -1,4 +1,3 @@
-import { consumeRateLimit } from '../db/client.js'
 import {
   ALLOWED_SYNC_HOSTS,
   clampString,
@@ -13,19 +12,8 @@ import { fetchCloudSkillsBoost } from '../sync/adapters/cloudSkillsBoost.js'
 import { fetchCredlyBadges } from '../sync/adapters/credly.js'
 import { fetchGoogleDevProfile } from '../sync/adapters/googleDevProfile.js'
 import { parseLinkedInPayload, probeLinkedInUrl } from '../sync/adapters/linkedinImport.js'
-
-export async function checkSyncRateLimit(request, env, username) {
-  const url = new URL(request.url)
-  if (
-    !['/api/admin/sync/run', '/api/admin/sync/import/linkedin'].includes(url.pathname) ||
-    request.method !== 'POST'
-  ) {
-    return null
-  }
-  const key = `sync:${String(username || 'admin').slice(0, 80)}`
-  if (await consumeRateLimit(env.DB, key, 10, 60)) return null
-  return errorResponse('Sync rate limit exceeded. Please wait a minute.', 429)
-}
+import { parseManualBadges } from '../sync/manualImport.js'
+import { sanitizeObject } from '../security/validators.js'
 
 export async function handleSyncRoutes(request, env) {
   const url = new URL(request.url)
@@ -47,11 +35,16 @@ export async function handleSyncRoutes(request, env) {
       })
     }
     if (method === 'PUT') {
-      const b = await readJsonBody(request)
+      const b = await readJsonBody(request, 200 * 1024, ['sources'])
       if (!Array.isArray(b.sources)) {
         return errorResponse('sources array required.', 400)
       }
-      const list = b.sources
+      if (b.sources.length > Object.keys(ALLOWED_SYNC_HOSTS).length) {
+        return errorResponse('Too many sync sources.', 400)
+      }
+      const list = b.sources.map((source) =>
+        sanitizeObject(source, ['platform', 'profileUrl', 'enabled'])
+      )
       const stmts = []
       for (const s of list) {
         if (!s?.platform || !Object.hasOwn(ALLOWED_SYNC_HOSTS, s.platform)) continue
@@ -91,8 +84,11 @@ export async function handleSyncRoutes(request, env) {
   }
 
   if (pathname === '/api/admin/sync/run' && method === 'POST') {
-    const b = await readJsonBody(request)
+    const b = await readJsonBody(request, 200 * 1024, ['platform', 'mode'])
     const target = b.platform || 'all'
+    if (target !== 'all' && !Object.hasOwn(ALLOWED_SYNC_HOSTS, target)) {
+      return errorResponse('Unsupported sync platform.', 400)
+    }
     const mode = VALID_SYNC_MODES.includes(b.mode) ? b.mode : 'skip'
 
     const sourcesRes = await db
@@ -166,7 +162,7 @@ export async function handleSyncRoutes(request, env) {
   }
 
   if (pathname === '/api/admin/sync/import/linkedin' && method === 'POST') {
-    const b = await readJsonBody(request, 1024 * 1024)
+    const b = await readJsonBody(request, 1024 * 1024, ['content', 'format'])
     const items = parseLinkedInPayload(b.content || '', b.format || 'auto')
     if (items.length === 0) {
       return errorResponse(
@@ -185,6 +181,21 @@ export async function handleSyncRoutes(request, env) {
       counts.dupCount,
       message
     )
+    return jsonResponse({ ok: true, ...counts, message })
+  }
+
+  if (pathname === '/api/admin/sync/import/manual' && method === 'POST') {
+    const b = await readJsonBody(request, 1024 * 1024, ['content', 'format'])
+    let items
+    try {
+      items = parseManualBadges(b.content, b.format || 'json')
+    } catch (error) {
+      return errorResponse(error.message, 400)
+    }
+    if (!items.length) return errorResponse('No valid badge rows found in the import.', 400)
+    const counts = await stageItems(db, 'manual', items, 'skip')
+    const message = `Imported ${counts.newCount} badge(s); ${counts.dupCount} duplicate(s) skipped.`
+    await logSync(db, 'manual', 'ok', items.length, counts.newCount, counts.dupCount, message)
     return jsonResponse({ ok: true, ...counts, message })
   }
 
