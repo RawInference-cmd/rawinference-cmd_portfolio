@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { Moon, Printer, Sun } from 'lucide-react'
 import { BootSequence } from './components/BootSequence'
-import { PrintableCv } from './components/PrintableCv'
 import { TerminalBlocks } from './components/TerminalBlocks'
 import { TerminalCursor } from './components/TerminalCursor'
 import { TerminalHero } from './components/TerminalHero'
@@ -9,6 +8,8 @@ import { TerminalPromptBar } from './components/TerminalPromptBar'
 import { useTheme } from './hooks/useTheme'
 import { PortfolioProvider } from './lib/PortfolioContext'
 import { trackEvent, trackPageView } from './utils/analytics'
+
+const PrintableCv = lazy(() => import('./components/PrintableCv.jsx'))
 
 const SECTION_TABS = [
   'summary',
@@ -178,7 +179,9 @@ function App() {
       </div>
 
       {/* Dedicated Print-Only 2-Page Executive A4 CV */}
-      <PrintableCv />
+      <Suspense fallback={null}>
+        <PrintableCv />
+      </Suspense>
     </PortfolioProvider>
   )
 }

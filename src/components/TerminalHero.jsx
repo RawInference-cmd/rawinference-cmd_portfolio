@@ -319,6 +319,8 @@ export function TerminalHero({ isDark = true }) {
                     <img
                       src={avatarSrc}
                       alt={profile.name ? `${profile.name}${profile.handle ? ` (${profile.handle})` : ''}` : 'Profile avatar'}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover object-center"
                     />
                   ) : (

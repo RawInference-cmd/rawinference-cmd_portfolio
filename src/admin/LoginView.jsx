@@ -1,24 +1,89 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AlertCircle, ArrowLeft, Loader2, Lock, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { authApi } from '../lib/api'
+
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY
 
 export function LoginView({ configured = true, onSuccess }) {
   const [username, setUsername] = useState('admin')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [turnstileError, setTurnstileError] = useState('')
+  const widgetRef = useRef(null)
+  const widgetIdRef = useRef(null)
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY) return undefined
+    const handleScriptError = () => setTurnstileError('Verification could not load. Please retry.')
+    const renderWidget = () => {
+      const turnstile = window.turnstile
+      if (!turnstile || !widgetRef.current || widgetIdRef.current !== null) return
+      try {
+        widgetIdRef.current = turnstile.render(widgetRef.current, {
+          sitekey: TURNSTILE_SITE_KEY,
+          callback: (token) => {
+            setTurnstileToken(token)
+            setTurnstileError('')
+          },
+          'expired-callback': () => setTurnstileToken(''),
+          'error-callback': () => {
+            setTurnstileToken('')
+            setTurnstileError('Verification could not load. Please retry.')
+          },
+        })
+      } catch {
+        setTurnstileError('Verification could not load. Please retry.')
+      }
+    }
+
+    let script = document.querySelector('#cloudflare-turnstile')
+    if (!script) {
+      script = document.createElement('script')
+      script.id = 'cloudflare-turnstile'
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+      script.async = true
+      script.defer = true
+      document.head.appendChild(script)
+    }
+    script.addEventListener('load', renderWidget)
+    script.addEventListener('error', handleScriptError, { once: true })
+    if (window.turnstile) renderWidget()
+
+    return () => {
+      script.removeEventListener('load', renderWidget)
+      script.removeEventListener('error', handleScriptError)
+      if (widgetIdRef.current !== null) {
+        window.turnstile?.remove(widgetIdRef.current)
+        widgetIdRef.current = null
+      }
+    }
+  }, [])
 
   const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setError('Complete the security verification before signing in.')
+      return
+    }
+    if (!TURNSTILE_SITE_KEY && !import.meta.env.DEV) {
+      setError('Sign-in verification is not configured. Contact the site administrator.')
+      return
+    }
     setSubmitting(true)
 
     try {
-      const result = await authApi.login(username.trim(), password)
+      const result = await authApi.login(username.trim(), password, turnstileToken)
       onSuccess(result.user)
     } catch (err) {
       setError(err.message || 'Sign in failed.')
+      setTurnstileToken('')
+      if (widgetIdRef.current !== null) {
+        window.turnstile?.reset(widgetIdRef.current)
+      }
     } finally {
       setSubmitting(false)
     }
@@ -81,6 +146,25 @@ export function LoginView({ configured = true, onSuccess }) {
               required
             />
           </div>
+
+          {TURNSTILE_SITE_KEY ? (
+            <div>
+              <div ref={widgetRef} />
+              {turnstileError && (
+                <p role="alert" className="mt-2 text-[11px] text-rose-600 dark:text-rose-400">
+                  {turnstileError}
+                </p>
+              )}
+            </div>
+          ) : import.meta.env.DEV ? (
+            <p className="rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] px-3 py-2 text-[11px] text-[#607D8B] dark:border-white/10 dark:bg-[#0F111A] dark:text-[#8F93A2]">
+              Security challenge disabled in local development.
+            </p>
+          ) : (
+            <p role="alert" className="text-[11px] text-rose-600 dark:text-rose-400">
+              Sign-in verification is not configured.
+            </p>
+          )}
 
           <div>
             <label
