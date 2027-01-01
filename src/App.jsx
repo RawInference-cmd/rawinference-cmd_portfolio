@@ -9,7 +9,9 @@ import { useTheme } from './hooks/useTheme'
 import { PortfolioProvider } from './lib/PortfolioContext'
 import { trackEvent, trackPageView } from './utils/analytics'
 
-const PrintableCv = lazy(() => import('./components/PrintableCv.jsx'))
+const PrintableCv = lazy(() =>
+  import('./components/PrintableCv.jsx').then((module) => ({ default: module.PrintableCv })),
+)
 
 const SECTION_TABS = [
   'summary',
