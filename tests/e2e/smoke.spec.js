@@ -8,7 +8,22 @@ const portfolioFixture = {
   languages: [],
   stats: [],
   socialLinks: [],
-  skillCategories: [],
+  skillCategories: [
+    {
+      id: 'development',
+      title: 'Development',
+      iconKey: 'layers',
+      skills: [
+        { id: 1, name: 'React', level: 'Advanced', score: 90, iconKey: 'react' },
+      ],
+    },
+    {
+      id: 'empty',
+      title: 'Empty Category',
+      iconKey: 'code',
+      skills: [],
+    },
+  ],
   certificates: [],
   projects: [
     {
@@ -45,6 +60,9 @@ test('home page controls, project modal, and CV print work without browser error
 
   await expect(page.getByText(xssPayload, { exact: true }).first()).toBeVisible()
   await expect(page.locator('script').filter({ hasText: 'alert(1)' })).toHaveCount(0)
+  await expect(page.locator('#skills article')).toHaveCount(1)
+  await expect(page.locator('#skills article svg')).toHaveCount(2)
+  await expect(page.locator('#skills article')).not.toContainText('Empty Category')
 
   const prompt = page.getByRole('textbox', { name: 'rawinference-cmd@cv:~$' })
   await prompt.fill('help')
@@ -69,6 +87,7 @@ test('home page controls, project modal, and CV print work without browser error
   await expect.poll(() => page.evaluate(() => window.__printCalled)).toBe(true)
 
   expect(consoleErrors).toHaveLength(0)
+  expect(consoleErrors.filter((message) => /content security policy|csp/i.test(message))).toHaveLength(0)
   expect(pageErrors).toHaveLength(0)
 })
 
