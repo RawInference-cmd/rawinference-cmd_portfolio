@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { apiRequest } from '../../lib/api'
 import { notifyPortfolioUpdated } from '../../lib/liveSync'
+import { normalizeIconKey } from '../../lib/skillIcons'
 import { ConfirmDialog } from './ConfirmDialog'
 import { ToastBar } from './ToastBar'
 import { ResourceList } from './editor/ResourceList'
@@ -79,6 +80,8 @@ function fromFormValues(values, fields, fixedFilter) {
       payload[field.name] = Boolean(raw)
     } else if (field.type === 'number') {
       payload[field.name] = Number(raw) || 0
+    } else if (field.type === 'icon') {
+      payload[field.name] = normalizeIconKey(raw, field.iconFallback || 'code')
     } else {
       payload[field.name] = raw
     }
@@ -580,6 +583,7 @@ export function ResourceEditor({
 
           <ResourceList
             items={visibleItems}
+            resource={resource}
             title={title}
             titleKey={titleKey}
             subtitleKey={subtitleKey}

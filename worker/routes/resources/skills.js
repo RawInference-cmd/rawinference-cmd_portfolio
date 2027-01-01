@@ -1,6 +1,12 @@
 import { clampString, jsonResponse } from '../../security.js'
 import { readJsonBody } from './helpers.js'
 
+function normalizeSkillIconKey(rawKey, fallback) {
+  const key = String(rawKey ?? '').trim().toLowerCase()
+  if (!key || key === 'code (default)') return fallback
+  return key.replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || fallback
+}
+
 async function categoryDeleteConflict(db, categoryId) {
   const [category, assignedSkills] = await Promise.all([
     db.prepare('SELECT title FROM skill_categories WHERE id = ?').bind(categoryId).first(),
@@ -60,7 +66,7 @@ export async function handleSkills(db, resource, itemId, method, request) {
       })
     }
     if (method === 'POST') {
-      const b = await readJsonBody(request, 200 * 1024, ['categoryId', 'name', 'level', 'score', 'iconKey', 'isVisible'])
+      const b = await readJsonBody(request, 200 * 1024, ['categoryId', 'name', 'level', 'score', 'iconKey', 'icon_key', 'isVisible'])
       const catId = clampString(b.categoryId || '', 60)
       const category = catId
         ? await db.prepare('SELECT id FROM skill_categories WHERE id = ?').bind(catId).first()
@@ -79,7 +85,7 @@ export async function handleSkills(db, resource, itemId, method, request) {
           clampString(b.name || '', 100),
           clampString(b.level || 'Proficient', 40),
           Math.min(100, Math.max(0, Number(b.score) || 75)),
-          clampString(b.iconKey || 'code', 40),
+          clampString(normalizeSkillIconKey(b.iconKey ?? b.icon_key, 'code'), 40),
           b.isVisible === false ? 0 : 1,
           c?.c || 0
         )
@@ -87,7 +93,7 @@ export async function handleSkills(db, resource, itemId, method, request) {
       return jsonResponse({ ok: true, id: res?.meta?.last_row_id || 0 }, 201)
     }
     if (method === 'PUT' && itemId) {
-      const b = await readJsonBody(request, 200 * 1024, ['categoryId', 'name', 'level', 'score', 'iconKey', 'isVisible'])
+      const b = await readJsonBody(request, 200 * 1024, ['categoryId', 'name', 'level', 'score', 'iconKey', 'icon_key', 'isVisible'])
       const catId = clampString(b.categoryId || '', 60)
       const category = catId
         ? await db.prepare('SELECT id FROM skill_categories WHERE id = ?').bind(catId).first()
@@ -104,7 +110,7 @@ export async function handleSkills(db, resource, itemId, method, request) {
           clampString(b.name || '', 100),
           clampString(b.level || 'Proficient', 40),
           Math.min(100, Math.max(0, Number(b.score) || 75)),
-          clampString(b.iconKey || 'code', 40),
+          clampString(normalizeSkillIconKey(b.iconKey ?? b.icon_key, 'code'), 40),
           b.isVisible === false ? 0 : 1,
           Number(itemId)
         )
