@@ -10,7 +10,7 @@
     "run_worker_first": ["/*", "!/assets/*", "!/media/*", "!/favicon.svg", "!/robots.txt", "!/sitemap.xml"]
   },
   "vars": {
-    "VERSION": "4.0.0"
+    "VERSION": "4.1.1"
   },
   "d1_databases": [
     {

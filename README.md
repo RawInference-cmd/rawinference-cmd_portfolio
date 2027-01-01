@@ -1,13 +1,13 @@
 # `rawinference-cmd` — Terminal Portfolio & Executive A4 CV
 
-[![v4.1.0](https://img.shields.io/badge/release-v4.1.0-009688)](https://github.com/RawInference-cmd/rawinference-cmd_portfolio/releases/tag/v4.1.0)
+[![v4.1.1](https://img.shields.io/badge/release-v4.1.1-009688)](https://github.com/RawInference-cmd/rawinference-cmd_portfolio/releases/tag/v4.1.1)
 [![CI](https://github.com/RawInference-cmd/rawinference-cmd_portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/RawInference-cmd/rawinference-cmd_portfolio/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/RawInference-cmd/rawinference-cmd_portfolio/actions/workflows/codeql.yml/badge.svg)](https://github.com/RawInference-cmd/rawinference-cmd_portfolio/actions/workflows/codeql.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-009688.svg)](./LICENSE)
 
 [Live portfolio](https://portfolio.rawinference-cmd.cv)
 
-## Core Highlights (`v4.1.0`)
+## Core Highlights (`v4.1.1`)
 
 - **Cloudflare full stack:** Worker entrypoint, D1 database, and Vite-built SPA assets.
 - **Terminal Portfolio:** Interactive CLI navigation, animated terminal motion, themes, and live CMS content.
@@ -48,6 +48,7 @@ The Worker runs before static assets, applies security headers to HTML, SPA, API
 | Worker-first release | `v4.0.0` | Worker-first modular architecture, D1, test pyramid, and DevSecOps CI/CD |
 | SPA hardening | `v4.0.1` | Worker security headers applied to HTML/SPA routes and theme initialization externalized |
 | Dynamic skills | `v4.1.0` | Dynamic skill-category sync, `409` non-empty delete guard, and unified CSP-safe SVG icon registry |
+| Hygiene release | `v4.1.1` | Documentation sync, LF enforcement, Worker vendor chunk splitting, and release hygiene |
 
 ## Quick Start
 
@@ -64,7 +65,7 @@ npm run cf:hash -- "replace-with-a-long-password"
 npm run cf:dev
 ```
 
-Set `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, and optional Turnstile values in `.dev.vars` before starting the local Worker. The repository also provides scripts to initialize and verify D1.
+The `.dev.vars.example` defaults to localhost-only development authentication. Replace its password and session placeholders before starting the local Worker; production deployments must use `ADMIN_PASSWORD_HASH`. The repository also provides scripts to initialize and verify D1.
 
 ## D1 Setup & Verification
 
@@ -88,7 +89,7 @@ npm run build
 npx wrangler deploy --dry-run
 ```
 
-CI uses Node.js 22 for lint, build, unit, security, E2E, dependency audit, and secret scanning checks.
+CI uses Node.js 22 for lint, build, unit and Worker security tests, E2E, dependency audit, Gitleaks secret scanning, and Semgrep SAST. CodeQL runs separately on pushes, pull requests, and its weekly schedule.
 
 ## Environment Variables & Bindings
 
@@ -96,7 +97,7 @@ CI uses Node.js 22 for lint, build, unit, security, E2E, dependency audit, and s
 | :--- | :--- | :---: | :--- |
 | `DB` | D1 binding | Yes | Portfolio and Admin data access |
 | `ASSETS` | Workers Assets binding | Yes | Vite SPA/static asset delivery |
-| `VERSION` | Wrangler var | No | Health/version reporting; configured as `4.0.0` in `wrangler.jsonc` |
+| `VERSION` | Wrangler var | No | Health/version reporting; configured as `4.1.1` in `wrangler.jsonc` |
 | `ADMIN_USERNAME` | Worker secret | Production yes | Admin login username |
 | `ADMIN_PASSWORD_HASH` | Worker secret | Production yes | PBKDF2/scrypt-compatible password hash used by the Worker |
 | `SESSION_SECRET` | Worker secret | Production yes | Signed, HTTP-only session/token secret of at least 32 characters |
@@ -121,9 +122,11 @@ Open `/admin` and authenticate with the configured Admin credentials. The CMS pr
 - Mutating API routes enforce same-origin CSRF checks and authenticated sessions.
 - Skill updates require an existing category (`400`); category deletion with assigned skills is rejected (`409`).
 - The icon system uses local SVG/Lucide components and is not backed by a CDN.
-- CI runs lint/build, unit and Worker security tests, Playwright Chromium tests, Gitleaks, Semgrep, `npm audit`, and CodeQL.
+- Local Git hooks include a staged-change/lint guard and a commit-message check that removes matching attribution trailers.
+- CI runs lint/build, unit and Worker security tests, Playwright Chromium tests, Gitleaks, Semgrep, and `npm audit`; CodeQL is a separate workflow.
 
 See [SECURITY.md](./SECURITY.md) for the security policy and reporting process.
+See the [deployment guide](./docs/LIVE_DEPLOYMENT.md) and [security audit notes](./docs/SECURITY-AUDIT.md) for operational details.
 
 ## License
 

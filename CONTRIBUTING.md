@@ -83,3 +83,4 @@ All commands must pass before review. The Playwright setup may require `npx play
 - Validate all outbound URLs and preserve SSRF/DNS protections.
 - Preserve CSP-compatible, local-only icon usage; do not introduce CDN icon dependencies.
 - Report vulnerabilities privately instead of opening a public security issue.
+- See the [live deployment guide](./docs/LIVE_DEPLOYMENT.md) and [security audit notes](./docs/SECURITY-AUDIT.md) for current operational controls.

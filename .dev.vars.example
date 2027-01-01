@@ -1,5 +1,8 @@
-# Local Wrangler Worker secrets only. Never commit real values.
+# Local Wrangler Worker settings only. Never commit real secrets.
 ADMIN_USERNAME=admin
+ADMIN_PASSWORD=replace-with-local-dev-value
 ADMIN_PASSWORD_HASH=
-SESSION_SECRET=replace-with-a-long-random-secret
+SESSION_SECRET=replace-with-local-dev-session-value
 TURNSTILE_SECRET_KEY=
+LOCAL_DEV=true
+TURNSTILE_DEV_TEST_KEY=true
