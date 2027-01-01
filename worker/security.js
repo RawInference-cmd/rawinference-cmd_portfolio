@@ -5,7 +5,7 @@ export const ALLOWED_SYNC_HOSTS = {
   linkedin: ['linkedin.com', 'www.linkedin.com'],
 }
 
-export const UPLOAD_FILENAME_REGEX = /^[a-f0-9-]+\.(png|jpg|jpeg|webp|gif|pdf)$/i
+export const UPLOAD_FILENAME_REGEX = /^[a-f0-9-]+\.webp$/i
 
 export const BASE_SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -40,6 +40,23 @@ export function sanitizeHttpUrl(
       return parsed.toString()
     }
     return ''
+  } catch {
+    return ''
+  }
+}
+
+export function sanitizeMediaUrl(raw) {
+  if (typeof raw !== 'string') return ''
+  const value = raw.trim()
+  if (
+    /^\/(?:media|assets)\/[a-zA-Z0-9_-]+\.webp$/i.test(value) ||
+    /^\/uploads\/[a-f0-9-]+\.webp$/i.test(value)
+  ) {
+    return value
+  }
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && !url.username && !url.password ? url.toString() : ''
   } catch {
     return ''
   }
@@ -105,136 +122,6 @@ export function validateSyncUrl(rawUrl, platform) {
   }
 
   return parsed.toString()
-}
-
-export async function readBodyWithLimit(response, maxBytes = 1024 * 1024) {
-  const contentLength = Number(response.headers.get('content-length') || 0)
-  if (contentLength > maxBytes) {
-    throw new Error(`Upstream response exceeded max allowed size (${maxBytes} bytes).`)
-  }
-
-  if (!response.body) {
-    return ''
-  }
-
-  const reader = response.body.getReader()
-  const chunks = []
-  let total = 0
-
-  while (true) {
-    const { done, value } = await reader.read()
-    if (done) break
-    total += value.byteLength
-    if (total > maxBytes) {
-      await reader.cancel()
-      throw new Error(`Upstream response exceeded max allowed size (${maxBytes} bytes).`)
-    }
-    chunks.push(value)
-  }
-
-  const merged = new Uint8Array(total)
-  let offset = 0
-  for (const chunk of chunks) {
-    merged.set(chunk, offset)
-    offset += chunk.byteLength
-  }
-  return new TextDecoder('utf-8', { fatal: false }).decode(merged)
-}
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms))
-}
-
-function isRetryableFetchError(err) {
-  if (!err) return false
-  if (err.name === 'AbortError' || err.name === 'TimeoutError' || err.name === 'TypeError') {
-    return true
-  }
-  return false
-}
-
-async function safeFetchOnce(
-  rawUrl,
-  platform,
-  { method, headers, timeoutMs, maxBytes, maxRedirects }
-) {
-  let currentUrl = validateSyncUrl(rawUrl, platform)
-  let redirectsLeft = maxRedirects
-
-  while (true) {
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), timeoutMs)
-    try {
-      const res = await fetch(currentUrl, {
-        method,
-        headers,
-        redirect: 'manual',
-        signal: controller.signal,
-      })
-
-      if (res.status >= 300 && res.status < 400) {
-        const location = res.headers.get('location')
-        if (!location || redirectsLeft <= 0) {
-          throw new Error(`Blocked redirect (HTTP ${res.status}).`)
-        }
-        const nextUrl = new URL(location, currentUrl).toString()
-        currentUrl = validateSyncUrl(nextUrl, platform)
-        redirectsLeft -= 1
-        continue
-      }
-
-      if (method === 'HEAD') {
-        return { status: res.status, ok: res.ok, text: '', url: currentUrl }
-      }
-
-      const text = await readBodyWithLimit(res, maxBytes)
-      return { status: res.status, ok: res.ok, text, body: text, url: currentUrl }
-    } finally {
-      clearTimeout(timer)
-    }
-  }
-}
-
-export async function safeFetch(
-  rawUrl,
-  platform,
-  {
-    method = 'GET',
-    headers = {},
-    timeoutMs = 30000,
-    maxBytes = 2 * 1024 * 1024,
-    maxRedirects = 2,
-    retries = 1,
-  } = {}
-) {
-  const maxAttempts = Math.max(1, 1 + Math.max(0, Number(retries) || 0))
-  let lastResult = null
-
-  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-    try {
-      const result = await safeFetchOnce(rawUrl, platform, {
-        method,
-        headers,
-        timeoutMs,
-        maxBytes,
-        maxRedirects,
-      })
-      if (result.status >= 500 && attempt < maxAttempts) {
-        lastResult = result
-        await sleep(600 * attempt)
-        continue
-      }
-      return result
-    } catch (err) {
-      if (attempt < maxAttempts && isRetryableFetchError(err)) {
-        await sleep(600 * attempt)
-        continue
-      }
-      throw err
-    }
-  }
-
-  return lastResult
 }
 
 export function detectMagicType(input) {
@@ -345,6 +232,10 @@ export function requireSameOrigin(request) {
     if (!isDevLocal(expectedHost.includes('localhost') || expectedHost.includes('127.0.0.1') ? referer : '')) {
       return errorResponse('Cross-origin request blocked.', 403)
     }
+  }
+
+  if (!origin && !referer) {
+    return errorResponse('Origin or Referer header is required.', 403)
   }
 
   return null
