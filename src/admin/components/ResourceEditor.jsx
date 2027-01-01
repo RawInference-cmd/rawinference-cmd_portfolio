@@ -1,26 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
-  ArrowDown,
-  ArrowUp,
   Eye,
   EyeOff,
-  GripVertical,
   Loader2,
-  Pencil,
   Plus,
-  Save,
   Search,
   Trash2,
   X,
 } from 'lucide-react'
 import { apiRequest } from '../../lib/api'
 import { notifyPortfolioUpdated } from '../../lib/liveSync'
-import { safeUrl } from '../../lib/url'
 import { ConfirmDialog } from './ConfirmDialog'
-import { FieldHint } from './FieldHint'
-import { MediaUploadField } from './MediaUploadField'
-import { ScreenshotsEditor } from './ScreenshotsEditor'
 import { ToastBar } from './ToastBar'
+import { ResourceList } from './editor/ResourceList'
+import { ResourceForm } from './editor/ResourceForm'
 
 function normalizeOption(opt) {
   if (opt && typeof opt === 'object') {
@@ -36,16 +29,6 @@ function getOptionLabel(fields, fieldName, rawValue) {
     .map(normalizeOption)
     .find((opt) => opt.value === rawValue)
   return match ? match.label : rawValue
-}
-
-function getItemThumbnail(item) {
-  if (!item) return ''
-  if (item.coverImage) return item.coverImage
-  if (item.imageUrl) return item.imageUrl
-  if (Array.isArray(item.screenshots) && item.screenshots[0]?.src) {
-    return item.screenshots[0].src
-  }
-  return ''
 }
 
 function toFormValues(item, fields, fixedFilter) {
@@ -547,309 +530,50 @@ export function ResourceEditor({
             )}
           </div>
 
-          {visibleItems.map((item, idx) => {
-            const thumb = safeUrl(getItemThumbnail(item))
-            const showThumb = thumb && !brokenThumbs[item.id]
-            const isDragging = dragIndex === idx
-            const isSelected = selectedIds.has(item.id)
-            const isDropTarget =
-              dropIndex === idx && dragIndex !== null && dragIndex !== idx
-            const badgeText =
-              badgeKey && item[badgeKey]
-                ? getOptionLabel(fields, badgeKey, item[badgeKey])
-                : ''
-
-            return (
-              <div
-                key={item.id}
-                draggable={!isFiltered}
-                onDragStart={(e) => handleDragStart(e, idx)}
-                onDragOver={(e) => handleDragOver(e, idx)}
-                onDragLeave={() => {
-                  if (dropIndex === idx) setDropIndex(null)
-                }}
-                onDrop={(e) => handleDropRow(e, idx)}
-                onDragEnd={handleDragEnd}
-                className={`relative flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white px-3.5 py-3 text-xs transition dark:bg-[#161925] ${
-                  isDropTarget
-                    ? 'border-[#009688] ring-2 ring-[#009688]/25 dark:border-[#80CBC4] dark:ring-[#80CBC4]/25'
-                    : isSelected
-                      ? 'border-[#009688]/60 bg-[#009688]/[0.03] dark:border-[#80CBC4]/50 dark:bg-[#80CBC4]/[0.04]'
-                      : 'border-[#CFD8DC] dark:border-[#82AAFF]/15'
-                } ${item.isVisible ? '' : 'opacity-55'} ${
-                  isDragging ? 'opacity-40' : ''
-                }`}
-              >
-                <div className="flex min-w-0 flex-1 items-center gap-3">
-                  <input
-                    type="checkbox"
-                    checked={isSelected}
-                    onChange={() => toggleSelectOne(item.id)}
-                    onClick={(e) => e.stopPropagation()}
-                    onDragStart={(e) => e.stopPropagation()}
-                    draggable={false}
-                    aria-label={`Select ${item[titleKey] || title}`}
-                    className="h-3.5 w-3.5 shrink-0 cursor-pointer accent-[#009688] dark:accent-[#80CBC4]"
-                  />
-
-                  {!isFiltered && (
-                    <span
-                      title="Drag to reorder"
-                      className="hidden cursor-grab text-[#90A4AE] active:cursor-grabbing sm:inline-flex dark:text-[#676E95]"
-                    >
-                      <GripVertical className="h-4 w-4" />
-                    </span>
-                  )}
-
-                  {showThumb && (
-                    <img
-                      src={thumb}
-                      alt={item[titleKey] || 'Preview'}
-                      onError={() =>
-                        setBrokenThumbs((prev) => ({ ...prev, [item.id]: true }))
-                      }
-                      className="h-10 w-10 shrink-0 rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] object-cover dark:border-white/10 dark:bg-[#0F111A]"
-                    />
-                  )}
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="truncate font-semibold text-[#37474F] dark:text-white">
-                        {item[titleKey]}
-                      </span>
-                      {badgeText && (
-                        <span className="rounded border border-[#CFD8DC] bg-[#FAFAFA] px-1.5 py-0.5 text-[10px] text-[#00897B] dark:border-white/10 dark:bg-[#0F111A] dark:text-[#80CBC4]">
-                          {badgeText}
-                        </span>
-                      )}
-                      {item.featured && (
-                        <span className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
-                          Featured
-                        </span>
-                      )}
-                    </div>
-                    {subtitleKey && item[subtitleKey] && (
-                      <p className="mt-0.5 truncate text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
-                        {item[subtitleKey]}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => handleMove(idx, -1)}
-                    disabled={isFiltered || idx === 0}
-                    aria-label="Move up"
-                    className="cursor-pointer rounded border border-[#CFD8DC] p-1.5 disabled:opacity-30 dark:border-white/10"
-                  >
-                    <ArrowUp className="h-3 w-3" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleMove(idx, 1)}
-                    disabled={isFiltered || idx === visibleItems.length - 1}
-                    aria-label="Move down"
-                    className="cursor-pointer rounded border border-[#CFD8DC] p-1.5 disabled:opacity-30 dark:border-white/10"
-                  >
-                    <ArrowDown className="h-3 w-3" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleToggleVisible(item)}
-                    aria-label={item.isVisible ? 'Hide item' : 'Show item'}
-                    title={item.isVisible ? 'Visible on site' : 'Hidden from site'}
-                    className="cursor-pointer rounded border border-[#CFD8DC] p-1.5 dark:border-white/10"
-                  >
-                    {item.isVisible ? (
-                      <Eye className="h-3 w-3 text-[#00897B]" />
-                    ) : (
-                      <EyeOff className="h-3 w-3" />
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openEdit(item)}
-                    aria-label="Edit"
-                    className="cursor-pointer rounded border border-[#CFD8DC] p-1.5 hover:border-[#1E88E5] hover:text-[#1E88E5] dark:border-white/10"
-                  >
-                    <Pencil className="h-3 w-3" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmItem(item)}
-                    aria-label="Delete"
-                    className="cursor-pointer rounded border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50 dark:border-rose-500/30 dark:text-rose-400"
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </button>
-                </div>
-              </div>
-            )
-          })}
+          <ResourceList
+            items={visibleItems}
+            title={title}
+            titleKey={titleKey}
+            subtitleKey={subtitleKey}
+            badgeText={(item) =>
+              badgeKey && item[badgeKey] ? getOptionLabel(fields, badgeKey, item[badgeKey]) : ''
+            }
+            brokenThumbs={brokenThumbs}
+            selectedIds={selectedIds}
+            dragIndex={dragIndex}
+            dropIndex={dropIndex}
+            filtered={isFiltered}
+            onBrokenThumb={(id) => setBrokenThumbs((prev) => ({ ...prev, [id]: true }))}
+            onSelect={toggleSelectOne}
+            onDragStart={handleDragStart}
+            onDragOver={handleDragOver}
+            onDragLeave={(index) => {
+              if (dropIndex === index) setDropIndex(null)
+            }}
+            onDrop={handleDropRow}
+            onDragEnd={handleDragEnd}
+            onMove={handleMove}
+            onToggleVisible={handleToggleVisible}
+            onEdit={openEdit}
+            onDelete={setConfirmItem}
+          />
         </div>
       )}
 
-      {/* Edit / Create Modal */}
-      {editing && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-          onClick={() => setEditing(null)}
-        >
-          <form
-            onSubmit={handleSave}
-            onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[88dvh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-[#CFD8DC] bg-white shadow-2xl dark:border-[#82AAFF]/25 dark:bg-[#161925]"
-          >
-            <div className="flex items-center justify-between border-b border-[#CFD8DC] px-5 py-3.5 dark:border-white/10">
-              <h3 className="text-xs font-bold tracking-wider uppercase">
-                {editing.id === null ? `New ${title}` : `Edit ${title}`}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setEditing(null)}
-                aria-label="Close modal"
-                className="cursor-pointer rounded p-1 hover:bg-slate-100 dark:hover:bg-white/10"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="space-y-3.5 overflow-y-auto p-5">
-              {editableFields.map((field) => {
-                const value = editing.values[field.name]
-                const setVal = (v) =>
-                  setEditing((prev) => ({
-                    ...prev,
-                    values: { ...prev.values, [field.name]: v },
-                  }))
-
-                if (field.type === 'checkbox') {
-                  return (
-                    <label
-                      key={field.name}
-                      className="flex items-start gap-2.5 rounded-lg border border-[#CFD8DC]/70 bg-[#FAFAFA] px-3 py-2 text-xs dark:border-white/10 dark:bg-[#0F111A]/60"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={Boolean(value)}
-                        onChange={(e) => setVal(e.target.checked)}
-                        className="mt-0.5 shrink-0 accent-[#009688]"
-                      />
-                      <FieldHint
-                        label={field.label}
-                        hint={field.hint}
-                        example={field.example}
-                        required={field.required}
-                      />
-                    </label>
-                  )
-                }
-
-                if (field.type === 'media') {
-                  return (
-                    <MediaUploadField
-                      key={field.name}
-                      label={field.label}
-                      hint={field.hint}
-                      example={field.example}
-                      required={field.required}
-                      value={value}
-                      onChange={setVal}
-                      accept={field.accept}
-                      kind={field.kind || 'image'}
-                      helperText={field.helperText}
-                    />
-                  )
-                }
-
-                if (field.type === 'screenshots') {
-                  return (
-                    <ScreenshotsEditor
-                      key={field.name}
-                      label={field.label}
-                      hint={field.hint}
-                      example={field.example}
-                      required={field.required}
-                      value={value}
-                      onChange={setVal}
-                      helperText={field.helperText}
-                    />
-                  )
-                }
-
-                return (
-                  <label key={field.name} className="block space-y-1.5 text-xs">
-                    <FieldHint
-                      label={field.label}
-                      hint={field.hint}
-                      example={field.example}
-                      required={field.required}
-                    />
-                    {field.type === 'textarea' || field.type === 'lines' ? (
-                      <textarea
-                        rows={field.rows || 3}
-                        value={value}
-                        onChange={(e) => setVal(e.target.value)}
-                        placeholder={field.placeholder}
-                        className="w-full rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] px-3 py-2 text-xs focus:border-[#009688] focus:outline-none dark:border-white/15 dark:bg-[#0F111A]"
-                      />
-                    ) : field.type === 'select' ? (
-                      <select
-                        value={value}
-                        onChange={(e) => setVal(e.target.value)}
-                        className="w-full rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] px-3 py-2 text-xs focus:border-[#009688] focus:outline-none dark:border-white/15 dark:bg-[#0F111A]"
-                      >
-                        {(field.options || []).map((rawOpt) => {
-                          const opt = normalizeOption(rawOpt)
-                          return (
-                            <option key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </option>
-                          )
-                        })}
-                      </select>
-                    ) : (
-                      <input
-                        type={field.type === 'number' ? 'number' : 'text'}
-                        value={value}
-                        onChange={(e) => setVal(e.target.value)}
-                        placeholder={field.placeholder}
-                        required={field.required}
-                        className="w-full rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] px-3 py-2 text-xs focus:border-[#009688] focus:outline-none dark:border-white/15 dark:bg-[#0F111A]"
-                      />
-                    )}
-                    {field.helperText && (
-                      <p className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
-                        {field.helperText}
-                      </p>
-                    )}
-                  </label>
-                )
-              })}
-            </div>
-
-            <div className="flex items-center justify-end gap-2 border-t border-[#CFD8DC] px-5 py-3 dark:border-white/10">
-              <button
-                type="button"
-                onClick={() => setEditing(null)}
-                className="cursor-pointer rounded-lg border border-[#CFD8DC] px-3.5 py-2 text-xs dark:border-white/15"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#009688] px-4 py-2 text-xs font-semibold text-white disabled:opacity-60 dark:bg-[#80CBC4] dark:text-[#0F111A]"
-              >
-                <Save className="h-3.5 w-3.5" />
-                <span>{saving ? 'Saving...' : 'Save'}</span>
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      <ResourceForm
+        editing={editing}
+        title={title}
+        fields={editableFields}
+        saving={saving}
+        onChange={(name, value) =>
+          setEditing((prev) => ({
+            ...prev,
+            values: { ...prev.values, [name]: value },
+          }))
+        }
+        onClose={() => setEditing(null)}
+        onSubmit={handleSave}
+      />
 
       <ConfirmDialog
         open={Boolean(confirmItem)}

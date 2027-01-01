@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import {
   ArrowRight,
   Award,
@@ -6,6 +6,7 @@ import {
   BookOpen,
   Briefcase,
   CheckCircle2,
+  ClipboardList,
   Download,
   ExternalLink,
   FolderGit2,
@@ -26,11 +27,22 @@ import {
 import { Link } from 'react-router-dom'
 import { adminApi, apiRequest, authApi } from '../lib/api'
 import { LoginView } from './LoginView'
-import { AppearanceStudio } from './pages/AppearanceStudio'
 import { ProfileEditor } from './pages/ProfileEditor'
 import { ResourceEditor } from './components/ResourceEditor'
-import { SyncHub } from './pages/SyncHub'
 import { CMS_RESOURCES } from './pages/cmsConfig'
+
+const AppearanceStudio = lazy(() => import('./pages/AppearanceStudio.jsx'))
+const SyncHub = lazy(() => import('./pages/SyncHub.jsx'))
+const AuditLogs = lazy(() => import('./pages/AuditLogs.jsx'))
+
+function PanelFallback() {
+  return (
+    <div className="flex items-center gap-2 rounded-xl border border-[#CFD8DC] bg-white p-6 text-xs text-[#607D8B] dark:border-[#82AAFF]/15 dark:bg-[#161925]">
+      <Loader2 className="h-4 w-4 animate-spin text-[#009688]" />
+      Loading admin panel...
+    </div>
+  )
+}
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -46,6 +58,7 @@ const NAV_ITEMS = [
   { id: 'languages', label: 'Languages', icon: Languages },
   { id: 'appearance', label: 'Appearance Studio', icon: Palette },
   { id: 'sync', label: 'Auto-Sync Hub', icon: RefreshCw },
+  { id: 'audit-logs', label: 'Audit Logs', icon: ClipboardList },
   { id: 'settings', label: 'Contact & SEO', icon: Settings },
 ]
 
@@ -57,6 +70,7 @@ export function AdminApp() {
   const [activeTab, setActiveTab] = useState('overview')
   const [exporting, setExporting] = useState(false)
   const [exportStatus, setExportStatus] = useState(null)
+  const [logoutError, setLogoutError] = useState('')
 
   const loadOverview = useCallback(async () => {
     try {
@@ -96,9 +110,14 @@ export function AdminApp() {
   }
 
   const handleLogout = async () => {
-    await authApi.logout().catch(() => {})
-    setUser(null)
-    setCounts(null)
+    setLogoutError('')
+    try {
+      await authApi.logout()
+      setUser(null)
+      setCounts(null)
+    } catch (err) {
+      setLogoutError(err.message || 'Could not sign out. Please try again.')
+    }
   }
 
   const handleExportSnapshot = async () => {
@@ -238,6 +257,11 @@ export function AdminApp() {
               <span>Logout</span>
             </button>
           </div>
+          {logoutError && (
+            <p role="alert" className="px-3 pb-3 text-[11px] text-rose-600 dark:text-rose-400">
+              {logoutError}
+            </p>
+          )}
         </aside>
 
         {/* Main Content */}
@@ -362,9 +386,17 @@ export function AdminApp() {
                 </section>
               </div>
             ) : activeTab === 'appearance' ? (
-              <AppearanceStudio />
+              <Suspense fallback={<PanelFallback />}>
+                <AppearanceStudio />
+              </Suspense>
             ) : activeTab === 'sync' ? (
-              <SyncHub onChanged={loadOverview} />
+              <Suspense fallback={<PanelFallback />}>
+                <SyncHub onChanged={loadOverview} />
+              </Suspense>
+            ) : activeTab === 'audit-logs' ? (
+              <Suspense fallback={<PanelFallback />}>
+                <AuditLogs />
+              </Suspense>
             ) : activeTab === 'profile' ? (
               <ProfileEditor mode="profile" onChanged={loadOverview} />
             ) : activeTab === 'settings' ? (

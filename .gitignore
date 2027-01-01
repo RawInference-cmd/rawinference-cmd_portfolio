@@ -48,3 +48,5 @@ desktop.ini
 *.njsproj
 *.sln
 *.local
+.planning/
+AUDIT_REPORT.md

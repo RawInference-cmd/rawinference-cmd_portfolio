@@ -7,9 +7,8 @@ Interactive **Material Ocean Dark / Material Lighter** Terminal Portfolio, 2-Pag
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=0F111A)
 ![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
 ![Tailwind CSS v4.3](https://img.shields.io/badge/Tailwind_CSS-v4.3-06B6D4?logo=tailwindcss&logoColor=white)
-![Express 5](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite-003B57?logo=sqlite&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-部署-F38020?logo=cloudflare&logoColor=white)
+![Cloudflare D1](https://img.shields.io/badge/Cloudflare-D1-F38020?logo=cloudflare&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-009688.svg)](./LICENSE)
 
 ---
@@ -32,9 +31,9 @@ Interactive **Material Ocean Dark / Material Lighter** Terminal Portfolio, 2-Pag
 - **Project Screenshot Gallery & Engineering Notes** — interactive project inspector modal with multi-image `screenshots[]` gallery (`←`/`→` keyboard navigation + cover image fallback) and engineering notes reader modal.
 - **Production Frontend Polish** — lazy-loaded `/admin` code splitting (`React.lazy` + `Suspense`), React `ErrorBoundary`, terminal-styled `404 Not Found` view, dynamic OpenGraph/Twitter meta tags, and live section ordering/visibility driven by `theme.sections`.
 
-### Admin Studio (`/admin`) — v3.2
+### Admin Studio (`/admin`) — v4.0.0
 - **14 Complete CMS Tabs** — `Overview` (clickable stat cards + Quick Action shortcuts), `Profile & Hero`, `Stats & KPIs`, `Experience`, `Education`, `Skills`, `Skill Categories`, `Projects`, `Certs & Badges`, `Notes / Blog`, `Languages`, `Appearance Studio`, `Auto-Sync Hub`, and `Contact & SEO`.
-- **Drag-and-Drop Media & PDF Uploads** — instant avatar, resume PDF, project cover/screenshot, certificate badge, note cover, and OpenGraph image uploads stored in `server/uploads/`.
+- **Drag-and-Drop Media & PDF Uploads** — admin media upload support backed by the Worker and Cloudflare storage.
 - **Bulk Select & Atomic SQLite Transactions** — multi-select checkboxes, Select All, and Bulk Action Bars across both `ResourceEditor` (`Show` / `Hide` / `Delete`) and `SyncHub` (`Approve Selected` / `Dismiss Selected`) backed by `BEGIN`/`COMMIT`/`ROLLBACK` transactions.
 - **Live Cross-Tab Sync** — saves, deletions, publishes, and bulk actions broadcast via `BroadcastChannel` (with `localStorage` fallback) so open public portfolio tabs refresh instantly without reloading.
 - **Appearance Studio** — Dark/Light theme presets, custom color tokens, heading/body fonts, border radius, card styles, layout variants (`terminal`, `bento`, `split`), live preview pane, and section order/visibility controls.
@@ -52,12 +51,11 @@ Interactive **Material Ocean Dark / Material Lighter** Terminal Portfolio, 2-Pag
 
 ```mermaid
 flowchart LR
-    Visitor["Public Portfolio SPA (React 19 + Vite)"] -->|GET /api/portfolio| API["Express 5 API Server"]
-    Admin["Admin Studio /admin (Lazy Chunk)"] -->|Auth + CRUD + Bulk + Uploads| API
+    Visitor["Public Portfolio SPA (React 19 + Vite)"] -->|GET /api/portfolio| Worker["Cloudflare Worker API"]
+    Admin["Admin Studio /admin (Lazy Chunk)"] -->|Auth + CRUD + Bulk + Uploads| Worker
     Admin -.->|BroadcastChannel / storage event| Visitor
-    API --> DB["SQLite (node:sqlite WAL)"]
-    API --> Uploads["Local Media Store (server/uploads/)"]
-    API -->|safeFetch + SSRF/DNS Guard| Sync["External Sync Adapters"]
+    Worker --> DB["Cloudflare D1"]
+    Worker -->|safeFetch + SSRF/DNS Guard| Sync["External Sync Adapters"]
     Sync --> Credly["Credly JSON Feed"]
     Sync --> GCP["Google Cloud Skills Boost"]
     Sync --> GDev["Google Dev Profile (Headless Chrome)"]
@@ -96,38 +94,19 @@ flowchart LR
 ## Quick Start (Local Development)
 
 ```bash
-# 1. Install dependencies
-npm install
-
-# 2. Copy environment template
-cp .env.example .env
-
-# 3. Generate a hashed admin password and add it to ADMIN_PASSWORD_HASH in .env
-node server/hash-password.js <your-password>
-
-# 4. Start the Express + SQLite API server (port 3001)
-npm run server
-
-# 5. In a second terminal, start the Vite dev server (port 5173)
-npm run dev
+npm ci
+cp .dev.vars.example .dev.vars
+npx wrangler d1 execute portfolio_rawinference-cmd --local --file=worker/db/schema.sql
+npm run cf:dev
 ```
 
-- **Public Portfolio:** `http://localhost:5173/`
-- **Admin Studio:** `http://localhost:5173/admin`
+- **Local Worker and portfolio:** Wrangler serves the Worker API and Workers Static Assets together.
 
 ---
 
 ## Auto-Deploy to Live Site (Cloudflare + GitHub)
 
-The public site at **[https://portfolio.rawinference-cmd.cv](https://portfolio.rawinference-cmd.cv)** loads live CMS content from the exported static snapshot (`public/portfolio-live.json` + `public/media/*`) when deployed on Cloudflare Pages, while local development uses `/api/portfolio` directly.
-
-1. Edit content, media, or theme locally in **`http://localhost:5173/admin`**.
-2. Click **Export Live Snapshot** in the Admin header (or run `npm run deploy-live`).
-3. Commit and push the exported snapshot:
-   ```bash
-   git add public/ && git commit -m "content: update live portfolio" && git push
-   ```
-4. Cloudflare automatically rebuilds and updates **`https://portfolio.rawinference-cmd.cv`**.
+Push a reviewed change to `main`; GitHub Actions runs lint/build, tests, Chromium smoke, dependency audit, secret scanning, and SAST before deploying the Worker, D1 schema, and static assets.
 
 ---
 
@@ -135,21 +114,19 @@ The public site at **[https://portfolio.rawinference-cmd.cv](https://portfolio.r
 
 ```bash
 npm run build
-npm start
+npx wrangler deploy
 ```
 
 ### Environment Variables
 
 | Variable | Required | Default | Description |
 | :--- | :---: | :--- | :--- |
-| `PORT` | No | `3001` | HTTP server port |
-| `HOST` | No | `127.0.0.1` | Network interface bind address |
-| `NODE_ENV` | Recommended | `development` | Set to `production` to enforce secure cookies & CSP |
-| `ADMIN_USERNAME` | Yes | `admin` | Admin Studio login username |
-| `ADMIN_PASSWORD_HASH` | Yes | — | Salted `scrypt` password hash from `server/hash-password.js` |
-| `SESSION_SECRET` | Yes (prod) | Ephemeral (dev) | Strong random secret used to sign HTTP-only session cookies |
-| `CHROME_PATH` | No | Auto-detected | Optional Chrome/Chromium/Edge binary path for `g.dev` sync |
-| `VITE_CONTACT_ENDPOINT` | No | — | Optional Formspree/API endpoint for contact form delivery |
+| `ADMIN_USERNAME` | Yes | — | Worker secret for Admin Studio |
+| `ADMIN_PASSWORD_HASH` | Yes | — | Worker secret containing the configured password hash |
+| `SESSION_SECRET` | Yes | — | Worker secret used to sign sessions |
+| `TURNSTILE_SECRET_KEY` | If enabled | — | Private Worker secret for Cloudflare Turnstile |
+| `VITE_TURNSTILE_SITE_KEY` | If enabled | — | Public site key supplied at build time |
+| `VITE_CONTACT_ENDPOINT` | No | — | Optional contact form delivery endpoint |
 | `VITE_ANALYTICS_PROVIDER` | No | — | Optional local analytics seam provider |
 | `VITE_ANALYTICS_ID` | No | — | Optional analytics measurement/site ID |
 
@@ -157,14 +134,14 @@ npm start
 
 ## CI/CD & Security
 
-- **CI Pipeline (`.github/workflows/ci.yml`):** Runs on pushes and pull requests to `main` — verifies secret hygiene (fails if `.env`, `server/data/*.db`, or `server/uploads/*` are tracked), runs `npx oxlint src server`, builds `dist/`, and uploads build artifacts.
+- **CI Pipeline:** Pushes and pull requests to `main` run lint/build, unit and security tests, Playwright Chromium smoke, `npm audit`, Gitleaks, Semgrep, and CodeQL. A successful push to `main` deploys the Worker, D1 schema, and static assets.
 - **Security Controls (`SECURITY.md`):**
   - Salted `scrypt` password hashing with timing-safe verification.
   - Signed HTTP-only cookies (`HttpOnly`, `SameSite=Lax`, `Secure` in production).
   - Same-origin CSRF validation (`requireSameOrigin`) on all mutating API routes.
   - SSRF/DNS-validated outbound fetcher (`safeFetch`) with HTTPS-only allowlists, private/loopback IP blocking, size caps, and manual redirect re-validation.
   - Strict magic-byte + MIME-type upload verification, randomized UUID filenames, path-traversal guards, and `X-Content-Type-Options: nosniff`.
-  - Production CSP (`frame-ancestors 'none'`, `base-uri 'self'`, `object-src 'self'`), graceful `SIGTERM`/`SIGINT` SQLite shutdown, and `public/robots.txt` disallowing `/admin` and `/api/`.
+  - Same-origin CSRF checks, Cloudflare Turnstile challenge, and D1-backed Worker API.
 
 ---
 
@@ -173,18 +150,14 @@ npm start
 ```text
 .
 ├── .github/workflows/ci.yml   # GitHub Actions CI pipeline
-├── .planning/                 # Project roadmap, specs & state tracking
+├── .github/workflows/         # CI, deployment, and CodeQL
 ├── docs/screenshots/          # README preview screenshots
 ├── public/robots.txt          # Crawler rules (/admin & /api/ disallowed)
-├── server/
-│   ├── db.js                  # SQLite schema & idempotent migrations
-│   ├── seed.js                # Initial portfolio seed data
-│   ├── security.js            # safeFetch (SSRF/DNS), URL sanitization, CSRF
-│   ├── hash-password.js       # scrypt password hash generator CLI
-│   ├── index.js               # Express 5 entrypoint, CSP, /uploads, shutdown
-│   ├── middleware/auth.js     # Signed HTTP-only cookie auth & rate limit
-│   ├── routes/                # auth, public, admin, theme, upload, sync
-│   └── sync/                  # dedupe + Credly, GCP, g.dev, LinkedIn adapters
+├── worker/
+│   ├── index.js               # Cloudflare Worker entrypoint
+│   ├── db/                    # D1 client, schema, and seed
+│   ├── routes/                # public, admin, auth, media, sync
+│   └── security/              # Worker security controls
 └── src/
     ├── admin/                 # Lazy-loaded Admin Studio (components & pages)
     ├── components/            # Hero, Blocks, Print CV, ErrorBoundary, 404

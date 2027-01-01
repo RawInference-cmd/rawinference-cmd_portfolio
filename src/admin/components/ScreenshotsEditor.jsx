@@ -8,6 +8,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { FieldHint } from './FieldHint'
+import { apiRequest } from '../../lib/api'
 import { safeUrl } from '../../lib/url'
 
 const IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif'
@@ -45,22 +46,11 @@ export function ScreenshotsEditor({
 
     for (const file of files) {
       try {
-        const res = await fetch('/api/admin/upload', {
+        const data = await apiRequest('/api/admin/upload', {
           method: 'POST',
-          credentials: 'include',
           headers: { 'Content-Type': file.type },
           body: file,
         })
-
-        let data = null
-        const contentType = res.headers.get('content-type') || ''
-        if (contentType.includes('application/json')) {
-          data = await res.json()
-        }
-
-        if (!res.ok) {
-          throw new Error(data?.error || `Upload failed (${res.status})`)
-        }
 
         const src = data?.url || data?.path || ''
         if (!src) {
@@ -246,6 +236,8 @@ export function ScreenshotsEditor({
                     <img
                       src={safeUrl(item.src)}
                       alt={item.alt || item.caption || `Screenshot ${idx + 1}`}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover"
                     />
                   ) : (
