@@ -27,4 +27,6 @@ if echo "$ADDED_LINES" | grep -E '(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{
   exit 1
 fi
 
+npx oxlint src worker scripts tests *.config.js
+
 exit 0

@@ -10,7 +10,7 @@
     "run_worker_first": ["/api/*", "/uploads/*"]
   },
   "vars": {
-    "VERSION": "0.0.0"
+    "VERSION": "4.0.0"
   },
   // Replace database_id after running: npx wrangler d1 create rawinference-portfolio-db
   "d1_databases": [

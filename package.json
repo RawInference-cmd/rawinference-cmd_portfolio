@@ -1,7 +1,7 @@
 {
-  "name": "vite-scaffold",
+  "name": "rawinference-cmd-portfolio",
   "private": true,
-  "version": "0.0.0",
+  "version": "4.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -35,5 +35,8 @@
     "vite": "^8.4.5",
     "vitest": "^5.1.2",
     "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "ws": "^8.23.4"
   }
 }
