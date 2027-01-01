@@ -39,3 +39,5 @@ We aim to acknowledge valid reports within 48 hours. Please keep findings confid
 - Local Git hooks are configured through `git config core.hooksPath .githooks`; `pre-commit` guards secrets/artifacts and `commit-msg` removes AI attribution trailers.
 
 Secrets must be supplied through Cloudflare Worker secrets or local `.dev.vars`/environment configuration. Never commit passwords, private keys, session secrets, D1 databases, or real Turnstile secrets.
+
+See the [security architecture and audit notes](./docs/SECURITY-AUDIT.md) and the [live deployment guide](./docs/LIVE_DEPLOYMENT.md).
