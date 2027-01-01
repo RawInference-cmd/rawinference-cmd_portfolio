@@ -70,20 +70,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <script>
-      ;(function () {
-        try {
-          var stored = window.localStorage.getItem('portfolio-material-theme')
-          if (stored === 'light') {
-            document.documentElement.classList.remove('dark')
-          } else {
-            document.documentElement.classList.add('dark')
-          }
-        } catch (err) {
-          document.documentElement.classList.add('dark')
-        }
-      })()
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body class="bg-[#FAFAFA] font-mono text-[#37474F] antialiased dark:bg-[#0F111A] dark:text-[#EEFFFF]">
     <div id="root"></div>
