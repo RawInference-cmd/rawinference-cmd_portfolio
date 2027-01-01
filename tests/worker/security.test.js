@@ -103,6 +103,28 @@ describe('Worker request security', () => {
     expect(response.headers.get('x-content-type-options')).toBe('nosniff')
   })
 
+  it('serves document routes with the required security headers', async () => {
+    const assets = {
+      fetch: vi.fn(async () => new Response('<!doctype html>', {
+        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+      })),
+    }
+
+    for (const path of ['/', '/admin']) {
+      const { response } = await request(path, {}, { ASSETS: assets })
+      expect(response.status).toBe(200)
+      for (const header of [
+        'content-security-policy',
+        'strict-transport-security',
+        'x-frame-options',
+        'x-content-type-options',
+      ]) {
+        expect(response.headers.get(header)).toBeTruthy()
+      }
+    }
+    expect(assets.fetch).toHaveBeenCalledTimes(2)
+  })
+
   it('uses parameterized query values for malicious search input', async () => {
     const { response, db } = await request(`/api/projects?search=${encodeURIComponent("' OR 1=1 --")}`)
     expect(response.status).not.toBe(500)
