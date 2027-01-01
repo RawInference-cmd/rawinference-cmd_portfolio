@@ -31,6 +31,7 @@ export function ResourceList({
   onToggleVisible,
   onEdit,
   onDelete,
+  resolveSubtitle,
 }) {
   return (
     <div className="space-y-2">
@@ -85,9 +86,9 @@ export function ResourceList({
                   )}
                   {item.featured && <span className="text-[10px] text-amber-700">Featured</span>}
                 </div>
-                {subtitleKey && item[subtitleKey] && (
+                {subtitleKey && (resolveSubtitle ? resolveSubtitle(item) : item[subtitleKey]) && (
                   <p className="mt-0.5 truncate text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
-                    {item[subtitleKey]}
+                    {resolveSubtitle ? resolveSubtitle(item) : item[subtitleKey]}
                   </p>
                 )}
               </div>

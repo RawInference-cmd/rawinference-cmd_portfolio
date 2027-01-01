@@ -22,13 +22,6 @@ const SKILL_ICON_OPTIONS = [
   { value: 'code', label: 'Code (Default)' },
 ]
 
-const SKILL_CATEGORY_OPTIONS = [
-  { value: 'frontend', label: 'Frontend & UI' },
-  { value: 'backend-db', label: 'Backend & Databases' },
-  { value: 'ai-agents', label: 'AI & Agentic Workflows' },
-  { value: 'cloud-devops', label: 'Cloud & DevOps' },
-]
-
 const PLATFORM_OPTIONS = [
   { value: 'manual', label: 'Manual Entry' },
   { value: 'credly', label: 'Credly' },
@@ -168,8 +161,9 @@ export const CMS_RESOURCES = {
         name: 'categoryId',
         label: 'Category',
         type: 'select',
-        defaultValue: 'frontend',
-        options: SKILL_CATEGORY_OPTIONS,
+        optionsSource: 'skillCategories',
+        required: true,
+        placeholder: 'Select a skill category',
         hint: 'Groups this skill under the matching section card.',
         example: 'Frontend & UI',
       },

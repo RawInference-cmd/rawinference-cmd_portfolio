@@ -62,8 +62,14 @@ export function FieldRenderer({ field, value, onChange }) {
         <select
           value={value ?? ''}
           onChange={(event) => onChange(event.target.value)}
+          required={field.required}
           className="w-full rounded-lg border border-[#CFD8DC] bg-[#FAFAFA] px-3 py-2 text-xs focus:border-[#009688] focus:outline-none dark:border-white/15 dark:bg-[#0F111A]"
         >
+          {field.placeholder && (
+            <option value="" disabled>
+              {field.placeholder}
+            </option>
+          )}
           {(field.options || []).map((rawOption) => {
             const option = optionValue(rawOption)
             return <option key={option.value} value={option.value}>{option.label}</option>

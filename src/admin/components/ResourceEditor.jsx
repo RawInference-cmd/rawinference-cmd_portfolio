@@ -31,6 +31,10 @@ function getOptionLabel(fields, fieldName, rawValue) {
   return match ? match.label : rawValue
 }
 
+function errorMessage(err, fallback) {
+  return err?.data?.error || err?.message || fallback
+}
+
 function toFormValues(item, fields, fixedFilter) {
   const values = { isVisible: item?.isVisible !== false }
   for (const field of fields) {
@@ -94,6 +98,7 @@ export function ResourceEditor({
   badgeKey,
   filterField,
   fixedFilter,
+  skillCategories = [],
   onChanged,
 }) {
   const [items, setItems] = useState([])
@@ -111,6 +116,49 @@ export function ResourceEditor({
   const [rawSelectedIds, setRawSelectedIds] = useState(() => new Set())
   const [bulkBusy, setBulkBusy] = useState(false)
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false)
+
+  const skillCategoryOptions = useMemo(() => {
+    const titleCounts = new Map()
+    for (const category of skillCategories) {
+      titleCounts.set(category.title, (titleCounts.get(category.title) || 0) + 1)
+    }
+    return skillCategories.map((category) => ({
+      value: category.id,
+      label:
+        titleCounts.get(category.title) > 1
+          ? `${category.title} (${category.id})`
+          : category.title,
+    }))
+  }, [skillCategories])
+
+  const editorFields = useMemo(
+    () =>
+      fields.map((field) =>
+        field.optionsSource === 'skillCategories'
+          ? {
+              ...field,
+              options: skillCategoryOptions,
+              defaultValue: field.defaultValue || skillCategoryOptions[0]?.value || '',
+            }
+          : field
+      ),
+    [fields, skillCategoryOptions]
+  )
+
+  const categoryTitles = useMemo(
+    () => new Map(skillCategories.map((category) => [category.id, category.title])),
+    [skillCategories]
+  )
+
+  const subtitleForItem = useCallback(
+    (item) =>
+      resource === 'skills'
+        ? categoryTitles.get(item.categoryId) || item.categoryId
+        : subtitleKey
+          ? item[subtitleKey]
+          : '',
+    [categoryTitles, resource, subtitleKey]
+  )
 
   const notify = useCallback((type, message) => {
     setToast({ type, message, id: Date.now() })
@@ -157,7 +205,7 @@ export function ResourceEditor({
 
   const filterOptions = useMemo(() => {
     if (!filterField) return []
-    const fieldDef = fields.find((f) => f.name === filterField)
+    const fieldDef = editorFields.find((f) => f.name === filterField)
     if (fieldDef && Array.isArray(fieldDef.options)) {
       return fieldDef.options.map(normalizeOption)
     }
@@ -165,7 +213,7 @@ export function ResourceEditor({
       new Set(scopedItems.map((i) => i[filterField]).filter(Boolean)),
     )
     return unique.map((v) => ({ value: v, label: String(v) }))
-  }, [filterField, fields, scopedItems])
+  }, [filterField, editorFields, scopedItems])
 
   const isFiltered = query.trim().length > 0 || activeFilter !== 'all'
 
@@ -178,16 +226,16 @@ export function ResourceEditor({
       if (!q) return true
       const haystack = [
         item[titleKey],
-        subtitleKey ? item[subtitleKey] : '',
+        subtitleForItem(item),
         badgeKey ? item[badgeKey] : '',
-        badgeKey ? getOptionLabel(fields, badgeKey, item[badgeKey]) : '',
+        badgeKey ? getOptionLabel(editorFields, badgeKey, item[badgeKey]) : '',
       ]
         .filter(Boolean)
         .join(' ')
         .toLowerCase()
       return haystack.includes(q)
     })
-  }, [scopedItems, filterField, activeFilter, query, titleKey, subtitleKey, badgeKey, fields])
+  }, [scopedItems, filterField, activeFilter, query, titleKey, badgeKey, editorFields, subtitleForItem])
 
   const selectedIds = useMemo(() => {
     if (rawSelectedIds.size === 0) return rawSelectedIds
@@ -246,18 +294,18 @@ export function ResourceEditor({
       onChanged?.()
       notifyPortfolioUpdated()
     } catch (err) {
-      notify('error', err.message || 'Bulk action failed.')
+      notify('error', errorMessage(err, 'Bulk action failed.'))
     } finally {
       setBulkBusy(false)
     }
   }
 
   const openCreate = () => {
-    setEditing({ id: null, values: toFormValues({}, fields, fixedFilter) })
+    setEditing({ id: null, values: toFormValues({}, editorFields, fixedFilter) })
   }
 
   const openEdit = (item) => {
-    setEditing({ id: item.id, values: toFormValues(item, fields, fixedFilter) })
+    setEditing({ id: item.id, values: toFormValues(item, editorFields, fixedFilter) })
   }
 
   const handleSave = async (event) => {
@@ -265,7 +313,7 @@ export function ResourceEditor({
     if (!editing) return
     setSaving(true)
     try {
-      const body = fromFormValues(editing.values, fields, fixedFilter)
+      const body = fromFormValues(editing.values, editorFields, fixedFilter)
       if (editing.id === null) {
         await apiRequest(`/api/admin/${resource}`, { method: 'POST', body })
         notify('success', `Added new ${title.toLowerCase()}.`)
@@ -297,7 +345,7 @@ export function ResourceEditor({
       onChanged?.()
       notifyPortfolioUpdated()
     } catch (err) {
-      notify('error', err.message || 'Could not delete item.')
+      notify('error', errorMessage(err, 'Could not delete item.'))
     } finally {
       setDeleting(false)
     }
@@ -388,9 +436,9 @@ export function ResourceEditor({
   }
 
   const editableFields = useMemo(() => {
-    if (!fixedFilter?.field) return fields
-    return fields.filter((f) => f.name !== fixedFilter.field)
-  }, [fields, fixedFilter])
+    if (!fixedFilter?.field) return editorFields
+    return editorFields.filter((f) => f.name !== fixedFilter.field)
+  }, [editorFields, fixedFilter])
 
   return (
     <div className="space-y-4">
@@ -536,8 +584,9 @@ export function ResourceEditor({
             titleKey={titleKey}
             subtitleKey={subtitleKey}
             badgeText={(item) =>
-              badgeKey && item[badgeKey] ? getOptionLabel(fields, badgeKey, item[badgeKey]) : ''
+              badgeKey && item[badgeKey] ? getOptionLabel(editorFields, badgeKey, item[badgeKey]) : ''
             }
+            resolveSubtitle={subtitleForItem}
             brokenThumbs={brokenThumbs}
             selectedIds={selectedIds}
             dragIndex={dragIndex}
