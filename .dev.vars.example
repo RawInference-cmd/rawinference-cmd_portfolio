@@ -1,5 +1,5 @@
-# Local Wrangler (`wrangler dev`) secrets template — never commit real values.
+# Local Wrangler Worker secrets only. Never commit real values.
 ADMIN_USERNAME=admin
-ADMIN_PASSWORD=change-me-locally
 ADMIN_PASSWORD_HASH=
-SESSION_SECRET=replace-with-random-hex-secret
+SESSION_SECRET=replace-with-a-long-random-secret
+TURNSTILE_SECRET_KEY=

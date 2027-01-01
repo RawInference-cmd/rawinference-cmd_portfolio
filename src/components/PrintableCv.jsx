@@ -56,6 +56,7 @@ export function PrintableCv() {
 
   const avatarSrc = safeUrl(profile.avatarUrl)
   const githubHref = safeUrl(profile.github)
+  const emailHref = profile.email ? safeUrl(`mailto:${profile.email}`, { allowMailto: true }) : null
   const githubDisplay = formatShortUrl(profile.github)
 
   return (
@@ -73,6 +74,8 @@ export function PrintableCv() {
                 <img
                   src={avatarSrc}
                   alt={profile.name ? `${profile.name} portrait` : 'Portrait'}
+                  loading="lazy"
+                  decoding="async"
                   className="h-[68px] w-[68px] shrink-0 rounded-xl border border-slate-300 object-cover object-top"
                 />
               )}
@@ -109,9 +112,9 @@ export function PrintableCv() {
             </div>
 
             <div className="shrink-0 space-y-1 text-right font-mono text-[8.2px] text-slate-600">
-              {profile.email && (
+              {emailHref && (
                 <div>
-                  <a href={`mailto:${profile.email}`}>{profile.email}</a>
+                  <a href={emailHref}>{profile.email}</a>
                 </div>
               )}
               {githubHref && (

@@ -1,34 +1,25 @@
 # Security Policy
 
-## Supported Versions
+## Supported versions
 
 | Version | Supported |
-| ------- | --------- |
-| `v3.2.x` | Yes |
-| `< v3.2.0` | No |
+| --- | --- |
+| `v4.0.x` | Yes |
+| `< v4.0.0` | No |
 
-## Reporting a Vulnerability
+## Reporting a vulnerability
 
-Please **do not** open public issues for security vulnerabilities.
+Please do not open public issues for security vulnerabilities. Report them privately through GitHub Private Vulnerability Reporting (Security → Advisories → Report a vulnerability) or email `231649321+RawInference-cmd@users.noreply.github.com`.
 
-Instead, report vulnerabilities privately through one of these channels:
-- **GitHub Private Vulnerability Reporting** (Security → Advisories → Report a vulnerability)
-- **Direct contact**: `231649321+RawInference-cmd@users.noreply.github.com`
+Include the affected endpoint or component, reproduction steps or a minimal proof of concept, impact, and any suggested remediation. We aim to acknowledge reports within 72 hours.
 
-Please include:
-1. Affected endpoint, file, or component.
-2. Steps to reproduce or a minimal proof of concept.
-3. Potential impact and any suggested remediation.
+## Security controls
 
-We aim to acknowledge reports within **72 hours** and provide a fix or mitigation plan as quickly as possible.
+- **Worker-first deployment:** Cloudflare Workers routes API requests and serves the Vite build through Workers Static Assets; D1 stores application data.
+- **Authentication:** Admin access uses configured Worker secrets and protected session cookies. Never commit credentials or session secrets.
+- **Turnstile:** Login challenge verification uses Cloudflare Turnstile; the private secret belongs in Worker secrets, while the site key is public configuration.
+- **CSRF:** Mutating API requests validate same-origin context and require authenticated sessions.
+- **CI security gates:** Unit/security tests, Playwright smoke tests, `npm audit`, Gitleaks, Semgrep, and CodeQL run through GitHub Actions.
+- **Local guardrails:** The pre-commit hook rejects common secret patterns and lints staged project changes.
 
-## Built-in Security Controls
-
-- **Authentication**: Admin routes (`/api/admin/*`) require a valid HMAC-signed session stored in an `HttpOnly`, `SameSite=Lax` (`Secure` in production) cookie. Passwords support `scrypt` hashing via `ADMIN_PASSWORD_HASH` (`node server/hash-password.js <password>`).
-- **Rate Limiting**: Login attempts and sync triggers are rate-limited to prevent brute-force and upstream abuse.
-- **CSRF Protection**: State-changing `/api` requests enforce `Origin`/`Referer` same-origin validation (`requireSameOrigin`).
-- **SSRF & DNS Protection**: External Auto-Sync fetches use `safeFetch()` with HTTPS-only enforcement, host allowlists, DNS resolution checks blocking loopback/private/link-local/metadata IPs, bounded body sizes, and validated manual redirects.
-- **Upload Validation**: Binary uploads (`POST /api/admin/upload`) are auth-protected, limited to 5MB, validated against strict file magic bytes matching declared `Content-Type`, saved with UUID filenames inside gitignored `server/uploads/`, served with `X-Content-Type-Options: nosniff`, and guarded against path traversal on read/delete.
-- **HTTP Hardening**: Production responses send strict security headers including `Content-Security-Policy` (`frame-ancestors 'none'`, `base-uri 'self'`, `object-src 'self'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: strict-origin-when-cross-origin`.
-- **XSS Hygiene**: Dynamic URLs across both the public portfolio and Admin Studio pass through `safeUrl()` / `sanitizeHttpUrl()`.
-- **Crawler Hygiene**: `public/robots.txt` disallows `/admin` and `/api/`.
+For deployment configuration and required GitHub secrets, see [LIVE_DEPLOYMENT.md](./LIVE_DEPLOYMENT.md).
