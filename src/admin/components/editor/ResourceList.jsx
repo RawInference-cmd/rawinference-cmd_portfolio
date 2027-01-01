@@ -8,9 +8,11 @@ import {
   Trash2,
 } from 'lucide-react'
 import { safeUrl } from '../../../lib/url'
+import { normalizeIconKey, SkillIcon } from '../../../lib/skillIcons'
 
 export function ResourceList({
   items,
+  resource,
   title,
   titleKey,
   subtitleKey,
@@ -41,6 +43,9 @@ export function ResourceList({
         const selected = selectedIds.has(item.id)
         const dropping = dropIndex === index && dragIndex !== null && dragIndex !== index
         const isDragging = dragIndex === index
+        const hasIconBadge = resource === 'skills' || resource === 'skill-categories'
+        const iconFallback = resource === 'skill-categories' ? 'layers' : 'code'
+        const iconKey = hasIconBadge ? normalizeIconKey(item.iconKey ?? item.icon_key, iconFallback) : ''
 
         return (
           <div
@@ -79,11 +84,16 @@ export function ResourceList({
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="truncate font-semibold">{item[titleKey]}</span>
-                  {badgeText(item) && (
+                  {hasIconBadge ? (
+                    <span className="inline-flex items-center gap-1 rounded border border-[#CFD8DC] px-1.5 py-0.5 text-[10px] text-[#00897B] dark:border-white/10 dark:text-[#80CBC4]">
+                      <SkillIcon iconKey={iconKey} fallback={iconFallback} className="h-3 w-3" />
+                      {iconKey}
+                    </span>
+                  ) : badgeText(item) ? (
                     <span className="rounded border border-[#CFD8DC] px-1.5 py-0.5 text-[10px] text-[#00897B]">
                       {badgeText(item)}
                     </span>
-                  )}
+                  ) : null}
                   {item.featured && <span className="text-[10px] text-amber-700">Featured</span>}
                 </div>
                 {subtitleKey && (resolveSubtitle ? resolveSubtitle(item) : item[subtitleKey]) && (
