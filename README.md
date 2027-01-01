@@ -1,176 +1,130 @@
-# `rawinference-cmd` — Terminal Portfolio, Executive A4 CV & Admin Studio
+# `rawinference-cmd` — Terminal Portfolio & Executive A4 CV
 
-Interactive **Material Ocean Dark / Material Lighter** Terminal Portfolio, 2-Page Executive A4 Print CV, and Full-Stack CMS Admin Studio for **Rana Sen** (`@rawinference-cmd`) — Full-Stack & AI Agentic Developer from West Bengal, India.
-
-[![Live Site](https://img.shields.io/badge/Live-portfolio.rawinference--cmd.cv-009688?logo=cloudflare&logoColor=white)](https://portfolio.rawinference-cmd.cv)
+[![v4.1.0](https://img.shields.io/badge/release-v4.1.0-009688)](https://github.com/RawInference-cmd/rawinference-cmd_portfolio/releases/tag/v4.1.0)
 [![CI](https://github.com/RawInference-cmd/rawinference-cmd_portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/RawInference-cmd/rawinference-cmd_portfolio/actions/workflows/ci.yml)
-![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=0F111A)
-![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
-![Tailwind CSS v4.3](https://img.shields.io/badge/Tailwind_CSS-v4.3-06B6D4?logo=tailwindcss&logoColor=white)
-![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-部署-F38020?logo=cloudflare&logoColor=white)
-![Cloudflare D1](https://img.shields.io/badge/Cloudflare-D1-F38020?logo=cloudflare&logoColor=white)
-[![License: MIT](https://img.shields.io/badge/License-MIT-009688.svg)](./LICENSE)
+[![CodeQL](https://github.com/RawInference-cmd/rawinference-cmd_portfolio/actions/workflows/codeql.yml/badge.svg)](https://github.com/RawInference-cmd/rawinference-cmd_portfolio/actions/workflows/codeql.yml)
+[![MIT License](https://img.shields.io/badge/license-MIT-009688.svg)](./LICENSE)
 
----
+[Live portfolio](https://portfolio.rawinference-cmd.cv)
 
-## Screenshots Gallery
+## Core Highlights (`v4.1.0`)
 
-| Material Ocean Dark (Default) | Protected Admin Studio Login | Responsive Mobile (390px) |
+- **Cloudflare full stack:** Worker entrypoint, D1 database, and Vite-built SPA assets.
+- **Terminal Portfolio:** Interactive CLI navigation, animated terminal motion, themes, and live CMS content.
+- **Executive A4 Printable CV:** A two-page print layout fed by the live portfolio data.
+- **Admin Studio:** Protected CMS and operations UI at [`/admin`](https://portfolio.rawinference-cmd.cv/admin).
+- **Dynamic skill categories:** Categories can be managed independently; assigning an unknown category returns `400`, and deleting a category with assigned skills returns `409`.
+- **CSP-safe icon registry:** `src/lib/skillIcons.jsx` provides 100% local SVG/Lucide skill and category icons with no CDN icon dependency.
+
+## Architecture & Preview
+
+| Portfolio | Admin Login | Mobile |
 | :---: | :---: | :---: |
-| ![Material Ocean Dark Portfolio](docs/screenshots/portfolio-dark.png) | ![Admin Studio Login](docs/screenshots/admin-login.png) | ![Responsive Mobile Portfolio](docs/screenshots/mobile-dark.png) |
+| ![Portfolio](docs/screenshots/portfolio-dark.png) | ![Admin Studio login](docs/screenshots/admin-login.png) | ![Mobile portfolio](docs/screenshots/mobile-dark.png) |
 
----
-
-## Key Features
-
-### Public Portfolio & Terminal Experience
-- **Material Ocean Dark (Default) & Material Lighter Toggle** — zero-FOUC theme bootstrap persisted in `localStorage` (`portfolio-material-theme`).
-- **Classic macOS CSS Cursors** — refined pointer/interaction polish across both themes.
-- **Interactive Shell Prompt Bar & CLI Motion Suite** — boot sequence, looping `rawinference-cmd` typewriter, scroll-triggered command headers, Braille spinners, animated ASCII skill bars, scramble decode FX, and 60fps `HeroPulseCanvas`.
-- **2-Page Executive A4 Print CV** — crisp white print layout accessible from the header print button or the `print` CLI command; automatically hydrated from live CMS data and omits empty sections.
-- **Project Screenshot Gallery & Engineering Notes** — interactive project inspector modal with multi-image `screenshots[]` gallery (`←`/`→` keyboard navigation + cover image fallback) and engineering notes reader modal.
-- **Production Frontend Polish** — lazy-loaded `/admin` code splitting (`React.lazy` + `Suspense`), React `ErrorBoundary`, terminal-styled `404 Not Found` view, dynamic OpenGraph/Twitter meta tags, and live section ordering/visibility driven by `theme.sections`.
-
-### Admin Studio (`/admin`) — v4.0.0
-- **14 Complete CMS Tabs** — `Overview` (clickable stat cards + Quick Action shortcuts), `Profile & Hero`, `Stats & KPIs`, `Experience`, `Education`, `Skills`, `Skill Categories`, `Projects`, `Certs & Badges`, `Notes / Blog`, `Languages`, `Appearance Studio`, `Auto-Sync Hub`, and `Contact & SEO`.
-- **Drag-and-Drop Media & PDF Uploads** — admin media upload support backed by the Worker and Cloudflare storage.
-- **Bulk Select & Atomic SQLite Transactions** — multi-select checkboxes, Select All, and Bulk Action Bars across both `ResourceEditor` (`Show` / `Hide` / `Delete`) and `SyncHub` (`Approve Selected` / `Dismiss Selected`) backed by `BEGIN`/`COMMIT`/`ROLLBACK` transactions.
-- **Live Cross-Tab Sync** — saves, deletions, publishes, and bulk actions broadcast via `BroadcastChannel` (with `localStorage` fallback) so open public portfolio tabs refresh instantly without reloading.
-- **Appearance Studio** — Dark/Light theme presets, custom color tokens, heading/body fonts, border radius, card styles, layout variants (`terminal`, `bento`, `split`), live preview pane, and section order/visibility controls.
-
-### Auto-Sync Hub
-- **Credly Public JSON Feed** — fetches and normalizes verified badges cleanly.
-- **Google Cloud Skills Boost (`skills.google` / `cloudskillsboost.google`)** — robust single/double-quote HTML badge parser with parallel sync execution and retries.
-- **Google Developer Profile (`g.dev`)** — safe local headless Chrome/Edge fallback (`spawn` array args to bounded temp file, strict pre-check via `validateSyncUrl`, bounded timeout & 2MB read cap) with Angular `tile badge` parsing.
-- **LinkedIn Hybrid Importer** — upload `.json`, `.txt`, or readable `.pdf` files directly (or paste text) to stage credentials safely.
-- **Smart Overwrite & History Controls** — `skip`, `reimport_deleted`, and `force_all` sync modes, `Deleted earlier` auto re-import detection, `Update / Overwrite` staging for live certificates, per-platform `Force Re-sync`, and `Clear Sync History`.
-
----
-
-## Architecture
-
-```mermaid
-flowchart LR
-    Visitor["Public Portfolio SPA (React 19 + Vite)"] -->|GET /api/portfolio| Worker["Cloudflare Worker API"]
-    Admin["Admin Studio /admin (Lazy Chunk)"] -->|Auth + CRUD + Bulk + Uploads| Worker
-    Admin -.->|BroadcastChannel / storage event| Visitor
-    Worker --> DB["Cloudflare D1"]
-    Worker -->|safeFetch + SSRF/DNS Guard| Sync["External Sync Adapters"]
-    Sync --> Credly["Credly JSON Feed"]
-    Sync --> GCP["Google Cloud Skills Boost"]
-    Sync --> GDev["Google Dev Profile (Headless Chrome)"]
-    Sync --> LinkedIn["LinkedIn Hybrid Importer"]
+```text
+Browser
+  |  HTTP/HTTPS
+  v
+Cloudflare Worker
+  |- Security headers / CSP
+  |- API routes
+  `- SPA assets
+       |
+       +--> D1 Database
+       `--> Vite Frontend
 ```
 
----
+The Worker runs before static assets, applies security headers to HTML, SPA, API, and upload responses, and routes API traffic to D1-backed resources.
 
-## Interactive CLI Commands
+## Project Evolution & Version History
 
-| Command | Description |
-| :--- | :--- |
-| `help` | List all available commands and shortcuts |
-| `whoami` | Jump to profile summary & identity |
-| `experience` | Jump to experience & education timeline |
-| `skills` | Jump to categorized skills matrix |
-| `projects` / `ls` | Jump to featured & all projects |
-| `certs` | Jump to verified certificates & badges |
-| `notes` | Jump to engineering notes / blog |
-| `contact` | Jump to contact section |
-| `social` | Display GitHub, LinkedIn, and social links |
-| `email` | Print direct contact email |
-| `date` | Print current local system date/time |
-| `history` | Show commands run in the current session |
-| `cat <file>` | Inspect virtual files (e.g., `profile.json`, `README.md`) |
-| `theme` | Toggle Material Ocean Dark / Material Lighter |
-| `fx` | Toggle visual motion / scramble FX |
-| `print` | Open the 2-page Executive A4 Print CV |
-| `clear` | Clear terminal output log |
-| `sudo hire-me` | Run the recruiter quick-connect easter egg |
+| Milestone | Release | Verified change |
+| :--- | :--- | :--- |
+| Foundation | `v0.1-phase-1` | Git bootstrap, foundation, theme engine, and data layer |
+| Portfolio UI | `v0.2` - `v0.4` | Navbar, hero, About/Skills, certificates, and project showcase |
+| Terminal portfolio | `v1.0` - `v2.3` | Complete portfolio, terminal CLI/CV, notes, analytics, SEO, and polished onboarding |
+| Admin & CMS | `v3.0` - `v3.3.1` | Full-stack Admin Studio, sync hub, security hardening, and live portfolio hydration |
+| Worker-first release | `v4.0.0` | Worker-first modular architecture, D1, test pyramid, and DevSecOps CI/CD |
+| SPA hardening | `v4.0.1` | Worker security headers applied to HTML/SPA routes and theme initialization externalized |
+| Dynamic skills | `v4.1.0` | Dynamic skill-category sync, `409` non-empty delete guard, and unified CSP-safe SVG icon registry |
 
-> Supports `Tab` autocomplete and `↑` / `↓` command history navigation.
+## Quick Start
 
----
+Requirements:
 
-## Quick Start (Local Development)
+- Node.js 22
+- npm
+- Cloudflare Wrangler
 
 ```bash
 npm ci
 cp .dev.vars.example .dev.vars
-npx wrangler d1 execute portfolio_rawinference-cmd --local --file=worker/db/schema.sql
+npm run cf:hash -- "replace-with-a-long-password"
 npm run cf:dev
 ```
 
-- **Local Worker and portfolio:** Wrangler serves the Worker API and Workers Static Assets together.
+Set `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, and optional Turnstile values in `.dev.vars` before starting the local Worker. The repository also provides scripts to initialize and verify D1.
 
----
-
-## Auto-Deploy to Live Site (Cloudflare + GitHub)
-
-Push a reviewed change to `main`; GitHub Actions runs lint/build, tests, Chromium smoke, dependency audit, secret scanning, and SAST before deploying the Worker, D1 schema, and static assets.
-
----
-
-## Production Build & Deployment
+## D1 Setup & Verification
 
 ```bash
+npm run cf:db:init:local
+npm run cf:dev
+npx wrangler d1 execute portfolio_rawinference-cmd --remote --file=worker/db/schema.sql
+curl http://127.0.0.1:8787/api/health
+```
+
+The Worker creates missing schema objects and seeds baseline skill categories and configuration when it first processes a request. Run the remote schema command before deploying schema changes to an existing remote database.
+
+## Verification Commands
+
+```bash
+npm run lint
+npm run test:unit
+npm run test:security
+npm run test:e2e
 npm run build
-npx wrangler deploy
+npx wrangler deploy --dry-run
 ```
 
-### Environment Variables
+CI uses Node.js 22 for lint, build, unit, security, E2E, dependency audit, and secret scanning checks.
 
-| Variable | Required | Default | Description |
-| :--- | :---: | :--- | :--- |
-| `ADMIN_USERNAME` | Yes | — | Worker secret for Admin Studio |
-| `ADMIN_PASSWORD_HASH` | Yes | — | Worker secret containing the configured password hash |
-| `SESSION_SECRET` | Yes | — | Worker secret used to sign sessions |
-| `TURNSTILE_SECRET_KEY` | If enabled | — | Private Worker secret for Cloudflare Turnstile |
-| `VITE_TURNSTILE_SITE_KEY` | If enabled | — | Public site key supplied at build time |
-| `VITE_CONTACT_ENDPOINT` | No | — | Optional contact form delivery endpoint |
-| `VITE_ANALYTICS_PROVIDER` | No | — | Optional local analytics seam provider |
-| `VITE_ANALYTICS_ID` | No | — | Optional analytics measurement/site ID |
+## Environment Variables & Bindings
 
----
+| Name | Type | Required | Purpose |
+| :--- | :--- | :---: | :--- |
+| `DB` | D1 binding | Yes | Portfolio and Admin data access |
+| `ASSETS` | Workers Assets binding | Yes | Vite SPA/static asset delivery |
+| `VERSION` | Wrangler var | No | Health/version reporting; configured as `4.0.0` in `wrangler.jsonc` |
+| `ADMIN_USERNAME` | Worker secret | Production yes | Admin login username |
+| `ADMIN_PASSWORD_HASH` | Worker secret | Production yes | PBKDF2/scrypt-compatible password hash used by the Worker |
+| `SESSION_SECRET` | Worker secret | Production yes | Signed, HTTP-only session/token secret of at least 32 characters |
+| `TURNSTILE_SECRET_KEY` | Worker secret | If enabled | Cloudflare Turnstile server verification secret |
+| `LOCAL_DEV` | Worker var | No | Enables local-only development authentication behavior |
+| `ADMIN_PASSWORD` | Worker secret | Local fallback only | Plain local fallback when `LOCAL_DEV=true`; never use in production |
+| `TURNSTILE_DEV_TEST_KEY` | Worker var | Local only | Enables the local Turnstile test key flow |
+| `VITE_TURNSTILE_SITE_KEY` | Build variable | If enabled | Public Turnstile widget site key |
+| `VITE_CONTACT_ENDPOINT` | Build variable | No | Optional contact form endpoint |
+| `VITE_ANALYTICS_PROVIDER` | Build variable | No | Optional analytics provider seam |
+| `VITE_ANALYTICS_ID` | Build variable | No | Optional analytics measurement ID |
 
-## CI/CD & Security
+The D1 binding is named `portfolio_rawinference-cmd` with binding `DB`. No secrets are stored in `wrangler.jsonc` or committed to Git.
 
-- **CI Pipeline:** Pushes and pull requests to `main` run lint/build, unit and security tests, Playwright Chromium smoke, `npm audit`, Gitleaks, Semgrep, and CodeQL. A successful push to `main` deploys the Worker, D1 schema, and static assets.
-- **Security Controls (`SECURITY.md`):**
-  - Salted `scrypt` password hashing with timing-safe verification.
-  - Signed HTTP-only cookies (`HttpOnly`, `SameSite=Lax`, `Secure` in production).
-  - Same-origin CSRF validation (`requireSameOrigin`) on all mutating API routes.
-  - SSRF/DNS-validated outbound fetcher (`safeFetch`) with HTTPS-only allowlists, private/loopback IP blocking, size caps, and manual redirect re-validation.
-  - Strict magic-byte + MIME-type upload verification, randomized UUID filenames, path-traversal guards, and `X-Content-Type-Options: nosniff`.
-  - Same-origin CSRF checks, Cloudflare Turnstile challenge, and D1-backed Worker API.
+## Admin Studio
 
----
+Open `/admin` and authenticate with the configured Admin credentials. The CMS provides profile, skills, skill categories, projects, certificates, notes, appearance, sync, audit-log, and media operations.
 
-## Project Structure
+## Security
 
-```text
-.
-├── .github/workflows/ci.yml   # GitHub Actions CI pipeline
-├── .github/workflows/         # CI, deployment, and CodeQL
-├── docs/screenshots/          # README preview screenshots
-├── public/robots.txt          # Crawler rules (/admin & /api/ disallowed)
-├── worker/
-│   ├── index.js               # Cloudflare Worker entrypoint
-│   ├── db/                    # D1 client, schema, and seed
-│   ├── routes/                # public, admin, auth, media, sync
-│   └── security/              # Worker security controls
-└── src/
-    ├── admin/                 # Lazy-loaded Admin Studio (components & pages)
-    ├── components/            # Hero, Blocks, Print CV, ErrorBoundary, 404
-    ├── data/portfolioData.js  # Default static fallback data
-    ├── hooks/                 # useTheme and interactive hooks
-    ├── lib/                   # API client, PortfolioContext, liveSync, theme
-    ├── App.jsx                # Root public portfolio layout
-    └── main.jsx               # Router with lazy /admin & ErrorBoundary
-```
+- Worker CSP and security headers cover HTML, SPA, API, and upload responses.
+- Mutating API routes enforce same-origin CSRF checks and authenticated sessions.
+- Skill updates require an existing category (`400`); category deletion with assigned skills is rejected (`409`).
+- The icon system uses local SVG/Lucide components and is not backed by a CDN.
+- CI runs lint/build, unit and Worker security tests, Playwright Chromium tests, Gitleaks, Semgrep, `npm audit`, and CodeQL.
 
----
+See [SECURITY.md](./SECURITY.md) for the security policy and reporting process.
 
-## License & Author
+## License
 
-- **Author:** Rana Sen (`@rawinference-cmd`) — Full-Stack & AI Agentic Developer
-- **License:** [MIT](./LICENSE) — Copyright © 2026 Rana Sen
+[MIT License](./LICENSE). Copyright `2026-2027` Rana Sen (`RawInference-cmd`).

@@ -1,58 +1,85 @@
 # Contributing
 
-Thanks for your interest in contributing to **rawinference-cmd**.
+Thank you for helping improve the project. Keep changes focused, reproducible, and compatible with the Cloudflare Worker/D1 architecture.
 
-## Local Development Setup
+## Fork, Branch, and Pull Request Workflow
 
-1. Clone the repository and install dependencies:
+1. Fork the repository and clone your fork.
+2. Add the upstream remote:
+
    ```bash
-   npm install
+   git remote add upstream https://github.com/RawInference-cmd/rawinference-cmd_portfolio.git
    ```
-2. Copy `.env.example` to `.env` and configure local values:
+
+3. Update `main`, create a focused branch, and push it to your fork:
+
    ```bash
-   cp .env.example .env
-   node server/hash-password.js "<your-local-password>"
+   git switch main
+   git pull --ff-only upstream main
+   git switch -c feat/short-description
    ```
-   Paste the generated `scrypt:...` value into `ADMIN_PASSWORD_HASH` and set a strong `SESSION_SECRET`.
-3. Run the API server and Vite dev server in separate terminals:
+
+4. Commit the implementation and push the branch:
+
    ```bash
-   npm run server
-   npm run dev
+   git push -u origin feat/short-description
    ```
-4. Open `http://localhost:5173/` (public portfolio) or `http://localhost:5173/admin` (Admin Studio).
 
-## Branching & Commit Conventions
+5. Open a pull request targeting `main`. Describe the change, include test evidence, and link related issues.
 
-- Create a focused feature/fix branch from `main` (e.g., `feat/my-feature` or `fix/my-bug`).
-- Use Conventional Commits:
-  - `feat:` new functionality
-  - `fix:` bug fix
-  - `chore:` maintenance, tooling, CI
-  - `docs:` documentation updates
-  - `style:` formatting or UI styling changes
-- Keep commits small, focused, and atomic.
+## Conventional Commits
 
-## Quality Gate (Before Opening a PR)
+Use one of these prefixes:
 
-Run both checks locally — CI enforces the same gates:
+- `feat:` new functionality
+- `fix:` bug fix
+- `docs:` documentation updates
+- `test:` test coverage
+- `chore:` maintenance, tooling, or CI
 
-```bash
-npx oxlint src server
-npm run build
+Example:
+
+```text
+fix(skills): reject deletes for populated categories
 ```
 
-Both commands must exit `0` with **0 warnings and 0 errors** from `oxlint`.
+## Mandatory Local Git Hooks
 
-## Security & Hygiene Rules
+Enable the repository hooks in every clone:
 
-- Never commit `.env`, API keys, passwords, SQLite databases (`server/data/*.db*`), or uploaded media (`server/uploads/`).
-- Validate all dynamic URLs through `safeUrl()` (frontend) and `sanitizeHttpUrl()` / `validateSyncUrl()` (backend).
-- Add no unnecessary dependencies when Node/Web built-ins suffice.
+```bash
+git config core.hooksPath .githooks
+```
 
-## Pull Request Checklist
+- `pre-commit` blocks sensitive filenames and common credential patterns, then runs the repository lint command.
+- `commit-msg` removes AI-authored attribution trailers from commit messages.
 
-- [ ] Branch created from latest `main`
-- [ ] `npx oxlint src server` passes with 0 warnings / 0 errors
-- [ ] `npm run build` succeeds
-- [ ] No secrets, `.env`, DB files, or `server/uploads/` tracked in Git
-- [ ] Clear PR description explaining what changed and how it was tested
+## Authorship Policy
+
+Every commit must be attributed solely to the human contributor who authored it. Git identity must use that contributor's verified global or repository-local name and email.
+
+Do not add `Co-authored-by` trailers for Claude, Copilot, Anthropic, or any other AI tool or bot. The `commit-msg` hook automatically removes matching AI attribution trailers.
+
+## Pre-PR Verification
+
+Run this checklist before opening or updating a pull request:
+
+```bash
+npm ci
+npm run lint
+npm run test:unit
+npm run test:security
+npm run test:e2e
+npm run build
+git diff --check
+```
+
+All commands must pass before review. The Playwright setup may require `npx playwright install --with-deps chromium` on a fresh machine.
+
+## Security and Hygiene
+
+- Never commit `.env`, `.dev.vars`, API keys, passwords, private keys, D1 databases, or uploaded media.
+- Never place Cloudflare secrets or Turnstile private keys in source control or `wrangler.jsonc`.
+- Validate all outbound URLs and preserve SSRF/DNS protections.
+- Preserve CSP-compatible, local-only icon usage; do not introduce CDN icon dependencies.
+- Report vulnerabilities privately instead of opening a public security issue.
