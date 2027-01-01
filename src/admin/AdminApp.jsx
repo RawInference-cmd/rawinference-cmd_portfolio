@@ -71,6 +71,8 @@ export function AdminApp() {
   const [exporting, setExporting] = useState(false)
   const [exportStatus, setExportStatus] = useState(null)
   const [logoutError, setLogoutError] = useState('')
+  const [skillCategories, setSkillCategories] = useState([])
+  const [skillCategoriesError, setSkillCategoriesError] = useState('')
 
   const loadOverview = useCallback(async () => {
     try {
@@ -78,6 +80,16 @@ export function AdminApp() {
       setCounts(data.counts)
     } catch {
       setCounts(null)
+    }
+  }, [])
+
+  const loadSkillCategories = useCallback(async () => {
+    try {
+      const data = await apiRequest('/api/admin/skill-categories')
+      setSkillCategories(data.items || [])
+      setSkillCategoriesError('')
+    } catch (err) {
+      setSkillCategoriesError(err.message || 'Could not load skill categories.')
     }
   }, [])
 
@@ -103,6 +115,16 @@ export function AdminApp() {
       cancelled = true
     }
   }, [loadOverview])
+
+  const handleResourceChanged = useCallback(async () => {
+    await loadOverview()
+    if (activeTab === 'skillCategories') await loadSkillCategories()
+  }, [activeTab, loadOverview, loadSkillCategories])
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab)
+    if (tab === 'skills' || tab === 'skillCategories') loadSkillCategories()
+  }
 
   const handleLoginSuccess = async (loggedInUser) => {
     setUser(loggedInUser)
@@ -226,7 +248,7 @@ export function AdminApp() {
                 <button
                   key={id}
                   type="button"
-                  onClick={() => setActiveTab(id)}
+                  onClick={() => handleTabChange(id)}
                   className={`flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-xs transition ${
                     isActive
                       ? 'bg-[#E0F2F1] font-semibold text-[#00695C] dark:bg-[#80CBC4]/15 dark:text-[#80CBC4]'
@@ -326,7 +348,7 @@ export function AdminApp() {
                     <button
                       key={card.label}
                       type="button"
-                      onClick={() => setActiveTab(card.tab)}
+                      onClick={() => handleTabChange(card.tab)}
                       className="cursor-pointer rounded-xl border border-[#CFD8DC] bg-white p-5 text-left shadow-xs transition hover:border-[#009688]/60 dark:border-[#82AAFF]/15 dark:bg-[#161925] dark:hover:border-[#80CBC4]/40"
                     >
                       <p className="text-[11px] text-[#607D8B] dark:text-[#8F93A2]">
@@ -375,7 +397,7 @@ export function AdminApp() {
                         <button
                           key={action.title}
                           type="button"
-                          onClick={() => setActiveTab(action.tab)}
+                          onClick={() => handleTabChange(action.tab)}
                           className={cardClass}
                         >
                           {content}
@@ -410,11 +432,19 @@ export function AdminApp() {
                 </div>
               </div>
             ) : CMS_RESOURCES[activeTab] ? (
-              <ResourceEditor
-                key={activeTab}
-                {...CMS_RESOURCES[activeTab]}
-                onChanged={loadOverview}
-              />
+              <>
+                {activeTab === 'skills' && skillCategoriesError && (
+                  <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
+                    {skillCategoriesError}
+                  </p>
+                )}
+                <ResourceEditor
+                  key={activeTab}
+                  {...CMS_RESOURCES[activeTab]}
+                  skillCategories={activeTab === 'skills' ? skillCategories : undefined}
+                  onChanged={handleResourceChanged}
+                />
+              </>
             ) : null}
           </div>
         </main>
