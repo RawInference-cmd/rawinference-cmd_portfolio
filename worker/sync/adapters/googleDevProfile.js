@@ -3,14 +3,40 @@ import { sanitizeMediaUrl, sanitizeHttpUrl } from '../../security.js'
 
 const MAX_MATCHES = 150
 
+const HTML_ENTITIES = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  '#39': "'",
+  '#x27': "'",
+  nbsp: '\u00a0',
+}
+
+export function decodeHtml(value) {
+  return String(value || '').replace(
+    /&(?:amp|lt|gt|quot|apos|#39|#x27|nbsp|#\d+|#x[\da-f]+);/gi,
+    (entity) => {
+      const name = entity.slice(1, -1).toLowerCase()
+      if (Object.prototype.hasOwnProperty.call(HTML_ENTITIES, name)) {
+        return HTML_ENTITIES[name]
+      }
+
+      const codePoint = name[1] === 'x'
+        ? Number.parseInt(name.slice(2), 16)
+        : Number.parseInt(name.slice(1), 10)
+      if (codePoint > 0x10ffff || (codePoint >= 0xd800 && codePoint <= 0xdfff)) {
+        return entity
+      }
+      return String.fromCodePoint(codePoint)
+    },
+  )
+}
+
 function stripTags(value) {
-  return String(value || '')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&#x27;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
+  const withoutTags = String(value || '').replace(/<[^>]+>/g, ' ')
+  return decodeHtml(withoutTags)
     .replace(/\s+/g, ' ')
     .trim()
 }
